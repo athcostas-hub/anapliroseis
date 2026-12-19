@@ -1548,10 +1548,13 @@
         color: #0f172a;
         border-radius: 5px;
         box-shadow: 0 14px 36px rgba(8, 15, 28, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
-        padding: 26px 28px 22px;
+        padding: 26px 26px 22px;
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         font-family: Calibri, "Plus Jakarta Sans", Arial, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
       }
 
       .a4-cont-header {
@@ -1688,36 +1691,52 @@
         width: 100%;
         border-collapse: collapse;
         table-layout: fixed;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #b8c7da;
       }
 
       .a4-table thead th {
         background: #16325b;
         color: #ffffff;
-        font-size: 14px;
+        font-size: clamp(10.5px, 0.9vw, 13.5px);
         font-weight: 700;
-        letter-spacing: 0.03em;
-        text-align: left;
-        padding: 8px 9px;
-        border: 1px solid #16325b;
+        letter-spacing: 0.01em;
+        text-align: center;
+        padding: 8px 4px;
+        border-top: 1px solid #16325b;
+        border-bottom: 1px solid #16325b;
+        border-left: 1px solid #2b4d80;
+        border-right: 1px solid #2b4d80;
+        white-space: nowrap;
+        box-sizing: border-box;
+        line-height: 1.25;
+      }
+
+      .a4-table thead th:first-child {
+        border-left-color: #16325b;
+      }
+
+      .a4-table thead th:last-child {
+        border-right-color: #16325b;
       }
 
       .a4-table td {
-        font-size: 14.5px;
-        padding: 7.5px 9px;
-        border: 1px solid #d1dce8;
+        font-size: clamp(12.5px, 1vw, 14.5px);
+        padding: 7.5px 8px;
+        border: 1px solid #cfdbe9;
         color: #0f172a;
         vertical-align: middle;
-        word-wrap: break-word;
+        overflow-wrap: break-word;
+        word-break: break-word;
         line-height: 1.35;
+        box-sizing: border-box;
       }
 
       .a4-table tbody tr.period-group-start td {
-        border-top: 1.5px solid #94a3b8;
+        border-top: 1.5px solid #8ea4be;
       }
 
       .a4-class-note {
-        font-size: 12.5px;
+        font-size: clamp(11px, 0.88vw, 12.5px);
         font-weight: 600;
         color: #0f172a;
         margin-top: 2px;
@@ -3397,13 +3416,44 @@
           const len = (r.note || '').trim().length;
           if (len > maxNoteLen) maxNoteLen = len;
         }
+        // Usable A4 printable width in Word: 21.0cm - (1.3cm * 2) = 18.40cm
         if (maxNoteLen === 0) {
-          return { period: '10%', cls: '35%', sub: '43%', note: '12%' };
+          return {
+            period: '11%',
+            cls: '32%',
+            sub: '39%',
+            note: '18%',
+            cm: { period: '2.02cm', cls: '5.89cm', sub: '7.18cm', note: '3.31cm' },
+          };
         }
         if (maxNoteLen <= 14) {
-          return { period: '9%', cls: '30%', sub: '39%', note: '22%' };
+          return {
+            period: '11%',
+            cls: '29%',
+            sub: '37%',
+            note: '23%',
+            cm: { period: '2.02cm', cls: '5.34cm', sub: '6.81cm', note: '4.23cm' },
+          };
         }
-        return { period: '9%', cls: '26%', sub: '35%', note: '30%' };
+        return {
+          period: '10%',
+          cls: '26%',
+          sub: '34%',
+          note: '30%',
+          cm: { period: '1.84cm', cls: '4.78cm', sub: '6.26cm', note: '5.52cm' },
+        };
+      }
+
+      function buildColgroupHtml(widths, useCm = false) {
+        const w = useCm && widths.cm ? widths.cm : widths;
+        return `
+          <colgroup>
+            <col style="width:${w.period};" />
+            <col style="width:${w.cls};" />
+            <col style="width:${w.sub};" />
+            <col style="width:${w.note};" />
+          </colgroup>
+        `;
       }
 
       function buildPdfRowTrHtml(r, isNewGroup, widths) {
@@ -3412,11 +3462,11 @@
           wordPeriodBg: '#F1F5F9',
           wordPeriodText: '#0F172A',
         };
-        const topBorder = isNewGroup ? '1.5px solid #94A3B8' : '1px solid #D1DCE8';
+        const topBorder = isNewGroup ? '1.5px solid #8EA4BE' : '1px solid #CFDBE9';
         const subShort = r.substituteShort || (r.substituteId ? timetable?.teachersMap[r.substituteId]?.short : '') || '—';
         const classNoteText = (r.classNote || '').trim();
         const classNoteHtml = classNoteText
-          ? `<div style="font-size:13px; font-weight:600; color:#0F172A; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(classNoteText)}</div>`
+          ? `<div style="font-size:12.5px; font-weight:600; color:#0F172A; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(classNoteText)}</div>`
           : '';
         const noteText = (r.note || '').trim();
         const noteHtml = noteText
@@ -3425,10 +3475,10 @@
 
         return `
           <tr style="background:${pCol.wordBg};">
-            <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:1px solid #D1DCE8; border-top:${topBorder}; padding:8px 8px; text-align:center; font-weight:700; font-size:15.5px; vertical-align:middle;">${r.period}η</td>
-            <td style="width:${widths.cls}; color:#0F172A; border:1px solid #D1DCE8; border-top:${topBorder}; padding:8px 10px; text-align:center; font-weight:700; font-size:15.5px; vertical-align:middle;">${escapeHtml(r.classLabel)}${classNoteHtml}</td>
-            <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #D1DCE8; border-top:${topBorder}; padding:8px 10px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15.5px; vertical-align:middle;">${escapeHtml(subShort)}</td>
-            <td style="width:${widths.note}; background:${pCol.wordBg}; border:1px solid #D1DCE8; border-top:${topBorder}; padding:8px 10px; text-align:left; font-size:15.5px; vertical-align:middle;">${noteHtml}</td>
+            <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 6px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; box-sizing:border-box;">${r.period}η</td>
+            <td style="width:${widths.cls}; color:#0F172A; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(r.classLabel)}${classNoteHtml}</td>
+            <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(subShort)}</td>
+            <td style="width:${widths.note}; background:${pCol.wordBg}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:left; font-size:14.5px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${noteHtml}</td>
           </tr>
         `;
       }
@@ -3475,13 +3525,15 @@
           </div>
         `;
 
+        const colgroupHtml = buildColgroupHtml(widths, false);
         const theadHtml = `
+          ${colgroupHtml}
           <thead>
             <tr>
-              <th style="width:${widths.period}; background:#16325B; color:#FFFFFF; border:1px solid #16325B; padding:9px 8px; font-size:15px; font-weight:700; text-align:center;">Ώρα</th>
-              <th style="width:${widths.cls}; background:#16325B; color:#FFFFFF; border:1px solid #16325B; padding:9px 10px; font-size:15px; font-weight:700; text-align:center;">Τάξη / Τμήμα</th>
-              <th style="width:${widths.sub}; background:#16325B; color:#FFFFFF; border:1px solid #16325B; padding:9px 10px; font-size:15px; font-weight:700; text-align:center;">Αναπληρωτής</th>
-              <th style="width:${widths.note}; background:#16325B; color:#FFFFFF; border:1px solid #16325B; padding:9px 10px; font-size:15px; font-weight:700; text-align:left;">Σημείωση</th>
+              <th style="width:${widths.period}; background:#16325B; color:#FFFFFF; border:1px solid #16325B; border-right:1px solid #2B4D80; padding:9px 6px; font-size:14px; font-weight:700; text-align:center; white-space:nowrap; box-sizing:border-box;">Ώρα</th>
+              <th style="width:${widths.cls}; background:#16325B; color:#FFFFFF; border:1px solid #16325B; border-left:1px solid #2B4D80; border-right:1px solid #2B4D80; padding:9px 8px; font-size:14px; font-weight:700; text-align:center; white-space:nowrap; box-sizing:border-box;">Τάξη / Τμήμα</th>
+              <th style="width:${widths.sub}; background:#16325B; color:#FFFFFF; border:1px solid #16325B; border-left:1px solid #2B4D80; border-right:1px solid #2B4D80; padding:9px 8px; font-size:14px; font-weight:700; text-align:center; white-space:nowrap; box-sizing:border-box;">Αναπληρωτής</th>
+              <th style="width:${widths.note}; background:#16325B; color:#FFFFFF; border:1px solid #16325B; border-left:1px solid #2B4D80; padding:9px 8px; font-size:14px; font-weight:700; text-align:center; white-space:nowrap; box-sizing:border-box;">Σημείωση</th>
             </tr>
           </thead>
         `;
@@ -3521,7 +3573,7 @@
             <div data-m="full-hdr">${fullHeaderHtml}</div>
             <div data-m="cont-hdr">${contHeaderHtml}</div>
             <div data-m="page-note">${pdfPageNoteHtml}</div>
-            <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+            <table style="width:100%; border-collapse:collapse; table-layout:fixed; border:1px solid #B8C7DA;">
               ${theadHtml}
               <tbody data-m="tbody">${allTrs}</tbody>
             </table>
@@ -3679,12 +3731,13 @@
 
               bodyHtml += `
                 <table class="a4-table">
+                  ${buildColgroupHtml(widths, false)}
                   <thead>
                     <tr>
-                      <th style="width:${widths.period}; text-align:center;">Ώρα</th>
-                      <th style="width:${widths.cls}; text-align:center;">Τάξη / Τμήμα</th>
-                      <th style="width:${widths.sub}; text-align:center;">Αναπληρωτής</th>
-                      <th style="width:${widths.note}; text-align:left;">Σημείωση</th>
+                      <th style="width:${widths.period};">Ώρα</th>
+                      <th style="width:${widths.cls};">Τάξη / Τμήμα</th>
+                      <th style="width:${widths.sub};">Αναπληρωτής</th>
+                      <th style="width:${widths.note};">Σημείωση</th>
                     </tr>
                   </thead>
                   <tbody>${trs}</tbody>
@@ -3727,18 +3780,24 @@
         const absenteesHtml = formatAbsenteesSummaryHtml(dayState.absences, true);
         const covered = rows.filter((r) => Boolean(r.substituteId)).length;
         const widths = getWordTableColWidths(rows);
+        const wCm = widths.cm;
+        const PAGE_W_CM = '18.4cm';
         const logoH = 44;
         const logoW = Math.round(logoH * (schoolLogoAspect || 3.25));
+        const logoPtH = 34;
+        const logoPtW = Math.round(logoPtH * (schoolLogoAspect || 3.25) * 10) / 10;
         const contLogoH = 22;
         const contLogoW = Math.round(contLogoH * (schoolLogoAspect || 3.25));
+        const contLogoPtH = 17;
+        const contLogoPtW = Math.round(contLogoPtH * (schoolLogoAspect || 3.25) * 10) / 10;
         const { pageChunks, footerNoteText, footerNoteScope } = paginateA4Rows(rows, dayState, widths);
         const totalPages = pageChunks.length;
 
         const absenteesBlock = absenteesHtml
           ? `
-    <table width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:10pt; border-collapse:collapse;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-bottom:10pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-layout-alt:fixed; table-layout:fixed;">
       <tr>
-        <td style="background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; padding:7pt 10pt; font-size:11pt; color:#1E293B; line-height:1.45;">
+        <td style="width:${PAGE_W_CM}; background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; padding:7pt 10pt; font-size:11pt; color:#1E293B; line-height:1.45;">
           <strong style="color:#142A4A;">Απόντες:</strong> ${absenteesHtml}
         </td>
       </tr>
@@ -3747,9 +3806,9 @@
 
         const wordPageNoteBlock = footerNoteText
           ? `
-    <table width="100%" cellspacing="0" cellpadding="0" style="margin-top:9pt; border-collapse:collapse;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-top:9pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-layout-alt:fixed; table-layout:fixed;">
       <tr>
-        <td style="background-color:#F8FAFC; mso-shading:#F8FAFC; border:1pt solid #D5E0EE; border-left:3pt solid #16325B; padding:7pt 10pt; font-size:10.5pt; color:#0F172A; line-height:1.4;">
+        <td style="width:${PAGE_W_CM}; background-color:#F8FAFC; mso-shading:#F8FAFC; border:1pt solid #D5E0EE; border-left:3pt solid #16325B; padding:7pt 10pt; font-size:10.5pt; color:#0F172A; line-height:1.4;">
           ${escapeHtml(footerNoteText).replace(/\n/g, '<br/>')}
         </td>
       </tr>
@@ -3764,11 +3823,11 @@
 
             const headerBlock = isFirst
               ? `
-    <table width="100%" cellspacing="0" cellpadding="0" style="border-bottom:2pt solid #16325B; margin-bottom:10pt;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; border-bottom:2pt solid #16325B; margin-bottom:10pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
       <tr>
-        <td style="text-align:center; padding-bottom:7pt;">
+        <td style="width:${PAGE_W_CM}; text-align:center; padding-bottom:7pt;">
           <div style="margin-bottom:4pt;">
-            <img src="${getSchoolLogoSrc()}" alt="Εκπαιδευτήρια Γείτονα" width="${logoW}" height="${logoH}" style="height:${logoH}px; width:${logoW}px; display:inline-block;" />
+            <img src="${getSchoolLogoSrc()}" alt="Εκπαιδευτήρια Γείτονα" width="${logoW}" height="${logoH}" style="height:${logoPtH}pt; width:${logoPtW}pt; display:inline-block;" />
           </div>
           <div style="font-size:14pt; font-weight:bold; letter-spacing:0.2pt; color:#16325B; margin-top:4pt;">Πρόγραμμα αναπληρώσεων</div>
           <div style="font-size:10.5pt; font-weight:normal; color:#475569; margin-top:2pt;">Γυμνάσιο · Γενικό Λύκειο</div>
@@ -3776,25 +3835,25 @@
       </tr>
     </table>
 
-    <table width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:9pt; border-collapse:collapse;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-bottom:9pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-layout-alt:fixed; table-layout:fixed;">
       <tr>
-        <td style="background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; border-right:none; padding:6pt 10pt; font-size:11.5pt; font-weight:bold; color:#142A4A;">
+        <td style="width:9.2cm; background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; border-right:none; padding:6.5pt 10pt; font-size:11.5pt; font-weight:bold; color:#142A4A;">
           <span style="color:#64748B; font-weight:normal;">Ημέρα:</span> ${escapeHtml(dayName)}
         </td>
-        <td style="background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; border-left:none; padding:6pt 10pt; font-size:11.5pt; font-weight:bold; color:#142A4A; text-align:right;">
+        <td style="width:9.2cm; background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; border-left:none; padding:6.5pt 10pt; font-size:11.5pt; font-weight:bold; color:#142A4A; text-align:right;">
           <span style="color:#64748B; font-weight:normal;">Ημερομηνία:</span> ${escapeHtml(formattedDate)}
         </td>
       </tr>
     </table>
     ${absenteesBlock}`
               : `
-    <table width="100%" cellspacing="0" cellpadding="0" style="border-bottom:1.5pt solid #16325B; margin-bottom:10pt; border-collapse:collapse;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; border-bottom:1.5pt solid #16325B; margin-bottom:10pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
       <tr>
-        <td style="padding-bottom:6pt; font-size:10.5pt; font-weight:bold; color:#142A4A; vertical-align:middle;">
-          <img src="${getSchoolLogoSrc()}" alt="Εκπαιδευτήρια Γείτονα" width="${contLogoW}" height="${contLogoH}" style="height:${contLogoH}px; width:${contLogoW}px; vertical-align:middle; margin-right:6pt;" />
+        <td style="width:12.4cm; padding-bottom:6pt; font-size:10.5pt; font-weight:bold; color:#142A4A; vertical-align:middle;">
+          <img src="${getSchoolLogoSrc()}" alt="Εκπαιδευτήρια Γείτονα" width="${contLogoW}" height="${contLogoH}" style="height:${contLogoPtH}pt; width:${contLogoPtW}pt; vertical-align:middle; margin-right:6pt;" />
           · Πρόγραμμα αναπληρώσεων
         </td>
-        <td style="padding-bottom:6pt; font-size:10pt; font-weight:bold; color:#475569; text-align:right; vertical-align:middle;">
+        <td style="width:6.0cm; padding-bottom:6pt; font-size:10pt; font-weight:bold; color:#475569; text-align:right; vertical-align:middle;">
           ${escapeHtml(dayName)}, ${escapeHtml(formattedDate)}
         </td>
       </tr>
@@ -3809,12 +3868,12 @@
                   wordPeriodText: '#0F172A',
                 };
                 const isNewGroup = localPos > 0 && rows[idxs[localPos - 1]].period !== r.period;
-                const topBorder = isNewGroup ? '1.5pt solid #94A3B8' : '0.75pt solid #CBD5E1';
+                const topBorder = isNewGroup ? '1.5pt solid #8EA4BE' : '0.75pt solid #CBD5E1';
                 const subShort =
                   r.substituteShort || (r.substituteId ? timetable?.teachersMap[r.substituteId]?.short : '') || '—';
                 const classNoteText = (r.classNote || '').trim();
                 const classNoteHtml = classNoteText
-                  ? `<div style="font-size:11pt; font-weight:bold; color:#0F172A; margin-top:2pt; line-height:1.25;">${escapeHtml(classNoteText).replace(/\n/g, '<br/>')}</div>`
+                  ? `<div style="font-size:10.5pt; font-weight:bold; color:#0F172A; margin-top:2pt; line-height:1.25;">${escapeHtml(classNoteText).replace(/\n/g, '<br/>')}</div>`
                   : '';
                 const noteText = (r.note || '').trim();
                 const noteCell = noteText
@@ -3823,16 +3882,16 @@
 
                 return `
                   <tr style="page-break-inside:avoid; mso-yfti-irow:${localPos + 1};">
-                    <td style="width:${widths.period}; background-color:${pCol.wordPeriodBg}; mso-shading:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:bold; font-size:13pt; vertical-align:middle;">
+                    <td style="width:${wCm.period}; background-color:${pCol.wordPeriodBg}; mso-shading:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 5pt; text-align:center; font-weight:bold; font-size:12.5pt; vertical-align:middle;">
                       ${r.period}η
                     </td>
-                    <td style="width:${widths.cls}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:#0F172A; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 8pt; text-align:center; font-weight:bold; font-size:13pt; vertical-align:middle;">
+                    <td style="width:${wCm.cls}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:#0F172A; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:bold; font-size:12.5pt; vertical-align:middle;">
                       ${escapeHtml(r.classLabel)}${classNoteHtml}
                     </td>
-                    <td style="width:${widths.sub}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 8pt; text-align:center; font-weight:${r.substituteId ? 'bold' : 'normal'}; font-size:13pt; vertical-align:middle;">
+                    <td style="width:${wCm.sub}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:${r.substituteId ? 'bold' : 'normal'}; font-size:12.5pt; vertical-align:middle;">
                       ${escapeHtml(subShort)}
                     </td>
-                    <td style="width:${widths.note}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 8pt; text-align:left; font-size:13pt; vertical-align:middle;">
+                    <td style="width:${wCm.note}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:left; font-size:12pt; vertical-align:middle;">
                       ${noteCell}
                     </td>
                   </tr>
@@ -3841,13 +3900,14 @@
               .join('');
 
             const tableBlock = `
-    <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; table-layout:fixed; width:100%; border:1pt solid #CBD5E1;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; border-collapse:collapse; table-layout:fixed; mso-table-layout-alt:fixed; mso-table-lspace:0pt; mso-table-rspace:0pt; border:1pt solid #B8C7DA;">
+      ${buildColgroupHtml(widths, true)}
       <thead>
         <tr style="mso-yfti-irow:0; mso-yfti-firstrow:yes;">
-          <th style="width:${widths.period}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:0.75pt solid #16325B; padding:7pt 7pt; font-size:12.5pt; text-align:center;">Ώρα</th>
-          <th style="width:${widths.cls}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:0.75pt solid #16325B; padding:7pt 8pt; font-size:12.5pt; text-align:center;">Τάξη / Τμήμα</th>
-          <th style="width:${widths.sub}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:0.75pt solid #16325B; padding:7pt 8pt; font-size:12.5pt; text-align:center;">Αναπληρωτής</th>
-          <th style="width:${widths.note}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:0.75pt solid #16325B; padding:7pt 8pt; font-size:12.5pt; text-align:left;">Σημείωση</th>
+          <th style="width:${wCm.period}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:1pt solid #16325B; border-right:0.75pt solid #2B4D80; padding:7pt 4pt; font-size:11.5pt; font-weight:bold; text-align:center; white-space:nowrap;">Ώρα</th>
+          <th style="width:${wCm.cls}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:1pt solid #16325B; border-left:0.75pt solid #2B4D80; border-right:0.75pt solid #2B4D80; padding:7pt 6pt; font-size:11.5pt; font-weight:bold; text-align:center; white-space:nowrap;">Τάξη / Τμήμα</th>
+          <th style="width:${wCm.sub}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:1pt solid #16325B; border-left:0.75pt solid #2B4D80; border-right:0.75pt solid #2B4D80; padding:7pt 6pt; font-size:11.5pt; font-weight:bold; text-align:center; white-space:nowrap;">Αναπληρωτής</th>
+          <th style="width:${wCm.note}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:1pt solid #16325B; border-left:0.75pt solid #2B4D80; padding:7pt 5pt; font-size:11.5pt; font-weight:bold; text-align:center; white-space:nowrap;">Σημείωση</th>
         </tr>
       </thead>
       <tbody>
@@ -3863,10 +3923,10 @@
               : `Σελίδα ${pIdx + 1} / ${totalPages}`;
 
             const footBlock = `
-    <table width="100%" cellspacing="0" cellpadding="0" style="margin-top:12pt; border-top:1pt solid #DBE4F0;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-top:12pt; border-top:1pt solid #DBE4F0; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
       <tr>
-        <td style="padding-top:6pt; font-size:9.5pt; color:#64748B;">Εκπαιδευτήρια Γείτονα · Γυμνάσιο – Γενικό Λύκειο</td>
-        <td style="padding-top:6pt; font-size:9.5pt; color:#64748B; text-align:right;">${escapeHtml(rightFoot)}</td>
+        <td style="width:11.4cm; padding-top:6pt; font-size:9.5pt; color:#64748B;">Εκπαιδευτήρια Γείτονα · Γυμνάσιο – Γενικό Λύκειο</td>
+        <td style="width:7.0cm; padding-top:6pt; font-size:9.5pt; color:#64748B; text-align:right;">${escapeHtml(rightFoot)}</td>
       </tr>
     </table>`;
 
@@ -3897,13 +3957,26 @@
       mso-header-margin: 0.5cm;
       mso-footer-margin: 0.5cm;
     }
+    body {
+      margin: 0;
+      padding: 0;
+    }
     div.WordSection1 {
       page: WordSection1;
       font-family: Calibri, Arial, sans-serif;
       color: #0F172A;
     }
+    p, div {
+      margin: 0;
+    }
     table {
       border-collapse: collapse;
+      mso-table-lspace: 0pt;
+      mso-table-rspace: 0pt;
+    }
+    th, td {
+      box-sizing: border-box;
+      mso-line-height-rule: at-least;
     }
     thead {
       display: table-header-group;
@@ -3932,7 +4005,8 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
-      function exportWordDoc(rows, dayState) {
+      async function exportWordDoc(rows, dayState) {
+        await (schoolLogoReadyPromise || preloadSchoolLogo());
         const html = buildWordDocumentHtml(rows, dayState);
         const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
         const safeDate = dayState.date || getTodayISO();
@@ -3949,6 +4023,13 @@
         }
 
         await (schoolLogoReadyPromise || preloadSchoolLogo());
+        if (document.fonts && document.fonts.ready) {
+          try {
+            await document.fonts.ready;
+          } catch {
+            // Continue if fonts API is unavailable
+          }
+        }
 
         const safeDate = dayState.date || getTodayISO();
         const covered = rows.filter((r) => Boolean(r.substituteId)).length;
@@ -3968,7 +4049,7 @@
         } = paginateA4Rows(rows, dayState, widths);
 
         const host = document.createElement('div');
-        host.style.cssText = `position:fixed; left:-12000px; top:0; width:${A4_PX_W}px; background:#FFFFFF; color:#0F172A; font-family:Calibri, "Plus Jakarta Sans", Arial, sans-serif; z-index:-1;`;
+        host.style.cssText = `position:fixed; left:-12000px; top:0; width:${A4_PX_W}px; background:#FFFFFF; color:#0F172A; font-family:Calibri, "Plus Jakarta Sans", Arial, sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; z-index:-1;`;
         document.body.appendChild(host);
 
         try {
@@ -3981,11 +4062,11 @@
             const isLast = pIdx === totalPages - 1;
 
             const pageEl = document.createElement('div');
-            pageEl.style.cssText = `width:${A4_PX_W}px; min-height:${A4_PX_H}px; padding:${PAD_V}px ${PAD_H}px; box-sizing:border-box; background:#FFFFFF; color:#0F172A; display:flex; flex-direction:column; font-family:Calibri, "Plus Jakarta Sans", Arial, sans-serif;`;
+            pageEl.style.cssText = `width:${A4_PX_W}px; min-height:${A4_PX_H}px; padding:${PAD_V}px ${PAD_H}px; box-sizing:border-box; background:#FFFFFF; color:#0F172A; display:flex; flex-direction:column; font-family:Calibri, "Plus Jakarta Sans", Arial, sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;`;
 
             const tableOrEmpty = idxs.length
               ? `
-                <table style="width:100%; border-collapse:collapse; table-layout:fixed; border:1px solid #CBD5E1;">
+                <table style="width:100%; border-collapse:collapse; table-layout:fixed; border:1px solid #B8C7DA;">
                   ${theadHtml}
                   <tbody>
                     ${idxs
@@ -4027,15 +4108,15 @@
             host.appendChild(pageEl);
 
             const canvas = await html2canvas(pageEl, {
-              scale: 2,
+              scale: 3,
               backgroundColor: '#FFFFFF',
               useCORS: true,
               logging: false,
             });
-            const imgData = canvas.toDataURL('image/jpeg', 0.96);
+            const imgData = canvas.toDataURL('image/png');
             if (pIdx > 0) pdf.addPage('a4', 'portrait');
             const imgHeightMm = (canvas.height * 210) / canvas.width;
-            pdf.addImage(imgData, 'JPEG', 0, 0, 210, Math.min(297, imgHeightMm), undefined, 'FAST');
+            pdf.addImage(imgData, 'PNG', 0, 0, 210, Math.min(297, imgHeightMm), undefined, 'MEDIUM');
           }
 
           pdf.save(`Anapliroseis_${safeDate}.pdf`);
