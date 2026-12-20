@@ -211,6 +211,156 @@
         flex-shrink: 0;
       }
 
+      .btn-pdf-topbar {
+        background: rgba(239, 68, 68, 0.16);
+        border: 1px solid rgba(248, 113, 113, 0.45);
+        color: #fecaca;
+        font-weight: 600;
+      }
+
+      .btn-pdf-topbar:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.27);
+        border-color: #f87171;
+        color: #ffffff;
+      }
+
+      .btn-pdf-icon {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .btn-lock-icon {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        display: block;
+        opacity: 0.85;
+      }
+
+      /* In-app PDF Viewer Modal */
+      .pdf-modal-card {
+        width: min(1080px, 95vw);
+        height: 92vh;
+        background: #0f172a;
+        border: 1px solid var(--border-strong);
+        border-radius: 14px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .pdf-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-subtle);
+        flex-shrink: 0;
+      }
+
+      .pdf-modal-title-group {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .pdf-modal-title-group h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .pdf-modal-tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .pdf-page-jump {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-right: 4px;
+      }
+
+      .pdf-page-input {
+        width: 52px;
+        height: 30px;
+        padding: 0 6px;
+        text-align: center;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-base);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-family: var(--font-mono);
+      }
+
+      .pdf-zoom-label {
+        min-width: 46px;
+        text-align: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+      }
+
+      .pdf-modal-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        background: #1e293b;
+        padding: 18px 16px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .pdf-loading-msg {
+        color: #cbd5e1;
+        font-size: 14px;
+        padding: 40px 16px;
+        text-align: center;
+      }
+
+      .pdf-page-slot {
+        position: relative;
+        background: #ffffff;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+        border-radius: 3px;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pdf-page-slot canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .pdf-page-placeholder {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
       /* Buttons */
       .btn {
         display: inline-flex;
@@ -2199,9 +2349,37 @@
       </div>
 
       <div class="topbar-actions">
+        <button
+          type="button"
+          class="btn btn-pdf-topbar"
+          id="btn-view-pdf-parousia"
+          title="Άνοιγμα PDF: Αναπληρώσεις Π"
+        >
+          <svg class="btn-pdf-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="3.5" fill="#DC2626" />
+            <text x="12" y="15.3" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="8" font-weight="800">PDF</text>
+          </svg>
+          <span>Αναπληρώσεις Π</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-pdf-topbar"
+          id="btn-view-pdf-teachers"
+          title="Άνοιγμα PDF: Πρόγραμμα ανά εκπαιδευτικό"
+        >
+          <svg class="btn-pdf-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="3.5" fill="#DC2626" />
+            <text x="12" y="15.3" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="8" font-weight="800">PDF</text>
+          </svg>
+          <span>Πρόγραμμα ανά εκπαιδευτικό</span>
+        </button>
         <input type="file" id="xml-file-input" accept=".xml,text/xml,application/xml" class="hidden" />
-        <button class="btn btn-ghost" id="btn-upload-xml" title="Φόρτωση αρχείου ωρολογίου προγράμματος XML">
-          Φόρτωση XML
+        <button class="btn btn-ghost" id="btn-upload-xml" title="Φόρτωση αρχείου ωρολογίου προγράμματος XML (απαιτείται κωδικός)">
+          <svg class="btn-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <span>Φόρτωση XML</span>
         </button>
       </div>
     </header>
@@ -2455,6 +2633,32 @@
       </div>
     </div>
 
+    <div id="pdf-viewer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-viewer-title">
+      <div class="pdf-modal-card">
+        <div class="pdf-modal-head">
+          <div class="pdf-modal-title-group">
+            <svg class="btn-pdf-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="3.5" fill="#DC2626" />
+              <text x="12" y="15.3" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="8" font-weight="800">PDF</text>
+            </svg>
+            <h3 id="pdf-viewer-title">Προβολή PDF</h3>
+          </div>
+          <div class="pdf-modal-tools">
+            <div id="pdf-page-jump" class="pdf-page-jump hidden">
+              <span>Σελ.</span>
+              <input type="number" id="pdf-page-input" class="pdf-page-input" min="1" value="1" aria-label="Αριθμός σελίδας" />
+              <span id="pdf-page-total">/ 1</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-pdf-zoom-out" title="Σμίκρυνση">−</button>
+            <span id="pdf-zoom-label" class="pdf-zoom-label">100%</span>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-pdf-zoom-in" title="Μεγέθυνση">+</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-pdf-viewer-close" aria-label="Κλείσιμο">✕ Κλείσιμο</button>
+          </div>
+        </div>
+        <div class="pdf-modal-body" id="pdf-viewer-body"></div>
+      </div>
+    </div>
+
     <div id="custom-sub-popover" class="custom-dd-popover hidden" role="listbox" aria-label="Επιλογή αναπληρωτή"></div>
     <div id="note-editor-popover" class="note-popover hidden" role="dialog" aria-label="Επεξεργασία σημείωσης"></div>
 
@@ -2463,11 +2667,17 @@
     <script type="module">
       import { jsPDF } from 'jspdf';
       import html2canvas from 'html2canvas';
+      import * as pdfjsLib from 'pdfjs-dist';
+      import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
       /* ======================================================================
          1. CONSTANTS & PERIOD PALETTE (ELEGANT PRINTABLE PASTELS + UI SWATCHES)
       ====================================================================== */
       const DEFAULT_XML_URL = './assets/aistudio/asctt2012_8f85105c.xml';
+      const PDF_PAROUSIA_URL = './assets/aistudio/__766a68a3.pdf';
+      const PDF_TEACHERS_URL = './assets/aistudio/______________6a5e3278.pdf';
       const SCHOOL_LOGO_URL = './assets/aistudio/logo_15eba2be.png';
       const XML_UPLOAD_PASSWORD = '1234';
       const SCHEMA_VERSION = 1;
@@ -5729,9 +5939,233 @@
       }
 
       /* ======================================================================
+         10B. IN-APP PDF VIEWER (VIEW ONLY, NO DOWNLOAD)
+      ====================================================================== */
+      const pdfDocCache = new Map();
+      const pdfViewerState = {
+        doc: null,
+        url: '',
+        title: '',
+        zoom: 1,
+        baseWidth: 860,
+        aspectRatio: 1.414,
+        observer: null,
+        renderToken: 0,
+      };
+
+      async function getCachedPdfDoc(url) {
+        if (pdfDocCache.has(url)) return pdfDocCache.get(url);
+        const task = pdfjsLib.getDocument({ url });
+        const doc = await task.promise;
+        pdfDocCache.set(url, doc);
+        return doc;
+      }
+
+      async function renderPdfPageIntoSlot(slot, pdfDoc, pageNum, targetWidth, token) {
+        if (!slot || slot.dataset.rendered === '1' || token !== pdfViewerState.renderToken) return;
+        slot.dataset.rendered = 'loading';
+        try {
+          const page = await pdfDoc.getPage(pageNum);
+          if (token !== pdfViewerState.renderToken) return;
+          const baseVp = page.getViewport({ scale: 1 });
+          const cssScale = targetWidth / baseVp.width;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2.2);
+          const vp = page.getViewport({ scale: cssScale * dpr });
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.ceil(vp.width);
+          canvas.height = Math.ceil(vp.height);
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          if (token !== pdfViewerState.renderToken) return;
+
+          slot.style.width = `${Math.round(targetWidth)}px`;
+          slot.style.height = `${Math.round(baseVp.height * cssScale)}px`;
+          slot.innerHTML = '';
+          slot.appendChild(canvas);
+          slot.dataset.rendered = '1';
+        } catch {
+          if (token === pdfViewerState.renderToken) {
+            slot.dataset.rendered = '';
+          }
+        }
+      }
+
+      function buildPdfViewerSlots() {
+        const body = document.getElementById('pdf-viewer-body');
+        const zoomLabel = document.getElementById('pdf-zoom-label');
+        if (!body || !pdfViewerState.doc) return;
+
+        if (pdfViewerState.observer) {
+          pdfViewerState.observer.disconnect();
+          pdfViewerState.observer = null;
+        }
+
+        pdfViewerState.renderToken += 1;
+        const token = pdfViewerState.renderToken;
+        const pdfDoc = pdfViewerState.doc;
+        const availW = Math.max(320, Math.min(960, body.clientWidth - 40));
+        pdfViewerState.baseWidth = availW;
+        const targetWidth = Math.round(availW * pdfViewerState.zoom);
+        const estHeight = Math.round(targetWidth * pdfViewerState.aspectRatio);
+
+        if (zoomLabel) zoomLabel.textContent = `${Math.round(pdfViewerState.zoom * 100)}%`;
+
+        body.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        const slots = [];
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          const slot = document.createElement('div');
+          slot.className = 'pdf-page-slot';
+          slot.dataset.page = String(p);
+          slot.style.width = `${targetWidth}px`;
+          slot.style.height = `${estHeight}px`;
+          slot.innerHTML = `<span class="pdf-page-placeholder">Σελίδα ${p}…</span>`;
+          frag.appendChild(slot);
+          slots.push(slot);
+        }
+        body.appendChild(frag);
+
+        const pageInput = document.getElementById('pdf-page-input');
+        const observer = new IntersectionObserver(
+          (entries) => {
+            let firstVisible = null;
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                const slot = entry.target;
+                const pNum = Number(slot.dataset.page);
+                if (!slot.dataset.rendered) {
+                  void renderPdfPageIntoSlot(slot, pdfDoc, pNum, targetWidth, token);
+                }
+                if (firstVisible === null || pNum < firstVisible) firstVisible = pNum;
+              }
+            }
+            if (firstVisible !== null && pageInput && document.activeElement !== pageInput) {
+              pageInput.value = String(firstVisible);
+            }
+          },
+          { root: body, rootMargin: '600px 0px', threshold: 0.05 }
+        );
+        pdfViewerState.observer = observer;
+        for (const slot of slots) observer.observe(slot);
+
+        // Immediately render first 2 pages for instant display
+        for (let p = 1; p <= Math.min(2, pdfDoc.numPages); p++) {
+          void renderPdfPageIntoSlot(slots[p - 1], pdfDoc, p, targetWidth, token);
+        }
+      }
+
+      async function openPdfViewerModal(url, title) {
+        const modal = document.getElementById('pdf-viewer-modal');
+        const titleEl = document.getElementById('pdf-viewer-title');
+        const body = document.getElementById('pdf-viewer-body');
+        const jumpWrap = document.getElementById('pdf-page-jump');
+        const pageInput = document.getElementById('pdf-page-input');
+        const pageTotal = document.getElementById('pdf-page-total');
+        if (!modal || !body) return;
+
+        pdfViewerState.url = url;
+        pdfViewerState.title = title;
+        pdfViewerState.zoom = 1;
+        pdfViewerState.doc = null;
+        if (titleEl) titleEl.textContent = title;
+        if (jumpWrap) jumpWrap.classList.add('hidden');
+        body.innerHTML = '<div class="pdf-loading-msg">Φόρτωση εγγράφου PDF…</div>';
+        modal.classList.remove('hidden');
+
+        try {
+          const pdfDoc = await getCachedPdfDoc(url);
+          if (pdfViewerState.url !== url || modal.classList.contains('hidden')) return;
+          const firstPage = await pdfDoc.getPage(1);
+          const vp1 = firstPage.getViewport({ scale: 1 });
+          pdfViewerState.doc = pdfDoc;
+          pdfViewerState.aspectRatio = vp1.height / (vp1.width || 1);
+
+          if (jumpWrap && pageInput && pageTotal) {
+            jumpWrap.classList.toggle('hidden', pdfDoc.numPages <= 1);
+            pageInput.max = String(pdfDoc.numPages);
+            pageInput.value = '1';
+            pageTotal.textContent = `/ ${pdfDoc.numPages}`;
+          }
+          body.scrollTop = 0;
+          buildPdfViewerSlots();
+        } catch (err) {
+          console.error('PDF load error:', err);
+          body.innerHTML = '<div class="pdf-loading-msg">Δεν ήταν δυνατή η προβολή του PDF.</div>';
+          showToast('Αποτυχία ανοίγματος του αρχείου PDF.', 'error');
+        }
+      }
+
+      function closePdfViewerModal() {
+        const modal = document.getElementById('pdf-viewer-modal');
+        const body = document.getElementById('pdf-viewer-body');
+        if (pdfViewerState.observer) {
+          pdfViewerState.observer.disconnect();
+          pdfViewerState.observer = null;
+        }
+        pdfViewerState.renderToken += 1;
+        pdfViewerState.doc = null;
+        pdfViewerState.url = '';
+        if (modal) modal.classList.add('hidden');
+        if (body) body.innerHTML = '';
+      }
+
+      function adjustPdfViewerZoom(delta) {
+        if (!pdfViewerState.doc) return;
+        const nextZoom = Math.max(0.6, Math.min(2.2, Math.round((pdfViewerState.zoom + delta) * 100) / 100));
+        if (nextZoom === pdfViewerState.zoom) return;
+        pdfViewerState.zoom = nextZoom;
+        buildPdfViewerSlots();
+      }
+
+      function jumpToPdfPage(pageNum) {
+        const body = document.getElementById('pdf-viewer-body');
+        if (!body || !pdfViewerState.doc) return;
+        const clamped = Math.max(1, Math.min(pdfViewerState.doc.numPages, Math.floor(pageNum || 1)));
+        const slot = body.querySelector(`.pdf-page-slot[data-page="${clamped}"]`);
+        if (slot) slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      /* ======================================================================
          11. EVENT WIRING & BOOTSTRAP
       ====================================================================== */
       function bindEvents() {
+        // Topbar PDF viewer buttons (view only, no download)
+        const btnPdfParousia = document.getElementById('btn-view-pdf-parousia');
+        const btnPdfTeachers = document.getElementById('btn-view-pdf-teachers');
+        if (btnPdfParousia) {
+          btnPdfParousia.addEventListener('click', () =>
+            openPdfViewerModal(PDF_PAROUSIA_URL, 'Αναπληρώσεις Π')
+          );
+        }
+        if (btnPdfTeachers) {
+          btnPdfTeachers.addEventListener('click', () =>
+            openPdfViewerModal(PDF_TEACHERS_URL, 'Πρόγραμμα ανά εκπαιδευτικό')
+          );
+        }
+        const btnPdfClose = document.getElementById('btn-pdf-viewer-close');
+        const btnPdfZoomIn = document.getElementById('btn-pdf-zoom-in');
+        const btnPdfZoomOut = document.getElementById('btn-pdf-zoom-out');
+        const pdfPageInput = document.getElementById('pdf-page-input');
+        const pdfModal = document.getElementById('pdf-viewer-modal');
+        if (btnPdfClose) btnPdfClose.addEventListener('click', closePdfViewerModal);
+        if (btnPdfZoomIn) btnPdfZoomIn.addEventListener('click', () => adjustPdfViewerZoom(0.2));
+        if (btnPdfZoomOut) btnPdfZoomOut.addEventListener('click', () => adjustPdfViewerZoom(-0.2));
+        if (pdfPageInput) {
+          pdfPageInput.addEventListener('change', (e) => jumpToPdfPage(Number(e.target.value)));
+          pdfPageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              jumpToPdfPage(Number(e.target.value));
+            }
+          });
+        }
+        if (pdfModal) {
+          pdfModal.addEventListener('click', (e) => {
+            if (e.target.id === 'pdf-viewer-modal') closePdfViewerModal();
+          });
+        }
+
         // Password-protected XML file upload triggers
         const xmlInput = document.getElementById('xml-file-input');
         document.getElementById('btn-upload-xml').addEventListener('click', () => openXmlPasswordModal());
@@ -5881,6 +6315,8 @@
             if (clearModal && !clearModal.classList.contains('hidden')) closeClearAllAbsentsModal();
             const clearTableModal = document.getElementById('confirm-clear-table-modal');
             if (clearTableModal && !clearTableModal.classList.contains('hidden')) closeClearTableModal();
+            const pdfViewerModal = document.getElementById('pdf-viewer-modal');
+            if (pdfViewerModal && !pdfViewerModal.classList.contains('hidden')) closePdfViewerModal();
           }
         });
         document.addEventListener('mousedown', (e) => {
