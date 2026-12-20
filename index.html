@@ -1431,6 +1431,11 @@
         border: 1px solid #f87171;
       }
 
+      .transfer-legend-swatch.is-custom {
+        background: #2563eb;
+        border: 1px solid #60a5fa;
+      }
+
       .custom-dd-list {
         max-height: 290px;
         overflow-y: auto;
@@ -1524,6 +1529,11 @@
         color: #fecaca;
       }
 
+      .transfer-sched-table thead th.is-custom-col {
+        background: rgba(37, 99, 235, 0.36);
+        color: #bfdbfe;
+      }
+
       .transfer-sched-table tbody td {
         height: 36px;
         background: rgba(30, 41, 61, 0.85);
@@ -1566,6 +1576,14 @@
         color: #ffffff;
         font-weight: 800;
         font-size: 11.5px;
+      }
+
+      .transfer-sched-table tbody td.is-custom-target {
+        background: #2563eb;
+        border-color: #93c5fd;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 10.5px;
       }
 
       .transfer-sched-main {
@@ -3467,11 +3485,15 @@
                     title: 'ΠΑΡΟΥΣΙΑ (Π)',
                   });
                 } else if (lesson.classids.length > 0) {
+                  const isSameAsSubj =
+                    normalizeGreek(classLabel) === normalizeGreek(subj?.name || '');
                   dailyScheduleByTeacherDay[tid][dayIdx][period].push({
                     kind: 'class',
                     main: classLabel || subj?.short || subj?.name || '•',
-                    sub: subj?.short || subj?.name || '',
-                    title: `${subj?.name || ''} — ${classLabel}`.trim(),
+                    sub: isSameAsSubj ? '' : subj?.short || subj?.name || '',
+                    title: isSameAsSubj
+                      ? (subj?.name || classLabel).trim()
+                      : `${subj?.name || ''} — ${classLabel}`.trim(),
                   });
                 } else {
                   const dutyShort = subj?.short || subj?.name || '•';
@@ -5189,8 +5211,10 @@
           return;
         }
 
-        if (ctx.mode === 'transfer' || ctx.mode === 'parousia') {
+        if (ctx.mode === 'transfer' || ctx.mode === 'parousia' || ctx.mode === 'custom') {
           const isParousiaMode = ctx.mode === 'parousia';
+          const isTransferMode = ctx.mode === 'transfer';
+          const isCustomMode = ctx.mode === 'custom';
           const formatCompactCell = (str) =>
             String(str || '')
               .replace(/Γυμνασίου/gi, 'Γυμν.')
@@ -5203,14 +5227,16 @@
           for (const cand of filtered) {
             const btn = document.createElement('button');
             btn.type = 'button';
-            const isSelected = isParousiaMode
-              ? ctx.selectedId === cand.id
-              : ctx.selectedId === cand.id &&
-                ctx.selectedFromPeriod === cand.transferFromPeriod;
+            const isSelected = isTransferMode
+              ? ctx.selectedId === cand.id &&
+                ctx.selectedFromPeriod === cand.transferFromPeriod
+              : ctx.selectedId === cand.id;
             btn.className = `custom-dd-item transfer-item${isSelected ? ' selected' : ''}`;
             btn.title = isParousiaMode
               ? `${cand.name} · Διαθέσιμος με Π (${ctx.targetPeriod}η ώρα)`
-              : `${cand.name} · Μεταφορά Π από ${cand.transferFromPeriod}η στην ${ctx.targetPeriod}η ώρα`;
+              : isTransferMode
+              ? `${cand.name} · Μεταφορά Π από ${cand.transferFromPeriod}η στην ${ctx.targetPeriod}η ώρα`
+              : `${cand.name} · Κενό την ${ctx.targetPeriod}η ώρα`;
 
             const topRow = document.createElement('span');
             topRow.className = 'transfer-item-top';
@@ -5226,15 +5252,16 @@
             schedTable.className = 'transfer-sched-table';
 
             const thCells = ALL_PERIODS.map((p) => {
-              const cls = isParousiaMode
-                ? p === ctx.targetPeriod
-                  ? ' class="is-parousia-col"'
-                  : ''
-                : p === cand.transferFromPeriod
-                ? ' class="is-parousia-col"'
-                : p === ctx.targetPeriod
-                ? ' class="is-target-col"'
-                : '';
+              let cls = '';
+              if (isParousiaMode && p === ctx.targetPeriod) {
+                cls = ' class="is-parousia-col"';
+              } else if (isTransferMode && p === cand.transferFromPeriod) {
+                cls = ' class="is-parousia-col"';
+              } else if (isTransferMode && p === ctx.targetPeriod) {
+                cls = ' class="is-target-col"';
+              } else if (isCustomMode && p === ctx.targetPeriod) {
+                cls = ' class="is-custom-col"';
+              }
               return `<th${cls}>${p}η</th>`;
             }).join('');
 
@@ -5243,12 +5270,16 @@
                 return `<td class="is-parousia" title="ΠΑΡΟΥΣΙΑ (${p}η ώρα) — διαθέσιμος για αναπλήρωση">Π</td>`;
               }
 
-              if (!isParousiaMode && p === ctx.targetPeriod) {
+              if (isTransferMode && p === ctx.targetPeriod) {
                 return `<td class="is-target" title="Μεταφορά Π στην ${p}η ώρα">Π</td>`;
               }
 
+              if (isCustomMode && p === ctx.targetPeriod) {
+                return `<td class="is-custom-target" title="Κενό (${p}η ώρα) — διαθέσιμος για αναπλήρωση">Κενό</td>`;
+              }
+
               const entries = teacherDay[p] || [];
-              if (!isParousiaMode && p === cand.transferFromPeriod) {
+              if (isTransferMode && p === cand.transferFromPeriod) {
                 return `<td class="is-parousia" title="ΠΑΡΟΥΣΙΑ (${p}η ώρα) — μεταφέρεται στην ${ctx.targetPeriod}η">Π</td>`;
               }
 
@@ -5286,43 +5317,18 @@
             btn.addEventListener('click', () => {
               setRowAssignment(ctx.rowKey, {
                 substituteId: cand.id,
-                substituteSource: isParousiaMode ? 'parousia' : 'transfer',
-                transferFromPeriod: isParousiaMode ? null : cand.transferFromPeriod,
+                substituteSource: isParousiaMode
+                  ? 'parousia'
+                  : isTransferMode
+                  ? 'transfer'
+                  : 'custom',
+                transferFromPeriod: isTransferMode ? cand.transferFromPeriod : null,
               });
               closeCustomSubPopover();
             });
             listEl.appendChild(btn);
           }
           return;
-        }
-
-        for (const cand of filtered) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const isSelected = ctx.selectedId === cand.id;
-          btn.className = `custom-dd-item plain-item${isSelected ? ' selected' : ''}`;
-          btn.title = cand.name;
-
-          const main = document.createElement('span');
-          main.className = 'custom-dd-item-main';
-
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'custom-dd-item-name';
-          nameSpan.textContent = cand.name;
-
-          main.append(nameSpan);
-
-          btn.append(main);
-          btn.addEventListener('click', () => {
-            setRowAssignment(ctx.rowKey, {
-              substituteId: cand.id,
-              substituteSource: 'custom',
-              transferFromPeriod: null,
-            });
-            closeCustomSubPopover();
-          });
-
-          listEl.appendChild(btn);
         }
       }
 
@@ -5451,9 +5457,12 @@
         }
 
         const selectedId = row.substituteSource === 'custom' ? row.substituteId : '';
+        const dayIndex = getWeekdayInfo(store.getState().currentDay.date).dayIndex;
         ui.customPopover = {
           mode: 'custom',
           rowKey: row.rowKey,
+          targetPeriod: row.period,
+          dayIndex,
           triggerEl,
           candidates,
           selectedId,
@@ -5461,31 +5470,26 @@
           query: '',
         };
 
-        pop.classList.remove('transfer-mode');
+        pop.classList.add('transfer-mode');
         pop.setAttribute('aria-label', `Εκπαιδευτικοί με κενό (${row.period}η ώρα)`);
         pop.innerHTML = `
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
-              <span>Κενό την ${row.period}η ώρα</span>
+              <span class="custom-dd-legend-item" style="color:#93c5fd;"><span class="transfer-legend-swatch is-custom"></span>Κενό την ${row.period}η ώρα</span>
               <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι</span>
             </div>
-            <input type="text" id="custom-dd-search" class="custom-dd-search" placeholder="Αναζήτηση εκπαιδευτικού…" autocomplete="off" />
           </div>
           <div id="custom-dd-list" class="custom-dd-list"></div>
         `;
 
         pop.classList.remove('hidden');
-        positionPopover(pop, triggerEl, 300, 355);
         renderCustomSubPopoverList();
-
-        const searchEl = document.getElementById('custom-dd-search');
-        if (searchEl) {
-          searchEl.addEventListener('input', (e) => {
-            if (!ui.customPopover) return;
-            ui.customPopover.query = e.target.value;
-            renderCustomSubPopoverList();
-          });
-          searchEl.focus();
+        const popW = Math.min(660, window.innerWidth - 24);
+        const actualH = Math.min(pop.offsetHeight || 420, window.innerHeight - 20);
+        positionPopover(pop, triggerEl, popW, actualH, true);
+        const finalTop = parseFloat(pop.style.top) || 10;
+        if (finalTop + actualH > window.innerHeight - 10) {
+          pop.style.top = `${Math.max(10, Math.round(window.innerHeight - actualH - 10))}px`;
         }
       }
 
@@ -5574,11 +5578,6 @@
           classPrimary.textContent = row.classLabel;
           classPrimary.title = row.classLabel;
 
-          const classSubject = document.createElement('div');
-          classSubject.className = 'class-subject';
-          classSubject.title = row.subjectName;
-          classSubject.textContent = row.subjectName;
-
           const classAbsent = document.createElement('div');
           classAbsent.className = 'class-absent';
           classAbsent.title = `Απών: ${row.absentTeacherName}`;
@@ -5599,7 +5598,18 @@
           });
           classNoteWrap.appendChild(classNoteBtn);
 
-          tdClass.append(classPrimary, classSubject, classAbsent, classNoteWrap);
+          const showSubjLine =
+            row.subjectName &&
+            normalizeGreek(row.subjectName) !== normalizeGreek(row.classLabel);
+          if (showSubjLine) {
+            const classSubject = document.createElement('div');
+            classSubject.className = 'class-subject';
+            classSubject.title = row.subjectName;
+            classSubject.textContent = row.subjectName;
+            tdClass.append(classPrimary, classSubject, classAbsent, classNoteWrap);
+          } else {
+            tdClass.append(classPrimary, classAbsent, classNoteWrap);
+          }
 
           // 3. Direct «Π» substitute popover dropdown (daily 1-8 schedule, green Π box, no search) + discreet right-aligned note button below
           const tdSub = document.createElement('td');
