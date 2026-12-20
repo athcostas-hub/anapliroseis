@@ -41,6 +41,7 @@
         --warning-soft: rgba(251, 191, 36, 0.18);
         --danger: #f87171;
         --danger-soft: rgba(248, 113, 113, 0.18);
+        --ui-scale: 1;
         --radius-sm: 7px;
         --radius-md: 9px;
         --radius-lg: 12px;
@@ -237,6 +238,73 @@
         flex-shrink: 0;
         display: block;
         opacity: 0.85;
+      }
+
+      /* Topbar Font Size Control */
+      .font-size-control {
+        display: inline-flex;
+        align-items: center;
+        height: 38px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-elevated);
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .font-size-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 0 10px;
+        border: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .font-size-btn:hover:not(:disabled) {
+        background: var(--bg-hover);
+        color: #ffffff;
+      }
+
+      .font-size-btn:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+      }
+
+      .font-size-value {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-width: 48px;
+        padding: 0 7px;
+        border: none;
+        border-left: 1px solid var(--border-subtle);
+        border-right: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.25);
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .font-size-value:hover {
+        background: var(--bg-hover);
+        color: #ffffff;
+      }
+
+      .font-size-value.is-scaled {
+        color: #7dd3fc;
+        background: rgba(56, 152, 255, 0.16);
       }
 
       /* In-app PDF Viewer Modal */
@@ -828,10 +896,11 @@
       .workspace-grid {
         margin-top: 0;
         display: grid;
-        grid-template-columns: minmax(0, 60fr) minmax(380px, 40fr);
+        grid-template-columns: minmax(0, 60fr) minmax(300px, 40fr);
         gap: 12px;
         align-items: stretch;
-        height: calc(100vh - var(--topbar-h, 56px) - 18px);
+        zoom: var(--ui-scale, 1);
+        height: calc((100vh - var(--topbar-h, 56px) - 18px) / var(--ui-scale, 1));
       }
 
       .workspace-main {
@@ -1264,7 +1333,7 @@
       .custom-dd-popover {
         position: fixed;
         z-index: 95;
-        width: 300px;
+        width: min(calc(300px * var(--ui-scale, 1)), calc(100vw - 20px));
         background: var(--bg-surface);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-md);
@@ -1274,8 +1343,12 @@
         flex-direction: column;
       }
 
+      .custom-dd-popover > * {
+        zoom: var(--ui-scale, 1);
+      }
+
       .custom-dd-popover.transfer-mode {
-        width: min(660px, calc(100vw - 24px));
+        width: min(calc(660px * var(--ui-scale, 1)), calc(100vw - 24px));
       }
 
       .custom-dd-popover.transfer-mode .custom-dd-list {
@@ -1650,7 +1723,7 @@
       .note-popover {
         position: fixed;
         z-index: 65;
-        width: 292px;
+        width: min(calc(292px * var(--ui-scale, 1)), calc(100vw - 20px));
         background: var(--bg-surface);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-md);
@@ -1659,6 +1732,10 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
+      }
+
+      .note-popover > * {
+        zoom: var(--ui-scale, 1);
       }
 
       .note-popover-label {
@@ -2019,6 +2096,15 @@
         border-top: 1.5px solid #8ea4be;
       }
 
+      .a4-period-time {
+        font-size: clamp(9.5px, 0.72vw, 11px);
+        font-weight: 500;
+        opacity: 0.76;
+        margin-top: 2px;
+        line-height: 1.15;
+        white-space: nowrap;
+      }
+
       .a4-class-note {
         font-size: clamp(11px, 0.88vw, 12.5px);
         font-weight: 600;
@@ -2150,6 +2236,7 @@
       .modal-card {
         width: 100%;
         max-width: 470px;
+        zoom: var(--ui-scale, 1);
         background: var(--bg-surface);
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-lg);
@@ -2191,6 +2278,90 @@
         font-weight: 600;
         color: #fecaca;
         margin-top: 2px;
+      }
+
+      /* Program Files Upload Modal (XML + 2 PDFs) */
+      .program-files-card {
+        max-width: 580px;
+      }
+
+      .program-file-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .program-file-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 13px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-input);
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .program-file-row.is-custom {
+        border-color: rgba(52, 211, 153, 0.52);
+        background: rgba(52, 211, 153, 0.07);
+      }
+
+      .program-file-info {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .program-file-title-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .program-file-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .program-file-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 5px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-elevated);
+        color: var(--text-muted);
+      }
+
+      .program-file-row.is-custom .program-file-badge {
+        border-color: rgba(52, 211, 153, 0.5);
+        background: rgba(52, 211, 153, 0.16);
+        color: #a7f3d0;
+      }
+
+      .program-file-meta {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .program-files-note {
+        margin: 12px 0 0;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--text-muted);
+      }
+
+      .modal-foot-split {
+        justify-content: space-between;
       }
 
       /* Toast notifications */
@@ -2305,6 +2476,8 @@
         .preview-panel,
         .preview-canvas {
           display: block !important;
+          zoom: 1 !important;
+          height: auto !important;
           padding: 0 !important;
           margin: 0 !important;
           max-height: none !important;
@@ -2349,6 +2522,29 @@
       </div>
 
       <div class="topbar-actions">
+        <div class="font-size-control" role="group" aria-label="Μέγεθος γραμματοσειράς">
+          <button
+            type="button"
+            class="font-size-btn"
+            id="btn-font-dec"
+            title="Μείωση μεγέθους γραμματοσειράς"
+            aria-label="Μείωση μεγέθους γραμματοσειράς"
+          >Α−</button>
+          <button
+            type="button"
+            class="font-size-value"
+            id="btn-font-reset"
+            title="Επαναφορά μεγέθους γραμματοσειράς στο 100%"
+            aria-label="Επαναφορά μεγέθους γραμματοσειράς"
+          >100%</button>
+          <button
+            type="button"
+            class="font-size-btn"
+            id="btn-font-inc"
+            title="Αύξηση μεγέθους γραμματοσειράς"
+            aria-label="Αύξηση μεγέθους γραμματοσειράς"
+          >Α+</button>
+        </div>
         <button
           type="button"
           class="btn btn-pdf-topbar"
@@ -2374,12 +2570,14 @@
           <span>Πρόγραμμα ανά εκπαιδευτικό</span>
         </button>
         <input type="file" id="xml-file-input" accept=".xml,text/xml,application/xml" class="hidden" />
-        <button class="btn btn-ghost" id="btn-upload-xml" title="Φόρτωση αρχείου ωρολογίου προγράμματος XML (απαιτείται κωδικός)">
+        <input type="file" id="pdf-parousia-file-input" accept=".pdf,application/pdf" class="hidden" />
+        <input type="file" id="pdf-teachers-file-input" accept=".pdf,application/pdf" class="hidden" />
+        <button class="btn btn-ghost" id="btn-upload-xml" title="Ενημέρωση αρχείων προγράμματος (XML & PDF) — απαιτείται κωδικός">
           <svg class="btn-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="4" y="11" width="16" height="10" rx="2" />
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
-          <span>Φόρτωση XML</span>
+          <span>Φόρτωση XML / PDF</span>
         </button>
       </div>
     </header>
@@ -2573,7 +2771,7 @@
     <div class="modal-backdrop hidden" id="xml-password-modal" role="dialog" aria-modal="true" aria-labelledby="xml-pwd-modal-title">
       <div class="modal-card">
         <div class="modal-head">
-          <h3 class="section-title" id="xml-pwd-modal-title">Κωδικός για Φόρτωση XML</h3>
+          <h3 class="section-title" id="xml-pwd-modal-title">Κωδικός για Φόρτωση Αρχείων</h3>
           <button type="button" class="btn btn-sm btn-ghost" id="btn-xml-pwd-close" aria-label="Κλείσιμο">×</button>
         </div>
         <div class="modal-body">
@@ -2585,7 +2783,7 @@
               class="input"
               placeholder="Κωδικός…"
               autocomplete="off"
-              aria-label="Κωδικός για Φόρτωση XML"
+              aria-label="Κωδικός για Φόρτωση Αρχείων"
             />
             <div class="modal-error hidden" id="xml-password-error">Λάθος κωδικός πρόσβασης.</div>
           </div>
@@ -2593,6 +2791,58 @@
         <div class="modal-foot">
           <button type="button" class="btn btn-ghost" id="btn-xml-pwd-cancel">Ακύρωση</button>
           <button type="button" class="btn btn-primary" id="btn-xml-pwd-submit">Επιβεβαίωση</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="program-files-modal" role="dialog" aria-modal="true" aria-labelledby="program-files-modal-title">
+      <div class="modal-card program-files-card">
+        <div class="modal-head">
+          <h3 class="section-title" id="program-files-modal-title">Ενημέρωση αρχείων προγράμματος</h3>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-program-files-close" aria-label="Κλείσιμο">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="program-file-list">
+            <div class="program-file-row" id="file-row-xml">
+              <div class="program-file-info">
+                <div class="program-file-title-row">
+                  <span class="program-file-title">1. Ωρολόγιο Πρόγραμμα (XML)</span>
+                  <span class="program-file-badge" id="file-badge-xml">Ενσωματωμένο</span>
+                </div>
+                <div class="program-file-meta" id="file-meta-xml">Αρχικό αρχείο προγράμματος</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-pick-xml">Επιλογή XML</button>
+            </div>
+
+            <div class="program-file-row" id="file-row-pdf-parousia">
+              <div class="program-file-info">
+                <div class="program-file-title-row">
+                  <span class="program-file-title">2. PDF «Αναπληρώσεις Π»</span>
+                  <span class="program-file-badge" id="file-badge-pdf-parousia">Ενσωματωμένο</span>
+                </div>
+                <div class="program-file-meta" id="file-meta-pdf-parousia">Αρχικό αρχείο PDF</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-pdf-topbar" id="btn-pick-pdf-parousia">Επιλογή PDF</button>
+            </div>
+
+            <div class="program-file-row" id="file-row-pdf-teachers">
+              <div class="program-file-info">
+                <div class="program-file-title-row">
+                  <span class="program-file-title">3. PDF «Πρόγραμμα ανά εκπαιδευτικό»</span>
+                  <span class="program-file-badge" id="file-badge-pdf-teachers">Ενσωματωμένο</span>
+                </div>
+                <div class="program-file-meta" id="file-meta-pdf-teachers">Αρχικό αρχείο PDF</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-pdf-topbar" id="btn-pick-pdf-teachers">Επιλογή PDF</button>
+            </div>
+          </div>
+          <p class="program-files-note">
+            Μπορείτε να ανεβάσετε ένα ή και τα τρία αρχεία. Οι υπολογισμοί και τα PDF ενημερώνονται αμέσως και παραμένουν αποθηκευμένα σε αυτόν τον υπολογιστή/browser.
+          </p>
+        </div>
+        <div class="modal-foot modal-foot-split">
+          <button type="button" class="btn btn-sm btn-danger" id="btn-reset-program-files" disabled>Επαναφορά αρχικών</button>
+          <button type="button" class="btn btn-primary" id="btn-program-files-done">Ολοκλήρωση</button>
         </div>
       </div>
     </div>
@@ -2675,9 +2925,10 @@
       /* ======================================================================
          1. CONSTANTS & PERIOD PALETTE (ELEGANT PRINTABLE PASTELS + UI SWATCHES)
       ====================================================================== */
-      const DEFAULT_XML_URL = './assets/aistudio/asctt2012_8f85105c.xml';
-      const PDF_PAROUSIA_URL = './assets/aistudio/__766a68a3.pdf';
-      const PDF_TEACHERS_URL = './assets/aistudio/______________6a5e3278.pdf';
+      const PAGE_LOAD_TS = Date.now();
+      const DEFAULT_XML_URL = './data/timetable.xml';
+      const PDF_PAROUSIA_URL = './data/parousia.pdf';
+      const PDF_TEACHERS_URL = './data/teachers.pdf';
       const SCHOOL_LOGO_URL = './assets/aistudio/logo_15eba2be.png';
       const XML_UPLOAD_PASSWORD = '1234';
       const SCHEMA_VERSION = 1;
@@ -2959,34 +3210,50 @@
           .trim();
       }
 
-      function formatClassList(classShorts) {
+      const GRADE_PREFIX_LABELS = {
+        α: 'Α Γυμνασίου',
+        β: 'Β Γυμνασίου',
+        γ: 'Γ Γυμνασίου',
+        Α: 'Α Λυκείου',
+        Β: 'Β Λυκείου',
+        Γ: 'Γ Λυκείου',
+      };
+
+      function formatClassList(classShorts, gradeClassSets = null, subjectName = '') {
         if (!classShorts.length) return '';
-        if (classShorts.length <= 3) return classShorts.join('/');
-        // Compress contiguous same-prefix sequences (e.g. α1,α2,α3,α4,α5 -> α1–α5)
-        const groups = [];
-        for (const cls of classShorts) {
-          const m = /^([^\d]+)(\d+)$/.exec(cls);
-          if (!m) {
-            groups.push({ raw: cls });
-            continue;
+
+        const normSubj = normalizeGreek(subjectName);
+        if (normSubj === 'ΕΥΕΛΙΚΤΗ ΖΩΝΗ' || normSubj.startsWith('ΟΜΙΛΟΣ')) {
+          return (subjectName || '').trim();
+        }
+
+        const uniqueShorts = [...new Set(classShorts)];
+
+        // Match whole-grade sets exactly as shown in the teacher schedule PDF (e.g. Α1..Α5 -> Α Λυκείου, α1..α5 -> Α Γυμνασίου)
+        if (gradeClassSets && uniqueShorts.length >= 2) {
+          const matchedGrades = [];
+          const remaining = new Set(uniqueShorts);
+          for (const [prefix, fullSet] of Object.entries(gradeClassSets)) {
+            if (fullSet.size < 2) continue;
+            let allPresent = true;
+            for (const cls of fullSet) {
+              if (!remaining.has(cls)) {
+                allPresent = false;
+                break;
+              }
+            }
+            if (allPresent) {
+              matchedGrades.push(GRADE_PREFIX_LABELS[prefix] || prefix);
+              for (const cls of fullSet) remaining.delete(cls);
+            }
           }
-          const prefix = m[1];
-          const num = parseInt(m[2], 10);
-          const prev = groups[groups.length - 1];
-          if (prev && !prev.raw && prev.prefix === prefix && prev.end + 1 === num) {
-            prev.end = num;
-          } else {
-            groups.push({ prefix, start: num, end: num });
+          if (matchedGrades.length > 0 && remaining.size === 0) {
+            return matchedGrades.join(' / ');
           }
         }
-        return groups
-          .map((g) => {
-            if (g.raw) return g.raw;
-            if (g.start === g.end) return `${g.prefix}${g.start}`;
-            if (g.end === g.start + 1) return `${g.prefix}${g.start}/${g.prefix}${g.end}`;
-            return `${g.prefix}${g.start}–${g.prefix}${g.end}`;
-          })
-          .join(', ');
+
+        // Partial multi-class subsets (e.g. β1/β2, β3/β4/β5/β6, Β5/Β6) match PDF slash notation
+        return uniqueShorts.join('/');
       }
 
       function parseTimetableXml(xmlText, sourceName) {
@@ -3023,13 +3290,21 @@
         });
 
         const classes = {};
+        const gradeClassSets = {};
         doc.querySelectorAll('classes > class').forEach((el) => {
           const id = el.getAttribute('id') || '';
+          const short = (el.getAttribute('short') || el.getAttribute('name') || '').trim();
           classes[id] = {
             id,
             name: (el.getAttribute('name') || '').trim(),
-            short: (el.getAttribute('short') || el.getAttribute('name') || '').trim(),
+            short,
           };
+          const gm = /^([αβγΑΒΓ])\d+$/.exec(short);
+          if (gm) {
+            const prefix = gm[1];
+            if (!gradeClassSets[prefix]) gradeClassSets[prefix] = new Set();
+            gradeClassSets[prefix].add(short);
+          }
         });
 
         const groups = {};
@@ -3161,7 +3436,7 @@
                 .map((g) => g.name)
             ),
           ];
-          const baseClassLabel = formatClassList(classShorts);
+          const baseClassLabel = formatClassList(classShorts, gradeClassSets, subj?.name || '');
           const classLabel = subGroupNames.length
             ? `${baseClassLabel} (${subGroupNames.join(', ')})`
             : baseClassLabel;
@@ -3637,6 +3912,12 @@
           .join(' &nbsp;·&nbsp; ');
       }
 
+      function getCompactPeriodTime(r) {
+        const pInfo = timetable?.periods?.[r.period];
+        if (pInfo?.start && pInfo?.end) return `${pInfo.start}–${pInfo.end}`;
+        return (r.periodTime || '').replace(/\s*-\s*/g, '–').trim();
+      }
+
       function getWordTableColWidths(rows) {
         let maxNoteLen = 0;
         for (const r of rows) {
@@ -3646,28 +3927,28 @@
         // Usable A4 printable width in Word: 21.0cm - (1.3cm * 2) = 18.40cm
         if (maxNoteLen === 0) {
           return {
-            period: '11%',
-            cls: '32%',
-            sub: '39%',
+            period: '13%',
+            cls: '31%',
+            sub: '38%',
             note: '18%',
-            cm: { period: '2.02cm', cls: '5.89cm', sub: '7.18cm', note: '3.31cm' },
+            cm: { period: '2.39cm', cls: '5.70cm', sub: '6.99cm', note: '3.32cm' },
           };
         }
         if (maxNoteLen <= 14) {
           return {
-            period: '11%',
-            cls: '29%',
-            sub: '37%',
+            period: '13%',
+            cls: '28%',
+            sub: '36%',
             note: '23%',
-            cm: { period: '2.02cm', cls: '5.34cm', sub: '6.81cm', note: '4.23cm' },
+            cm: { period: '2.39cm', cls: '5.15cm', sub: '6.63cm', note: '4.23cm' },
           };
         }
         return {
-          period: '10%',
-          cls: '26%',
-          sub: '34%',
-          note: '30%',
-          cm: { period: '1.84cm', cls: '4.78cm', sub: '6.26cm', note: '5.52cm' },
+          period: '13%',
+          cls: '25%',
+          sub: '33%',
+          note: '29%',
+          cm: { period: '2.39cm', cls: '4.60cm', sub: '6.07cm', note: '5.34cm' },
         };
       }
 
@@ -3690,6 +3971,10 @@
           wordPeriodText: '#0F172A',
         };
         const topBorder = isNewGroup ? '1.5px solid #8EA4BE' : '1px solid #CFDBE9';
+        const periodTimeText = getCompactPeriodTime(r);
+        const periodTimeHtml = periodTimeText
+          ? `<div style="font-size:11px; font-weight:500; opacity:0.78; margin-top:2px; line-height:1.15; white-space:nowrap;">${escapeHtml(periodTimeText)}</div>`
+          : '';
         const subShort = r.substituteShort || (r.substituteId ? timetable?.teachersMap[r.substituteId]?.short : '') || '—';
         const classNoteText = (r.classNote || '').trim();
         const classNoteHtml = classNoteText
@@ -3716,7 +4001,7 @@
 
         return `
           <tr style="background:${pCol.wordBg};">
-            <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 6px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; box-sizing:border-box;">${r.period}η</td>
+            <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 5px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; box-sizing:border-box;"><div>${r.period}η</div>${periodTimeHtml}</td>
             <td style="width:${widths.cls}; color:#0F172A; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(r.classLabel)}${classNoteHtml}</td>
             <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(subShort)}${transferLineHtml}${subNoteHtml}</td>
             <td style="width:${widths.note}; background:${pCol.wordBg}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:left; font-size:14.5px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${noteHtml}</td>
@@ -3976,13 +4261,17 @@
                   const subNoteHtml = combinedSubNotes
                     ? `<div class="a4-class-note">${escapeHtml(combinedSubNotes)}</div>`
                     : '';
+                  const periodTimeText = getCompactPeriodTime(r);
+                  const periodTimeHtml = periodTimeText
+                    ? `<div class="a4-period-time">${escapeHtml(periodTimeText)}</div>`
+                    : '';
                   const noteText = r.note.trim();
                   const noteHtml = noteText
                     ? `<span class="a4-note-text">${escapeHtml(noteText)}</span>`
                     : '';
                   return `
                     <tr class="${isNewGroup ? 'period-group-start' : ''}" style="background:${pCol.wordBg};">
-                      <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; font-weight:700; text-align:center;">${r.period}η</td>
+                      <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; font-weight:700; text-align:center; padding-left:4px; padding-right:4px;"><div>${r.period}η</div>${periodTimeHtml}</td>
                       <td style="width:${widths.cls}; font-weight:700; color:#0F172A; text-align:center;">${escapeHtml(r.classLabel)}${classNoteHtml}</td>
                       <td style="width:${widths.sub}; font-weight:${r.substituteId ? '700' : '400'}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; text-align:center;">${escapeHtml(subName)}${transferLineHtml}${subNoteHtml}</td>
                       <td style="width:${widths.note}; background:${pCol.wordBg}; text-align:left;">${noteHtml}</td>
@@ -4146,6 +4435,10 @@
                 const subNoteHtml = combinedSubNotes
                   ? `<div style="font-size:10.5pt; font-weight:bold; color:#1D4ED8; margin-top:2pt; line-height:1.25;">${escapeHtml(combinedSubNotes).replace(/\n/g, '<br/>')}</div>`
                   : '';
+                const periodTimeText = getCompactPeriodTime(r);
+                const periodTimeHtml = periodTimeText
+                  ? `<div style="font-size:8.5pt; font-weight:normal; color:#475569; margin-top:1.5pt; line-height:1.15; white-space:nowrap;">${escapeHtml(periodTimeText)}</div>`
+                  : '';
                 const noteText = (r.note || '').trim();
                 const noteCell = noteText
                   ? `<span style="color:#1D4ED8;">${escapeHtml(noteText).replace(/\n/g, '<br/>')}</span>`
@@ -4153,8 +4446,8 @@
 
                 return `
                   <tr style="page-break-inside:avoid; mso-yfti-irow:${localPos + 1};">
-                    <td style="width:${wCm.period}; background-color:${pCol.wordPeriodBg}; mso-shading:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 5pt; text-align:center; font-weight:bold; font-size:12.5pt; vertical-align:middle;">
-                      ${r.period}η
+                    <td style="width:${wCm.period}; background-color:${pCol.wordPeriodBg}; mso-shading:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6pt 4pt; text-align:center; font-weight:bold; font-size:12.5pt; vertical-align:middle;">
+                      <div>${r.period}η</div>${periodTimeHtml}
                     </td>
                     <td style="width:${wCm.cls}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:#0F172A; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:bold; font-size:12.5pt; vertical-align:middle;">
                       ${escapeHtml(r.classLabel)}${classNoteHtml}
@@ -4539,15 +4832,18 @@
       }
 
       function positionPopover(pop, triggerEl, popWidth, estHeight) {
+        const scale = getUiScale();
+        const scaledWidth = Math.min(Math.round(popWidth * scale), window.innerWidth - 20);
+        const scaledHeight = Math.round(estHeight * scale);
         const rect = triggerEl.getBoundingClientRect();
         let left = rect.left;
-        if (left + popWidth > window.innerWidth - 10) {
-          left = Math.max(10, window.innerWidth - popWidth - 10);
+        if (left + scaledWidth > window.innerWidth - 10) {
+          left = Math.max(10, window.innerWidth - scaledWidth - 10);
         }
         const spaceBelow = window.innerHeight - rect.bottom;
         let top = rect.bottom + 4;
-        if (spaceBelow < estHeight && rect.top > spaceBelow) {
-          top = Math.max(10, rect.top - estHeight - 4);
+        if (spaceBelow < scaledHeight && rect.top > spaceBelow) {
+          top = Math.max(10, rect.top - scaledHeight - 4);
         }
         pop.style.left = `${Math.round(left)}px`;
         pop.style.top = `${Math.round(top)}px`;
@@ -4639,9 +4935,10 @@
         `;
 
         const rect = triggerEl.getBoundingClientRect();
-        const width = 310;
+        const scale = getUiScale();
+        const width = Math.min(Math.round(310 * scale), window.innerWidth - 20);
         const left = Math.max(10, Math.min(rect.left, window.innerWidth - width - 10));
-        const top = Math.max(10, Math.min(rect.bottom + 6, window.innerHeight - 245));
+        const top = Math.max(10, Math.min(rect.bottom + 6, window.innerHeight - Math.round(245 * scale)));
         pop.style.left = `${Math.round(left)}px`;
         pop.style.top = `${Math.round(top)}px`;
         pop.classList.remove('hidden');
@@ -4767,11 +5064,12 @@
         `;
 
         const rect = triggerEl.getBoundingClientRect();
-        const width = 292;
+        const scale = getUiScale();
+        const width = Math.min(Math.round(292 * scale), window.innerWidth - 20);
         const left = isClassNote
           ? Math.max(10, Math.min(rect.left, window.innerWidth - width - 10))
           : Math.max(10, Math.min(rect.right - width, window.innerWidth - width - 10));
-        const top = Math.max(10, Math.min(rect.bottom + 4, window.innerHeight - 170));
+        const top = Math.max(10, Math.min(rect.bottom + 4, window.innerHeight - Math.round(170 * scale)));
         pop.style.left = `${Math.round(left)}px`;
         pop.style.top = `${Math.round(top)}px`;
         pop.classList.remove('hidden');
@@ -5860,31 +6158,263 @@
       }
 
       /* ======================================================================
-         10. XML LOADING (AUTO-FETCH ATTACHED FILE + LOCAL UPLOAD SUPPORT)
+         10. PROGRAM FILES (XML + 2 PDFs) WITH INDEXEDDB PERSISTENCE
       ====================================================================== */
-      function applyXmlText(xmlText, sourceName) {
+      const PROGRAM_FILES_DB_NAME = 'anapliroseis_program_files';
+      const PROGRAM_FILES_STORE = 'files';
+
+      const activeProgramFiles = {
+        xml: { isCustom: false, name: 'timetable.xml', updatedAt: null },
+        pdfParousia: { isCustom: false, name: 'Αναπληρώσεις Π (αρχικό)', buffer: null, updatedAt: null },
+        pdfTeachers: {
+          isCustom: false,
+          name: 'Πρόγραμμα ανά εκπαιδευτικό (αρχικό)',
+          buffer: null,
+          updatedAt: null,
+        },
+      };
+
+      function openProgramFilesDb() {
+        return new Promise((resolve, reject) => {
+          if (typeof indexedDB === 'undefined') {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          const req = indexedDB.open(PROGRAM_FILES_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(PROGRAM_FILES_STORE)) {
+              db.createObjectStore(PROGRAM_FILES_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+        });
+      }
+
+      async function saveProgramFileRecord(key, value) {
         try {
-          timetable = parseTimetableXml(xmlText, sourceName);
+          const db = await openProgramFilesDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(PROGRAM_FILES_STORE, 'readwrite');
+            tx.objectStore(PROGRAM_FILES_STORE).put(value, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch {
+          /* Fallback to in-memory only when browser storage is restricted */
+        }
+      }
+
+      async function loadProgramFileRecord(key) {
+        try {
+          const db = await openProgramFilesDb();
+          const result = await new Promise((resolve, reject) => {
+            const tx = db.transaction(PROGRAM_FILES_STORE, 'readonly');
+            const req = tx.objectStore(PROGRAM_FILES_STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return result;
+        } catch {
+          return null;
+        }
+      }
+
+      async function clearAllProgramFileRecords() {
+        try {
+          const db = await openProgramFilesDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(PROGRAM_FILES_STORE, 'readwrite');
+            tx.objectStore(PROGRAM_FILES_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch {
+          /* ignore */
+        }
+      }
+
+      function formatUploadTimestamp(ts) {
+        if (!ts) return '';
+        try {
+          const d = new Date(ts);
+          return d.toLocaleString('el-GR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+        } catch {
+          return '';
+        }
+      }
+
+      function syncProgramFilesModalUI() {
+        const entries = [
+          {
+            key: 'xml',
+            state: activeProgramFiles.xml,
+            rowId: 'file-row-xml',
+            badgeId: 'file-badge-xml',
+            metaId: 'file-meta-xml',
+            defaultMeta: 'Αρχικό ενσωματωμένο αρχείο XML',
+          },
+          {
+            key: 'pdfParousia',
+            state: activeProgramFiles.pdfParousia,
+            rowId: 'file-row-pdf-parousia',
+            badgeId: 'file-badge-pdf-parousia',
+            metaId: 'file-meta-pdf-parousia',
+            defaultMeta: 'Αρχικό ενσωματωμένο PDF',
+          },
+          {
+            key: 'pdfTeachers',
+            state: activeProgramFiles.pdfTeachers,
+            rowId: 'file-row-pdf-teachers',
+            badgeId: 'file-badge-pdf-teachers',
+            metaId: 'file-meta-pdf-teachers',
+            defaultMeta: 'Αρχικό ενσωματωμένο PDF',
+          },
+        ];
+
+        let hasAnyCustom = false;
+        for (const item of entries) {
+          const row = document.getElementById(item.rowId);
+          const badge = document.getElementById(item.badgeId);
+          const meta = document.getElementById(item.metaId);
+          if (item.state.isCustom) hasAnyCustom = true;
+          if (row) row.classList.toggle('is-custom', Boolean(item.state.isCustom));
+          if (badge) badge.textContent = item.state.isCustom ? 'Νέο αρχείο' : 'Ενσωματωμένο';
+          if (meta) {
+            if (item.state.isCustom) {
+              const stamp = formatUploadTimestamp(item.state.updatedAt);
+              meta.textContent = stamp ? `${item.state.name} · ${stamp}` : item.state.name;
+              meta.title = meta.textContent;
+            } else {
+              meta.textContent = item.defaultMeta;
+              meta.title = item.defaultMeta;
+            }
+          }
+        }
+        const resetBtn = document.getElementById('btn-reset-program-files');
+        if (resetBtn) resetBtn.disabled = !hasAnyCustom;
+      }
+
+      function pruneStaleDayStateForNewTimetable(tt) {
+        if (!tt || !tt.teachers) return;
+        const current = store.getState();
+        const validIds = tt.teachers;
+        const hasInvalidAbsence = current.currentDay.absences.some((a) => !validIds.has(a.teacherId));
+        const hasInvalidSub = Object.values(current.currentDay.substitutions || {}).some(
+          (s) =>
+            (s.absentTeacherId && !validIds.has(s.absentTeacherId)) ||
+            (s.substituteTeacherId && !validIds.has(s.substituteTeacherId))
+        );
+        if (!hasInvalidAbsence && !hasInvalidSub) return;
+        store.setState((draft) => {
+          draft.currentDay.absences = draft.currentDay.absences.filter((a) =>
+            validIds.has(a.teacherId)
+          );
+          const nextSubs = {};
+          for (const [key, sub] of Object.entries(draft.currentDay.substitutions || {})) {
+            if (sub.absentTeacherId && !validIds.has(sub.absentTeacherId)) continue;
+            if (sub.substituteTeacherId && !validIds.has(sub.substituteTeacherId)) {
+              nextSubs[key] = { ...sub, substituteTeacherId: null };
+            } else {
+              nextSubs[key] = sub;
+            }
+          }
+          draft.currentDay.substitutions = nextSubs;
+          return draft;
+        });
+      }
+
+      async function applyXmlText(xmlText, sourceName, persist = false) {
+        try {
+          const parsed = parseTimetableXml(xmlText, sourceName);
+          timetable = parsed;
+          pruneStaleDayStateForNewTimetable(parsed);
+          if (persist) {
+            const updatedAt = Date.now();
+            activeProgramFiles.xml = { isCustom: true, name: sourceName, updatedAt };
+            await saveProgramFileRecord('xml', { name: sourceName, text: xmlText, updatedAt });
+          }
+          syncProgramFilesModalUI();
           renderAll();
           showToast(
-            `Φορτώθηκε το πρόγραμμα (${timetable.teachersList.length} εκπαιδευτικοί).`,
+            `Φορτώθηκε το νέο XML (${timetable.teachersList.length} εκπαιδευτικοί).`,
             'success'
           );
+          return true;
         } catch (err) {
-          document.getElementById('xml-status-title').textContent = 'Αποτυχία ανάγνωσης XML';
-          document.getElementById('xml-status-desc').textContent =
-            err.message || 'Επιλέξτε έγκυρο αρχείο aSc Timetables XML.';
-          document.getElementById('btn-fallback-xml').classList.remove('hidden');
+          if (!timetable) {
+            document.getElementById('xml-status-title').textContent = 'Αποτυχία ανάγνωσης XML';
+            document.getElementById('xml-status-desc').textContent =
+              err.message || 'Επιλέξτε έγκυρο αρχείο aSc Timetables XML.';
+            document.getElementById('btn-fallback-xml').classList.remove('hidden');
+          }
           showToast(err.message || 'Σφάλμα ανάγνωσης XML.', 'error');
+          return false;
         }
       }
 
       async function loadDefaultTimetable() {
+        // Restore any custom PDFs saved in IndexedDB
+        const [savedXml, savedParousia, savedTeachers] = await Promise.all([
+          loadProgramFileRecord('xml'),
+          loadProgramFileRecord('pdf_parousia'),
+          loadProgramFileRecord('pdf_teachers'),
+        ]);
+
+        if (savedParousia && savedParousia.buffer) {
+          activeProgramFiles.pdfParousia = {
+            isCustom: true,
+            name: savedParousia.name || 'Αναπληρώσεις Π.pdf',
+            buffer: savedParousia.buffer,
+            updatedAt: savedParousia.updatedAt || null,
+          };
+        }
+        if (savedTeachers && savedTeachers.buffer) {
+          activeProgramFiles.pdfTeachers = {
+            isCustom: true,
+            name: savedTeachers.name || 'Πρόγραμμα ανά εκπαιδευτικό.pdf',
+            buffer: savedTeachers.buffer,
+            updatedAt: savedTeachers.updatedAt || null,
+          };
+        }
+
+        if (savedXml && savedXml.text) {
+          try {
+            timetable = parseTimetableXml(savedXml.text, savedXml.name || 'custom.xml');
+            activeProgramFiles.xml = {
+              isCustom: true,
+              name: savedXml.name || 'custom.xml',
+              updatedAt: savedXml.updatedAt || null,
+            };
+            syncProgramFilesModalUI();
+            renderAll();
+            return;
+          } catch {
+            /* Fall back to default bundled XML if stored XML is corrupted */
+          }
+        }
+
         try {
-          const resp = await fetch(DEFAULT_XML_URL, { cache: 'no-store' });
+          const resp = await fetch(`${DEFAULT_XML_URL}?v=${PAGE_LOAD_TS}`, { cache: 'no-store' });
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const text = await resp.text();
-          timetable = parseTimetableXml(text, 'asctt2012_8f85105c.xml');
+          timetable = parseTimetableXml(text, 'timetable.xml');
+          activeProgramFiles.xml = {
+            isCustom: false,
+            name: 'timetable.xml',
+            updatedAt: null,
+          };
+          syncProgramFilesModalUI();
           renderAll();
         } catch {
           document.getElementById('xml-status-title').textContent = 'Επιλογή αρχείου ωρολογίου προγράμματος (XML)';
@@ -5894,11 +6424,108 @@
         }
       }
 
-      function handleXmlFileSelected(file) {
+      async function handleXmlFileSelected(file) {
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => applyXmlText(String(reader.result || ''), file.name);
-        reader.readAsText(file, 'utf-8');
+        try {
+          const text = await file.text();
+          await applyXmlText(text, file.name, true);
+        } catch {
+          showToast('Δεν ήταν δυνατή η ανάγνωση του αρχείου XML.', 'error');
+        }
+      }
+
+      function evictPdfCachePrefix(prefix) {
+        for (const [k, doc] of pdfDocCache.entries()) {
+          if (k.startsWith(prefix)) {
+            try {
+              if (doc && typeof doc.destroy === 'function') doc.destroy();
+            } catch {
+              /* ignore */
+            }
+            pdfDocCache.delete(k);
+          }
+        }
+      }
+
+      async function handlePdfFileSelected(kind, file) {
+        if (!file) return;
+        try {
+          const buffer = await file.arrayBuffer();
+          const header = new Uint8Array(buffer.slice(0, 5));
+          const headerStr = String.fromCharCode(...header);
+          if (headerStr !== '%PDF-') {
+            showToast('Το επιλεγμένο αρχείο δεν είναι έγκυρο PDF.', 'error');
+            return;
+          }
+          const updatedAt = Date.now();
+          if (kind === 'parousia') {
+            evictPdfCachePrefix('custom:parousia:');
+            activeProgramFiles.pdfParousia = {
+              isCustom: true,
+              name: file.name,
+              buffer,
+              updatedAt,
+            };
+            await saveProgramFileRecord('pdf_parousia', { name: file.name, buffer, updatedAt });
+            showToast('Ενημερώθηκε το PDF «Αναπληρώσεις Π».', 'success');
+          } else {
+            evictPdfCachePrefix('custom:teachers:');
+            activeProgramFiles.pdfTeachers = {
+              isCustom: true,
+              name: file.name,
+              buffer,
+              updatedAt,
+            };
+            await saveProgramFileRecord('pdf_teachers', { name: file.name, buffer, updatedAt });
+            showToast('Ενημερώθηκε το PDF «Πρόγραμμα ανά εκπαιδευτικό».', 'success');
+          }
+          syncProgramFilesModalUI();
+        } catch {
+          showToast('Δεν ήταν δυνατή η ανάγνωση του αρχείου PDF.', 'error');
+        }
+      }
+
+      async function resetAllProgramFilesToDefaults() {
+        await clearAllProgramFileRecords();
+        evictPdfCachePrefix('custom:');
+        activeProgramFiles.xml = { isCustom: false, name: 'timetable.xml', updatedAt: null };
+        activeProgramFiles.pdfParousia = {
+          isCustom: false,
+          name: 'Αναπληρώσεις Π (αρχικό)',
+          buffer: null,
+          updatedAt: null,
+        };
+        activeProgramFiles.pdfTeachers = {
+          isCustom: false,
+          name: 'Πρόγραμμα ανά εκπαιδευτικό (αρχικό)',
+          buffer: null,
+          updatedAt: null,
+        };
+        try {
+          const resp = await fetch(`${DEFAULT_XML_URL}?v=${Date.now()}`, { cache: 'no-store' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const text = await resp.text();
+          timetable = parseTimetableXml(text, 'timetable.xml');
+          pruneStaleDayStateForNewTimetable(timetable);
+          renderAll();
+          syncProgramFilesModalUI();
+          showToast('Έγινε επαναφορά στα αρχικά αρχεία προγράμματος.', 'success');
+        } catch {
+          syncProgramFilesModalUI();
+          showToast('Έγινε καθαρισμός των προσαρμοσμένων αρχείων.', 'success');
+        }
+      }
+
+      function openProgramFilesModal() {
+        const modal = document.getElementById('program-files-modal');
+        if (!modal) return;
+        syncProgramFilesModalUI();
+        modal.classList.remove('hidden');
+      }
+
+      function closeProgramFilesModal() {
+        const modal = document.getElementById('program-files-modal');
+        if (modal) modal.classList.add('hidden');
       }
 
       function openXmlPasswordModal() {
@@ -5934,8 +6561,7 @@
           return;
         }
         closeXmlPasswordModal();
-        const xmlInput = document.getElementById('xml-file-input');
-        if (xmlInput) xmlInput.click();
+        openProgramFilesModal();
       }
 
       /* ======================================================================
@@ -5953,11 +6579,11 @@
         renderToken: 0,
       };
 
-      async function getCachedPdfDoc(url) {
-        if (pdfDocCache.has(url)) return pdfDocCache.get(url);
-        const task = pdfjsLib.getDocument({ url });
+      async function getCachedPdfDoc(cacheKey, source) {
+        if (pdfDocCache.has(cacheKey)) return pdfDocCache.get(cacheKey);
+        const task = pdfjsLib.getDocument(source);
         const doc = await task.promise;
-        pdfDocCache.set(url, doc);
+        pdfDocCache.set(cacheKey, doc);
         return doc;
       }
 
@@ -6055,7 +6681,7 @@
         }
       }
 
-      async function openPdfViewerModal(url, title) {
+      async function openPdfViewerModal(kind, title) {
         const modal = document.getElementById('pdf-viewer-modal');
         const titleEl = document.getElementById('pdf-viewer-title');
         const body = document.getElementById('pdf-viewer-body');
@@ -6064,7 +6690,18 @@
         const pageTotal = document.getElementById('pdf-page-total');
         if (!modal || !body) return;
 
-        pdfViewerState.url = url;
+        const customEntry =
+          kind === 'parousia' ? activeProgramFiles.pdfParousia : activeProgramFiles.pdfTeachers;
+        const defaultUrl = kind === 'parousia' ? PDF_PAROUSIA_URL : PDF_TEACHERS_URL;
+        const useCustom = Boolean(customEntry && customEntry.isCustom && customEntry.buffer);
+        const cacheKey = useCustom
+          ? `custom:${kind}:${customEntry.updatedAt || 0}`
+          : defaultUrl;
+        const docSource = useCustom
+          ? { data: customEntry.buffer.slice(0) }
+          : { url: `${defaultUrl}?v=${PAGE_LOAD_TS}` };
+
+        pdfViewerState.url = cacheKey;
         pdfViewerState.title = title;
         pdfViewerState.zoom = 1;
         pdfViewerState.doc = null;
@@ -6074,8 +6711,8 @@
         modal.classList.remove('hidden');
 
         try {
-          const pdfDoc = await getCachedPdfDoc(url);
-          if (pdfViewerState.url !== url || modal.classList.contains('hidden')) return;
+          const pdfDoc = await getCachedPdfDoc(cacheKey, docSource);
+          if (pdfViewerState.url !== cacheKey || modal.classList.contains('hidden')) return;
           const firstPage = await pdfDoc.getPage(1);
           const vp1 = firstPage.getViewport({ scale: 1 });
           pdfViewerState.doc = pdfDoc;
@@ -6126,21 +6763,87 @@
         if (slot) slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
+      const UI_SCALE_STORAGE_KEY = 'anapliroseis_ui_scale';
+      const UI_SCALE_MIN = 0.85;
+      const UI_SCALE_MAX = 1.35;
+      const UI_SCALE_STEP = 0.05;
+      let currentUiScale = 1;
+
+      function getUiScale() {
+        return currentUiScale;
+      }
+
+      function applyUiScale(nextScale, persist = true) {
+        const clamped = Math.max(
+          UI_SCALE_MIN,
+          Math.min(UI_SCALE_MAX, Math.round(Number(nextScale || 1) * 100) / 100)
+        );
+        currentUiScale = clamped;
+        document.documentElement.style.setProperty('--ui-scale', String(clamped));
+        const btnDec = document.getElementById('btn-font-dec');
+        const btnInc = document.getElementById('btn-font-inc');
+        const btnReset = document.getElementById('btn-font-reset');
+        if (btnReset) {
+          btnReset.textContent = `${Math.round(clamped * 100)}%`;
+          btnReset.classList.toggle('is-scaled', Math.abs(clamped - 1) > 0.001);
+        }
+        if (btnDec) btnDec.disabled = clamped <= UI_SCALE_MIN + 0.001;
+        if (btnInc) btnInc.disabled = clamped >= UI_SCALE_MAX - 0.001;
+        if (ui.customPopover) closeCustomSubPopover();
+        if (ui.notePopover) closeNotePopover();
+        if (persist) {
+          try {
+            window.localStorage.setItem(UI_SCALE_STORAGE_KEY, String(clamped));
+          } catch (_) {
+            /* ignore storage quota/privacy errors */
+          }
+        }
+        syncStickyOffsets();
+      }
+
+      function initUiScale() {
+        let saved = 1;
+        try {
+          const raw = window.localStorage.getItem(UI_SCALE_STORAGE_KEY);
+          if (raw) {
+            const parsed = Number(raw);
+            if (Number.isFinite(parsed)) saved = parsed;
+          }
+        } catch (_) {
+          /* ignore */
+        }
+        applyUiScale(saved, false);
+      }
+
       /* ======================================================================
          11. EVENT WIRING & BOOTSTRAP
       ====================================================================== */
       function bindEvents() {
+        // Topbar font-size controls
+        const btnFontDec = document.getElementById('btn-font-dec');
+        const btnFontReset = document.getElementById('btn-font-reset');
+        const btnFontInc = document.getElementById('btn-font-inc');
+        if (btnFontDec) {
+          btnFontDec.addEventListener('click', () => applyUiScale(currentUiScale - UI_SCALE_STEP, true));
+        }
+        if (btnFontInc) {
+          btnFontInc.addEventListener('click', () => applyUiScale(currentUiScale + UI_SCALE_STEP, true));
+        }
+        if (btnFontReset) {
+          btnFontReset.addEventListener('click', () => applyUiScale(1, true));
+        }
+
         // Topbar PDF viewer buttons (view only, no download)
         const btnPdfParousia = document.getElementById('btn-view-pdf-parousia');
         const btnPdfTeachers = document.getElementById('btn-view-pdf-teachers');
         if (btnPdfParousia) {
           btnPdfParousia.addEventListener('click', () =>
-            openPdfViewerModal(PDF_PAROUSIA_URL, 'Αναπληρώσεις Π')
+            openPdfViewerModal('parousia', 'Αναπληρώσεις Π')
           );
         }
         if (btnPdfTeachers) {
           btnPdfTeachers.addEventListener('click', () =>
-            openPdfViewerModal(PDF_TEACHERS_URL, 'Πρόγραμμα ανά εκπαιδευτικό')
+            openPdfViewerModal('teachers', 'Πρόγραμμα ανά εκπαιδευτικό')
           );
         }
         const btnPdfClose = document.getElementById('btn-pdf-viewer-close');
@@ -6166,8 +6869,10 @@
           });
         }
 
-        // Password-protected XML file upload triggers
+        // Password-protected program files (XML + 2 PDFs) upload triggers
         const xmlInput = document.getElementById('xml-file-input');
+        const pdfParousiaInput = document.getElementById('pdf-parousia-file-input');
+        const pdfTeachersInput = document.getElementById('pdf-teachers-file-input');
         document.getElementById('btn-upload-xml').addEventListener('click', () => openXmlPasswordModal());
         document.getElementById('btn-fallback-xml').addEventListener('click', () => openXmlPasswordModal());
         document.getElementById('btn-xml-pwd-close').addEventListener('click', () => closeXmlPasswordModal());
@@ -6182,8 +6887,31 @@
         document.getElementById('xml-password-modal').addEventListener('click', (e) => {
           if (e.target.id === 'xml-password-modal') closeXmlPasswordModal();
         });
+        document.getElementById('btn-program-files-close').addEventListener('click', () => closeProgramFilesModal());
+        document.getElementById('btn-program-files-done').addEventListener('click', () => closeProgramFilesModal());
+        document.getElementById('program-files-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'program-files-modal') closeProgramFilesModal();
+        });
+        document.getElementById('btn-pick-xml').addEventListener('click', () => xmlInput && xmlInput.click());
+        document
+          .getElementById('btn-pick-pdf-parousia')
+          .addEventListener('click', () => pdfParousiaInput && pdfParousiaInput.click());
+        document
+          .getElementById('btn-pick-pdf-teachers')
+          .addEventListener('click', () => pdfTeachersInput && pdfTeachersInput.click());
+        document.getElementById('btn-reset-program-files').addEventListener('click', () => {
+          void resetAllProgramFilesToDefaults();
+        });
         xmlInput.addEventListener('change', (e) => {
-          handleXmlFileSelected(e.target.files?.[0]);
+          void handleXmlFileSelected(e.target.files?.[0]);
+          e.target.value = '';
+        });
+        pdfParousiaInput.addEventListener('change', (e) => {
+          void handlePdfFileSelected('parousia', e.target.files?.[0]);
+          e.target.value = '';
+        });
+        pdfTeachersInput.addEventListener('change', (e) => {
+          void handlePdfFileSelected('teachers', e.target.files?.[0]);
           e.target.value = '';
         });
 
@@ -6311,6 +7039,8 @@
             if (ui.editingAbsenceTeacherId) closeEditHoursModal();
             const pwdModal = document.getElementById('xml-password-modal');
             if (pwdModal && !pwdModal.classList.contains('hidden')) closeXmlPasswordModal();
+            const filesModal = document.getElementById('program-files-modal');
+            if (filesModal && !filesModal.classList.contains('hidden')) closeProgramFilesModal();
             const clearModal = document.getElementById('confirm-clear-absents-modal');
             if (clearModal && !clearModal.classList.contains('hidden')) closeClearAllAbsentsModal();
             const clearTableModal = document.getElementById('confirm-clear-table-modal');
@@ -6387,6 +7117,7 @@
       store.subscribe(() => renderAll());
 
       // Boot
+      initUiScale();
       syncAddHoursUI();
       initStickyObserver();
       bindEvents();
