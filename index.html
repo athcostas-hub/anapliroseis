@@ -467,27 +467,19 @@
       }
 
       #btn-add-absent {
-        padding: 0 12px;
+        padding: 0 11px;
         flex-shrink: 0;
+      }
+
+      #btn-clear-all-absents {
+        padding: 0 10px;
+        flex-shrink: 0;
+        white-space: nowrap;
       }
 
       .teacher-picker-field {
-        flex: 1.6 1 190px;
-        min-width: 165px;
-      }
-
-      .teacher-picker-group {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        width: 100%;
-        min-width: 0;
-      }
-
-      .teacher-filter-input {
-        width: 72px;
-        padding: 0 7px;
-        flex-shrink: 0;
+        flex: 1.5 1 160px;
+        min-width: 145px;
       }
 
       .absent-hours-field {
@@ -495,8 +487,8 @@
       }
 
       .absent-note-field {
-        flex: 1 1 105px;
-        min-width: 85px;
+        flex: 1 1 90px;
+        min-width: 75px;
       }
 
       .absent-custom-hours-row {
@@ -585,43 +577,44 @@
       .chips-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 9px;
+        gap: 6px;
         align-items: center;
-        min-height: 32px;
-        max-height: 82px;
+        min-height: 26px;
+        max-height: 76px;
         overflow-y: auto;
       }
 
       .chips-empty {
-        font-size: 14px;
+        font-size: 13px;
         color: var(--text-muted);
       }
 
       .absent-chip {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 5px;
         background: var(--bg-elevated);
         border: 1px solid var(--border-strong);
         border-radius: 999px;
-        padding: 5px 10px 5px 14px;
-        font-size: 14px;
+        padding: 2px 6px 2px 10px;
+        font-size: 12.5px;
         color: var(--text-primary);
       }
 
       .chip-name {
         font-weight: 700;
+        white-space: nowrap;
       }
 
       .chip-hours {
         font-family: var(--font-mono);
-        font-size: 12.5px;
+        font-size: 11px;
         font-weight: 600;
         color: #bae6fd;
         background: rgba(56, 152, 255, 0.2);
         border: none;
         border-radius: 999px;
-        padding: 3px 9px;
+        padding: 2px 6px;
         transition: background 0.15s ease;
       }
 
@@ -630,14 +623,14 @@
       }
 
       .chip-note {
-        font-size: 12.5px;
+        font-size: 11px;
         font-weight: 600;
         color: #fde68a;
         background: rgba(251, 191, 36, 0.18);
         border: 1px solid rgba(251, 191, 36, 0.35);
         border-radius: 999px;
-        padding: 2px 10px;
-        max-width: 200px;
+        padding: 1px 7px;
+        max-width: 145px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -662,15 +655,15 @@
       }
 
       .chip-remove {
-        width: 24px;
-        height: 24px;
+        width: 19px;
+        height: 19px;
         border-radius: 50%;
         border: none;
         background: transparent;
         color: var(--text-muted);
         display: grid;
         place-items: center;
-        font-size: 18px;
+        font-size: 15px;
         line-height: 1;
         padding: 0;
         transition: background 0.12s ease, color 0.12s ease;
@@ -873,6 +866,12 @@
         max-width: 100%;
       }
 
+      .class-note-wrap {
+        margin-top: 4px;
+        display: flex;
+        align-items: flex-start;
+      }
+
       .class-note-btn {
         max-width: 100%;
         font-family: inherit;
@@ -910,6 +909,53 @@
       }
 
       .class-note-btn.has-note:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--border-subtle);
+      }
+
+      .sub-note-wrap {
+        margin-top: 4px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .sub-note-btn {
+        max-width: 100%;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.25;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px dashed rgba(148, 163, 184, 0.35);
+        border-radius: 999px;
+        padding: 1px 7px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+      }
+
+      .sub-note-btn:hover {
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--border-strong);
+      }
+
+      .sub-note-btn.has-note {
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 0 2px;
+        text-align: right;
+        white-space: normal;
+        word-break: break-word;
+      }
+
+      .sub-note-btn.has-note:hover {
         background: rgba(255, 255, 255, 0.08);
         border-color: var(--border-subtle);
       }
@@ -1033,6 +1079,17 @@
         background: rgba(56, 152, 255, 0.16);
         color: #bae6fd;
         font-weight: 700;
+      }
+
+      .custom-dd-trigger.custom-assigned {
+        border-color: rgba(148, 163, 184, 0.72);
+        background: rgba(148, 163, 184, 0.14);
+        color: #f8fafc;
+        font-weight: 700;
+      }
+
+      .custom-dd-trigger.unassigned {
+        border-color: rgba(251, 191, 36, 0.5);
       }
 
       .custom-dd-trigger.conflict {
@@ -1329,6 +1386,10 @@
         padding-bottom: 8px;
       }
 
+      .custom-dd-item.plain-item {
+        color: var(--text-primary);
+      }
+
       .custom-dd-item.has-p {
         color: #6ee7b7;
       }
@@ -1520,35 +1581,103 @@
         overflow: hidden;
       }
 
-      .preview-panel > .section-header {
+      .preview-float-left {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 8;
+        display: flex;
+        align-items: center;
+      }
+
+      .preview-float-right {
+        position: absolute;
+        top: 10px;
+        right: 14px;
+        z-index: 8;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: stretch;
+      }
+
+      .preview-float-btn {
+        height: 30px;
+        padding: 0 10px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 6px;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+        backdrop-filter: blur(4px);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .preview-float-icon {
+        width: 16px;
+        height: 16px;
         flex-shrink: 0;
+        display: block;
+      }
+
+      .preview-float-note,
+      .preview-float-doc {
+        background: #16325b;
+        border: 1px solid #16325b;
+        color: #ffffff;
+      }
+
+      .preview-float-note:hover:not(:disabled),
+      .preview-float-doc:hover:not(:disabled) {
+        background: #1e4378;
+        border-color: #1e4378;
+        color: #ffffff;
+      }
+
+      .preview-float-note.btn-footer-note-active {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #ffffff;
+      }
+
+      .preview-float-pdf {
+        background: #fee2e2;
+        border: 1px solid #fca5a5;
+        color: #b91c1c;
+      }
+
+      .preview-float-pdf:hover:not(:disabled) {
+        background: #fecaca;
+        border-color: #f87171;
+        color: #991b1b;
       }
 
       .preview-canvas {
-        padding: 16px;
+        padding: 0;
         background: #192233;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: 18px;
+        align-items: stretch;
+        gap: 14px;
         flex: 1;
         min-height: 0;
         max-height: none;
         overflow-y: auto;
-        border-bottom-left-radius: var(--radius-lg);
-        border-bottom-right-radius: var(--radius-lg);
+        border-radius: var(--radius-lg);
       }
 
       .a4-sheet {
         flex-shrink: 0;
         width: 100%;
-        max-width: 720px;
-        min-height: 780px;
+        max-width: none;
+        min-height: 100%;
         background: #ffffff;
         color: #0f172a;
-        border-radius: 5px;
-        box-shadow: 0 14px 36px rgba(8, 15, 28, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
-        padding: 26px 26px 22px;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 20px 22px 18px;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
@@ -1593,9 +1722,7 @@
 
       .a4-header {
         text-align: center;
-        padding-bottom: 11px;
         margin-bottom: 12px;
-        border-bottom: 2px solid #16325b;
         position: relative;
       }
 
@@ -1603,7 +1730,6 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        margin-bottom: 4px;
       }
 
       .a4-logo {
@@ -1614,56 +1740,64 @@
         display: block;
       }
 
-      .a4-school {
-        font-size: 18px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        color: #142a4a;
+      .a4-info-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        background: #f4f7fb;
+        border: 1px solid #d5e0ee;
+        border-radius: 4px;
+        padding: 8px 13px;
+        margin-bottom: 6px;
       }
 
-      .a4-unit {
-        font-size: 11.5px;
-        font-weight: 700;
-        letter-spacing: 0.09em;
-        color: #475569;
-        margin-top: 3px;
+      .a4-info-left {
+        text-align: left;
+        min-width: 0;
       }
 
       .a4-doc-title {
         font-size: 15px;
         font-weight: 700;
-        color: #16325b;
-        margin-top: 6px;
-        letter-spacing: 0.02em;
+        color: #142a4a;
+        line-height: 1.2;
+        letter-spacing: 0.01em;
       }
 
       .a4-doc-subtitle {
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
         color: #475569;
         margin-top: 2px;
+        line-height: 1.2;
         letter-spacing: 0.02em;
       }
 
-      .a4-date-line {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 13px;
-        font-weight: 700;
-        color: #142a4a;
-        background: #f4f7fb;
-        border: 1px solid #d5e0ee;
-        border-radius: 4px;
-        padding: 7px 12px;
-        margin-bottom: 10px;
-        gap: 10px;
+      .a4-info-right {
+        text-align: right;
+        flex-shrink: 0;
       }
 
-      .a4-date-label {
+      .a4-info-date {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #142a4a;
+        line-height: 1.25;
+      }
+
+      .a4-info-count {
+        font-size: 12px;
+        font-weight: 700;
+        color: #16325b;
+        margin-top: 2px;
+        line-height: 1.2;
+      }
+
+      .a4-info-count-label {
         font-weight: 600;
         color: #64748b;
-        margin-right: 4px;
+        margin-right: 3px;
       }
 
       .a4-absentees-line {
@@ -1672,9 +1806,9 @@
         background: #f4f7fb;
         border: 1px solid #d5e0ee;
         border-radius: 4px;
-        padding: 8px 12px;
-        margin-bottom: 12px;
-        line-height: 1.5;
+        padding: 6.5px 13px;
+        margin-bottom: 8px;
+        line-height: 1.45;
       }
 
       .a4-absentees-line strong.a4-abs-title {
@@ -1738,14 +1872,22 @@
       .a4-class-note {
         font-size: clamp(11px, 0.88vw, 12.5px);
         font-weight: 600;
-        color: #0f172a;
+        color: #1d4ed8;
         margin-top: 2px;
         line-height: 1.25;
         white-space: pre-line;
       }
 
+      .a4-transfer-note {
+        font-size: clamp(10px, 0.8vw, 11.5px);
+        font-weight: 600;
+        color: #dc2626;
+        margin-top: 2px;
+        line-height: 1.2;
+      }
+
       .a4-note-text {
-        color: #0f172a;
+        color: #1d4ed8;
         font-weight: 500;
         white-space: pre-line;
       }
@@ -1998,8 +2140,8 @@
         .controls-panel,
         .table-panel,
         .section-header,
-        #view-counter,
-        #view-history,
+        .preview-float-left,
+        .preview-float-right,
         .toast-stack,
         .modal-backdrop,
         .custom-dd-popover,
@@ -2056,20 +2198,6 @@
         </div>
       </div>
 
-      <nav class="nav-tabs" role="tablist" aria-label="Κύρια πλοήγηση">
-        <button class="nav-tab active" data-view="substitutions" role="tab" aria-selected="true">
-          Αναπληρώσεις
-          <span class="nav-count" id="nav-rows-count">0</span>
-        </button>
-        <button class="nav-tab" data-view="counter" role="tab" aria-selected="false">
-          Μετρητής Καλύψεων
-        </button>
-        <button class="nav-tab" data-view="history" role="tab" aria-selected="false">
-          Ιστορικό
-          <span class="nav-count" id="nav-history-count">0</span>
-        </button>
-      </nav>
-
       <div class="topbar-actions">
         <input type="file" id="xml-file-input" accept=".xml,text/xml,application/xml" class="hidden" />
         <button class="btn btn-ghost" id="btn-upload-xml" title="Φόρτωση αρχείου ωρολογίου προγράμματος XML">
@@ -2108,18 +2236,9 @@
 
                   <div class="field teacher-picker-field">
                     <label class="field-label" for="select-absent-teacher">Προσθήκη Απόντα / Απούσας</label>
-                    <div class="teacher-picker-group">
-                      <input
-                        type="text"
-                        id="input-teacher-filter"
-                        class="input teacher-filter-input"
-                        placeholder="Αναζήτηση…"
-                        aria-label="Φίλτρο εκπαιδευτικών"
-                      />
-                      <select id="select-absent-teacher" class="select">
-                        <option value="">Επιλογή εκπαιδευτικού…</option>
-                      </select>
-                    </div>
+                    <select id="select-absent-teacher" class="select">
+                      <option value="">Επιλογή εκπαιδευτικού…</option>
+                    </select>
                   </div>
 
                   <div class="field absent-hours-field">
@@ -2145,6 +2264,15 @@
 
                   <button type="button" class="btn btn-primary" id="btn-add-absent">
                     Προσθήκη
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    id="btn-clear-all-absents"
+                    title="Διαγραφή όλων των επιλεγμένων απόντων"
+                    disabled
+                  >
+                    Διαγραφή όλων
                   </button>
                 </div>
 
@@ -2174,11 +2302,8 @@
                   <button type="button" class="btn btn-sm btn-ghost" id="btn-auto-assign" disabled>
                     Αυτόματη πρόταση
                   </button>
-                  <button type="button" class="btn btn-sm" id="btn-save-history" disabled>
-                    Αποθήκευση στο Ιστορικό
-                  </button>
-                  <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-day" disabled>
-                    Καθαρισμός Π
+                  <button type="button" class="btn btn-sm btn-danger" id="btn-clear-day" disabled>
+                    Διαγραφή όλων
                   </button>
                 </div>
               </div>
@@ -2187,96 +2312,50 @@
             </div>
           </div>
 
-          <!-- Right Column: Live A4 Word Preview (starts from top) -->
+          <!-- Right Column: Live A4 Word Preview (full-bleed paper with floating corner actions) -->
           <div class="panel preview-panel">
-            <div class="section-header">
-              <div class="section-title-group">
-                <h2 class="section-title" id="preview-page-title">Προεπισκόπηση word: 1 σελίδα Α4</h2>
-              </div>
-              <div class="section-actions">
-                <button
-                  type="button"
-                  class="btn btn-sm btn-ghost"
-                  id="btn-footer-note"
-                  title="Προσθήκη σημείωσης στο τέλος της σελίδας (κάτω από τον πίνακα)"
-                  disabled
-                >
-                  + Σημείωση σελίδας
-                </button>
-                <button type="button" class="btn btn-sm btn-primary" id="btn-export-doc-inline" disabled>
-                  Λήψη .doc
-                </button>
-                <button type="button" class="btn btn-sm" id="btn-export-pdf" disabled>
-                  Λήψη PDF
-                </button>
-              </div>
+            <div class="preview-float-left">
+              <button
+                type="button"
+                class="btn preview-float-btn preview-float-note"
+                id="btn-footer-note"
+                title="Προσθήκη σημείωσης στο τέλος της σελίδας (κάτω από τον πίνακα)"
+                disabled
+              >
+                + Σημείωση σελίδας
+              </button>
+            </div>
+            <div class="preview-float-right">
+              <button
+                type="button"
+                class="btn preview-float-btn preview-float-doc"
+                id="btn-export-doc-inline"
+                title="Λήψη εγγράφου Word (.doc)"
+                disabled
+              >
+                <svg class="preview-float-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="3.5" fill="#2B579A" stroke="#93C5FD" stroke-width="1.2" />
+                  <path d="M5.6 7.5H7.7L9.3 14.1L11.1 7.5H12.9L14.7 14.1L16.3 7.5H18.4L15.8 16.8H13.7L12 10.7L10.3 16.8H8.2L5.6 7.5Z" fill="#FFFFFF" />
+                </svg>
+                <span>Λήψη</span>
+              </button>
+              <button
+                type="button"
+                class="btn preview-float-btn preview-float-pdf"
+                id="btn-export-pdf"
+                title="Λήψη εγγράφου PDF"
+                disabled
+              >
+                <svg class="preview-float-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="3.5" fill="#DC2626" />
+                  <text x="12" y="15.3" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="8" font-weight="800">PDF</text>
+                </svg>
+                <span>Λήψη</span>
+              </button>
             </div>
 
             <div class="preview-canvas" id="a4-live-preview"></div>
-
           </div>
-        </div>
-      </section>
-
-      <!-- Fairness Coverage Counter View -->
-      <section id="view-counter" class="hidden">
-        <div class="panel">
-          <div class="subview-toolbar">
-            <div class="subview-filters">
-              <input
-                type="text"
-                id="counter-search"
-                class="input search-box"
-                placeholder="Αναζήτηση εκπαιδευτικού…"
-              />
-              <div class="mode-toggle" role="group" aria-label="Φίλτρο μετρητή">
-                <button type="button" class="mode-btn active" id="btn-counter-parousia">Με ώρες «Π»</button>
-                <button type="button" class="mode-btn" id="btn-counter-all">Όλοι</button>
-              </div>
-              <select id="counter-sort" class="select" style="width: 205px;">
-                <option value="total-asc">Καλύψεις: Λιγότερες πρώτα</option>
-                <option value="total-desc">Καλύψεις: Περισσότερες πρώτα</option>
-                <option value="name-asc">Αλφαβητικά (Α–Ω)</option>
-              </select>
-            </div>
-
-            <div class="section-actions">
-              <input type="file" id="json-restore-input" accept=".json,application/json" class="hidden" />
-              <button type="button" class="btn btn-sm" id="btn-backup-json">
-                Backup JSON
-              </button>
-              <button type="button" class="btn btn-sm" id="btn-restore-json">
-                Επαναφορά JSON
-              </button>
-              <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-adjustments">
-                Μηδενισμός διορθώσεων
-              </button>
-            </div>
-          </div>
-
-          <div class="table-wrap" id="counter-table-container"></div>
-        </div>
-      </section>
-
-      <!-- History View -->
-      <section id="view-history" class="hidden">
-        <div class="panel">
-          <div class="subview-toolbar">
-            <div class="section-title-group">
-              <h2 class="section-title">Ιστορικό Ημερήσιων Αναπληρώσεων</h2>
-              <span class="section-meta" id="history-meta">0 καταχωρήσεις</span>
-            </div>
-            <div class="section-actions">
-              <button type="button" class="btn btn-sm" id="btn-history-backup-json">
-                Backup JSON
-              </button>
-              <button type="button" class="btn btn-sm" id="btn-history-restore-json">
-                Επαναφορά JSON
-              </button>
-            </div>
-          </div>
-
-          <div class="table-wrap" id="history-table-container"></div>
         </div>
       </section>
     </main>
@@ -2340,7 +2419,43 @@
       </div>
     </div>
 
-    <div id="custom-sub-popover" class="custom-dd-popover hidden" role="listbox" aria-label="Custom επιλογή Π"></div>
+    <div class="modal-backdrop hidden" id="confirm-clear-absents-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-clear-absents-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="confirm-clear-absents-title">Διαγραφή όλων των απόντων;</h3>
+          <button type="button" class="btn btn-icon btn-ghost" id="btn-clear-absents-close" aria-label="Κλείσιμο">×</button>
+        </div>
+        <div class="modal-body">
+          <p style="margin:0; font-size:14px; color:var(--text-secondary); line-height:1.5;">
+            Θα διαγραφούν όλοι οι επιλεγμένοι απόντες και οι αναπληρώσεις της ημέρας. Είστε σίγουροι;
+          </p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" id="btn-clear-absents-cancel">Ακύρωση</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-absents-confirm">Διαγραφή όλων</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="confirm-clear-table-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-clear-table-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="confirm-clear-table-title">Διαγραφή όλων από τον πίνακα;</h3>
+          <button type="button" class="btn btn-icon btn-ghost" id="btn-clear-table-close" aria-label="Κλείσιμο">×</button>
+        </div>
+        <div class="modal-body">
+          <p style="margin:0; font-size:14px; color:var(--text-secondary); line-height:1.5;">
+            Θα διαγραφούν όλες οι αναπληρώσεις και όλες οι σημειώσεις του πίνακα (οι επιλεγμένοι απόντες θα διατηρηθούν). Είστε σίγουροι;
+          </p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" id="btn-clear-table-cancel">Ακύρωση</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-table-confirm">Διαγραφή όλων</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="custom-sub-popover" class="custom-dd-popover hidden" role="listbox" aria-label="Επιλογή αναπληρωτή"></div>
     <div id="note-editor-popover" class="note-popover hidden" role="dialog" aria-label="Επεξεργασία σημείωσης"></div>
 
     <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
@@ -2355,7 +2470,6 @@
       const DEFAULT_XML_URL = './assets/aistudio/asctt2012_8f85105c.xml';
       const SCHOOL_LOGO_URL = './assets/aistudio/logo_15eba2be.png';
       const XML_UPLOAD_PASSWORD = '1234';
-      const STORAGE_KEY = 'geitonas_anapliroseis_state_v1';
       const SCHEMA_VERSION = 1;
 
       let schoolLogoDataUrl = '';
@@ -2498,13 +2612,11 @@
           currentDay: {
             date: schoolDate,
             dayIndex: wd.dayIndex,
-            absences: [], // { teacherId: string, mode: 'all'|'custom', periods: number[] }
-            assignments: {}, // { [rowKey]: { substituteId: string, note: string } }
+            absences: [], // { teacherId: string, mode: 'all'|'custom', periods: number[], note: string }
+            assignments: {}, // { [rowKey]: { substituteId: string, substituteSource: string, transferFromPeriod: number|null, note: string, classNote: string } }
             footerNote: '',
             footerNoteScope: 'first', // 'first' | 'all'
           },
-          manualAdjustments: {}, // { [teacherId]: number }
-          history: [], // { id, date, dayIndex, absences, assignments, footerNote, footerNoteScope, savedAt }
         };
       }
 
@@ -2552,32 +2664,15 @@
                     : null,
                 note: typeof v.note === 'string' ? v.note : '',
                 classNote: typeof v.classNote === 'string' ? v.classNote : '',
+                subNote: typeof v.subNote === 'string' ? v.subNote : '',
+                transferNote: typeof v.transferNote === 'string' ? v.transferNote : '',
+                customNote: typeof v.customNote === 'string' ? v.customNote : '',
               };
             }
           }
         }
         const safeFooterNote = typeof cd.footerNote === 'string' ? cd.footerNote : '';
         const safeFooterNoteScope = cd.footerNoteScope === 'all' ? 'all' : 'first';
-
-        const safeAdjustments = {};
-        if (raw.manualAdjustments && typeof raw.manualAdjustments === 'object') {
-          for (const [tid, val] of Object.entries(raw.manualAdjustments)) {
-            const num = Number(val);
-            if (Number.isFinite(num) && num !== 0) {
-              safeAdjustments[tid] = Math.trunc(num);
-            }
-          }
-        }
-        const safeHistory = Array.isArray(raw.history)
-          ? raw.history
-              .filter((h) => h && typeof h.id === 'string' && typeof h.date === 'string')
-              .map((h) => ({
-                ...h,
-                absences: sanitizeAbsences(h.absences),
-                footerNote: typeof h.footerNote === 'string' ? h.footerNote : '',
-                footerNoteScope: h.footerNoteScope === 'all' ? 'all' : 'first',
-              }))
-          : [];
 
         return {
           schemaVersion: SCHEMA_VERSION,
@@ -2590,39 +2685,17 @@
             footerNote: safeFooterNote,
             footerNoteScope: safeFooterNoteScope,
           },
-          manualAdjustments: safeAdjustments,
-          history: safeHistory,
         };
       }
 
-      const localStorageAdapter = {
+      // Ephemeral in-memory adapter for live single-day usage (no saved history or storage)
+      const memoryAdapter = {
         read() {
-          try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : null;
-          } catch {
-            return null;
-          }
+          return null;
         },
-        write(state) {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          } catch {
-            // Storage quota or private mode
-          }
-        },
-        subscribe(callback) {
-          const handler = (e) => {
-            if (e.key === STORAGE_KEY && e.newValue) {
-              try {
-                callback(JSON.parse(e.newValue));
-              } catch {
-                // Ignore invalid cross-tab payload
-              }
-            }
-          };
-          window.addEventListener('storage', handler);
-          return () => window.removeEventListener('storage', handler);
+        write() {},
+        subscribe() {
+          return () => {};
         },
       };
 
@@ -2658,24 +2731,9 @@
         emit() {
           for (const fn of this.listeners) fn(this.state);
         }
-
-        // Plug-in point for future shared real-time sync backend
-        setAdapter(newAdapter) {
-          if (this.unsubscribeAdapter) this.unsubscribeAdapter();
-          this.adapter = newAdapter;
-          const incoming = newAdapter.read();
-          if (incoming) {
-            this.state = normalizeState(incoming);
-            this.emit();
-          }
-          this.unsubscribeAdapter = newAdapter.subscribe((remoteState) => {
-            this.state = normalizeState(remoteState);
-            this.emit();
-          });
-        }
       }
 
-      const store = new SyncStore(localStorageAdapter);
+      const store = new SyncStore(memoryAdapter);
       window.AnapliroseisStore = store;
 
       /* ======================================================================
@@ -3118,6 +3176,9 @@
                 transferFromPeriod: null,
                 note: '',
                 classNote: '',
+                subNote: '',
+                transferNote: '',
+                customNote: '',
               };
               const subId = assigned.substituteId || '';
               let subSource = assigned.substituteSource || '';
@@ -3143,6 +3204,9 @@
                 transferFromPeriod: subId && subSource === 'transfer' ? transferFromPeriod : null,
                 note: assigned.note || '',
                 classNote: assigned.classNote || '',
+                subNote: assigned.subNote || '',
+                transferNote: assigned.transferNote || '',
+                customNote: assigned.customNote || '',
               });
             }
           }
@@ -3159,35 +3223,16 @@
       }
 
       function computeCoverageStats(state) {
-        // Compute deterministic per-teacher coverage counts without double-counting currentDay
-        const historical = {};
+        // Count only active assignments for the current day (no history or manual adjustments)
         const todayCounts = {};
-        const manual = state.manualAdjustments || {};
-
-        const currentDate = state.currentDay.date;
-        for (const entry of state.history) {
-          // If the current date already exists in history, use live currentDay counts instead
-          if (entry.date === currentDate) continue;
-          const entryAssignments = entry.assignments || {};
-          for (const item of Object.values(entryAssignments)) {
-            if (item && item.substituteId) {
-              historical[item.substituteId] = (historical[item.substituteId] || 0) + 1;
-            }
-          }
-        }
-
-        // Only count assignments belonging to active rows of currentDay
         const activeRows = computeSubstitutionRows(state.currentDay);
         for (const row of activeRows) {
           if (row.substituteId) {
             todayCounts[row.substituteId] = (todayCounts[row.substituteId] || 0) + 1;
           }
         }
-
-        const total = (tid) =>
-          (historical[tid] || 0) + (todayCounts[tid] || 0) + (manual[tid] || 0);
-
-        return { historical, todayCounts, manual, total };
+        const total = (tid) => todayCounts[tid] || 0;
+        return { todayCounts, total };
       }
 
       function isTeacherAbsentAtPeriod(absences, teacherId, period) {
@@ -3263,11 +3308,9 @@
       }
 
       // Column: «Με μεταφορά Π»
-      // Strict eligibility rules:
-      // 1) Has Π on the SAME day at ANOTHER period (unused and not absent at that Π period)
-      // 2) Has a completely free gap («κενό») at row.period (zero scheduled cards of any kind)
-      // 3) Has BOTH BEFORE (p < row.period) AND AFTER (p > row.period) on that same day
-      //    at least one ΜΑΘΗΜΑ (class lesson) OR Κ (ΚΛΑΔΟΣ). Otherwise ineligible.
+      // Eligibility rules:
+      // 1) Has a completely free gap («κενό») at row.period (zero scheduled cards of any kind)
+      // 2) Has an available Π anywhere on the SAME day (at another period, unused and not absent at that Π period)
       function getTransferParousiaCandidates(row, allRows, state, coverageStats) {
         if (!timetable) return [];
         const dayIndex = getWeekdayInfo(state.currentDay.date).dayIndex;
@@ -3291,17 +3334,6 @@
           const occupiedSet = timetable.occupiedByTeacherDay[tid]?.[dayIndex];
           if (occupiedSet && occupiedSet.has(row.period)) continue;
 
-          // Must have at least one non-Π lesson/activity BOTH before AND after row.period on this same day
-          const anchorSet = timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex];
-          if (!anchorSet || anchorSet.size < 2) continue;
-          let hasBefore = false;
-          let hasAfter = false;
-          for (const p of anchorSet) {
-            if (p < row.period) hasBefore = true;
-            else if (p > row.period) hasAfter = true;
-          }
-          if (!hasBefore || !hasAfter) continue;
-
           // Keep Π periods on this day that are different from row.period, not absent, and not already used
           const availableP = dayParousia.filter(
             (pOther) =>
@@ -3311,11 +3343,18 @@
           );
           if (!availableP.length) continue;
 
-          // Compute first & last lesson period on this day
-          const sortedAnchors = [...anchorSet].sort((a, b) => a - b);
-          const firstLessonPeriod = sortedAnchors[0];
-          const lastLessonPeriod = sortedAnchors[sortedAnchors.length - 1];
-          const lessonRangeLabel = `${firstLessonPeriod}η–${lastLessonPeriod}η`;
+          // Optional first & last lesson range for tooltip
+          const anchorSet = timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex];
+          const sortedAnchors = anchorSet ? [...anchorSet].sort((a, b) => a - b) : [];
+          const firstLessonPeriod = sortedAnchors.length ? sortedAnchors[0] : null;
+          const lastLessonPeriod = sortedAnchors.length
+            ? sortedAnchors[sortedAnchors.length - 1]
+            : null;
+          const lessonRangeLabel = !sortedAnchors.length
+            ? '—'
+            : firstLessonPeriod === lastLessonPeriod
+            ? `${firstLessonPeriod}η`
+            : `${firstLessonPeriod}η–${lastLessonPeriod}η`;
 
           const count = coverageStats.total(tid);
           for (const pOther of availableP) {
@@ -3343,39 +3382,17 @@
         return candidates;
       }
 
-      // Column: «Custom επιλογή Π»
-      // Includes teachers from the XML who have a completely empty cell (κενό) at row.period.
-      // Tagged with hasParousia for green (has Π) vs orange (no Π) coloring.
-      function getCustomCandidates(row, allRows, state, coverageStats) {
+      // Column: «Custom Π»
+      // Includes ALL teachers from the XML sorted strictly alphabetically (no color coding).
+      function getCustomCandidates() {
         if (!timetable) return [];
-        const dayIndex = getWeekdayInfo(state.currentDay.date).dayIndex;
-        if (dayIndex < 0) return [];
-        const { absences } = state.currentDay;
-        const busyInPeriod = getBusyTeachersInPeriod(allRows, row);
-
-        const candidates = [];
-        for (const t of timetable.teachersList) {
-          if (t.id === row.absentTeacherId) continue;
-          if (isTeacherAbsentAtPeriod(absences, t.id, row.period)) continue;
-          if (timetable.occupiedByTeacherDay[t.id]?.[dayIndex]?.has(row.period)) continue;
-          if (busyInPeriod.has(t.id)) continue;
-
-          candidates.push({
-            id: t.id,
-            name: t.name,
-            short: t.short,
-            searchKey: t.searchKey,
-            hasParousia: t.parousiaCount > 0,
-            count: coverageStats.total(t.id),
-          });
-        }
-
-        candidates.sort((a, b) => {
-          if (a.count !== b.count) return a.count - b.count;
-          if (a.hasParousia !== b.hasParousia) return a.hasParousia ? -1 : 1;
-          return a.name.localeCompare(b.name, 'el');
-        });
-
+        const candidates = timetable.teachersList.map((t) => ({
+          id: t.id,
+          name: t.name,
+          short: t.short,
+          searchKey: t.searchKey,
+        }));
+        candidates.sort((a, b) => a.name.localeCompare(b.name, 'el'));
         return candidates;
       }
 
@@ -3466,18 +3483,32 @@
         const subShort = r.substituteShort || (r.substituteId ? timetable?.teachersMap[r.substituteId]?.short : '') || '—';
         const classNoteText = (r.classNote || '').trim();
         const classNoteHtml = classNoteText
-          ? `<div style="font-size:12.5px; font-weight:600; color:#0F172A; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(classNoteText)}</div>`
+          ? `<div style="font-size:12.5px; font-weight:600; color:#1D4ED8; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(classNoteText)}</div>`
+          : '';
+        const transferLineHtml =
+          r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
+            ? `<div style="font-size:11.5px; font-weight:600; color:#DC2626; margin-top:2px; line-height:1.2;">(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)</div>`
+            : '';
+        const combinedSubNotes = [
+          (r.subNote || '').trim(),
+          (r.transferNote || '').trim(),
+          (r.customNote || '').trim(),
+        ]
+          .filter(Boolean)
+          .join('\n');
+        const subNoteHtml = combinedSubNotes
+          ? `<div style="font-size:12.5px; font-weight:600; color:#1D4ED8; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(combinedSubNotes)}</div>`
           : '';
         const noteText = (r.note || '').trim();
         const noteHtml = noteText
-          ? `<span style="color:#0F172A; font-weight:500; white-space:pre-line;">${escapeHtml(noteText)}</span>`
+          ? `<span style="color:#1D4ED8; font-weight:500; white-space:pre-line;">${escapeHtml(noteText)}</span>`
           : '';
 
         return `
           <tr style="background:${pCol.wordBg};">
             <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 6px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; box-sizing:border-box;">${r.period}η</td>
             <td style="width:${widths.cls}; color:#0F172A; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(r.classLabel)}${classNoteHtml}</td>
-            <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(subShort)}</td>
+            <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(subShort)}${transferLineHtml}${subNoteHtml}</td>
             <td style="width:${widths.note}; background:${pCol.wordBg}; border:1px solid #CFDBE9; border-top:${topBorder}; padding:8px 9px; text-align:left; font-size:14.5px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${noteHtml}</td>
           </tr>
         `;
@@ -3487,30 +3518,33 @@
         const dayName = getWeekdayInfo(dayState.date).label;
         const formattedDate = formatGreekDate(dayState.date);
         const absenteesHtml = formatAbsenteesSummaryHtml(dayState.absences, true);
+        const covered = rows.filter((r) => Boolean(r.substituteId)).length;
         const footerNoteText = (dayState.footerNote || '').trim();
         const footerNoteScope = dayState.footerNoteScope === 'all' ? 'all' : 'first';
 
         const A4_PX_W = 794;
         const A4_PX_H = 1123;
-        const PAD_V = 38;
+        const PAD_V = 34;
         const PAD_H = 42;
         const USABLE_H = A4_PX_H - PAD_V * 2;
 
         const fullHeaderHtml = `
-          <div style="text-align:center; padding-bottom:10px; margin-bottom:13px; border-bottom:2.5px solid #16325B;">
-            <div style="margin-bottom:4px;">
-              <img src="${getSchoolLogoSrc()}" alt="Εκπαιδευτήρια Γείτονα" style="display:block; height:50px; width:auto; max-width:290px; margin:0 auto; object-fit:contain;" />
-            </div>
-            <div style="font-size:16.5px; font-weight:700; letter-spacing:0.2px; color:#16325B; margin-top:4px;">Πρόγραμμα αναπληρώσεων</div>
-            <div style="font-size:13px; font-weight:600; color:#475569; margin-top:2px;">Γυμνάσιο · Γενικό Λύκειο</div>
+          <div style="text-align:center; margin-bottom:10px;">
+            <img src="${getSchoolLogoSrc()}" alt="Εκπαιδευτήρια Γείτονα" style="display:block; height:48px; width:auto; max-width:290px; margin:0 auto; object-fit:contain;" />
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; background:#F4F7FB; border:1px solid #D5E0EE; border-radius:4px; padding:8px 14px; margin-bottom:11px; font-size:14px; font-weight:700; color:#142A4A;">
-            <span><span style="color:#64748B; font-weight:600;">Ημέρα:</span> ${escapeHtml(dayName)}</span>
-            <span><span style="color:#64748B; font-weight:600;">Ημερομηνία:</span> ${escapeHtml(formattedDate)}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; background:#F4F7FB; border:1px solid #D5E0EE; border-radius:4px; padding:9px 14px; margin-bottom:7px;">
+            <div style="text-align:left;">
+              <div style="font-size:16px; font-weight:700; color:#142A4A; line-height:1.2; letter-spacing:0.15px;">Πρόγραμμα αναπληρώσεων</div>
+              <div style="font-size:12.5px; font-weight:600; color:#475569; margin-top:2px; line-height:1.2;">Γυμνάσιο · Γενικό Λύκειο</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13.5px; font-weight:700; color:#142A4A; line-height:1.25;">${escapeHtml(dayName)}, ${escapeHtml(formattedDate)}</div>
+              <div style="font-size:12.5px; font-weight:700; color:#16325B; margin-top:2px; line-height:1.2;"><span style="color:#64748B; font-weight:600;">Αναπληρώσεις:</span> ${covered}</div>
+            </div>
           </div>
           ${
             absenteesHtml
-              ? `<div style="background:#F4F7FB; border:1px solid #D5E0EE; border-radius:4px; padding:9px 14px; margin-bottom:13px; font-size:13.5px; color:#1E293B; line-height:1.5;"><strong style="color:#142A4A;">Απόντες:</strong> ${absenteesHtml}</div>`
+              ? `<div style="background:#F4F7FB; border:1px solid #D5E0EE; border-radius:4px; padding:7px 14px; margin-bottom:9px; font-size:13.5px; color:#1E293B; line-height:1.45;"><strong style="color:#142A4A;">Απόντες:</strong> ${absenteesHtml}</div>`
               : ''
           }
         `;
@@ -3662,12 +3696,16 @@
                   <div class="a4-logo-wrap">
                     <img class="a4-logo" src="${getSchoolLogoSrc()}" alt="Εκπαιδευτήρια Γείτονα" />
                   </div>
-                  <div class="a4-doc-title">Πρόγραμμα αναπληρώσεων</div>
-                  <div class="a4-doc-subtitle">Γυμνάσιο · Γενικό Λύκειο</div>
                 </div>
-                <div class="a4-date-line">
-                  <span><span class="a4-date-label">Ημέρα:</span> ${escapeHtml(dayName)}</span>
-                  <span><span class="a4-date-label">Ημερομηνία:</span> ${escapeHtml(formattedDate)}</span>
+                <div class="a4-info-box">
+                  <div class="a4-info-left">
+                    <div class="a4-doc-title">Πρόγραμμα αναπληρώσεων</div>
+                    <div class="a4-doc-subtitle">Γυμνάσιο · Γενικό Λύκειο</div>
+                  </div>
+                  <div class="a4-info-right">
+                    <div class="a4-info-date">${escapeHtml(dayName)}, ${escapeHtml(formattedDate)}</div>
+                    <div class="a4-info-count"><span class="a4-info-count-label">Αναπληρώσεις:</span> ${covered}</div>
+                  </div>
                 </div>
               `;
 
@@ -3714,6 +3752,20 @@
                   const classNoteHtml = classNoteText
                     ? `<div class="a4-class-note">${escapeHtml(classNoteText)}</div>`
                     : '';
+                  const transferLineHtml =
+                    r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
+                      ? `<div class="a4-transfer-note">(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)</div>`
+                      : '';
+                  const combinedSubNotes = [
+                    (r.subNote || '').trim(),
+                    (r.transferNote || '').trim(),
+                    (r.customNote || '').trim(),
+                  ]
+                    .filter(Boolean)
+                    .join('\n');
+                  const subNoteHtml = combinedSubNotes
+                    ? `<div class="a4-class-note">${escapeHtml(combinedSubNotes)}</div>`
+                    : '';
                   const noteText = r.note.trim();
                   const noteHtml = noteText
                     ? `<span class="a4-note-text">${escapeHtml(noteText)}</span>`
@@ -3722,7 +3774,7 @@
                     <tr class="${isNewGroup ? 'period-group-start' : ''}" style="background:${pCol.wordBg};">
                       <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; font-weight:700; text-align:center;">${r.period}η</td>
                       <td style="width:${widths.cls}; font-weight:700; color:#0F172A; text-align:center;">${escapeHtml(r.classLabel)}${classNoteHtml}</td>
-                      <td style="width:${widths.sub}; font-weight:${r.substituteId ? '700' : '400'}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; text-align:center;">${escapeHtml(subName)}</td>
+                      <td style="width:${widths.sub}; font-weight:${r.substituteId ? '700' : '400'}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; text-align:center;">${escapeHtml(subName)}${transferLineHtml}${subNoteHtml}</td>
                       <td style="width:${widths.note}; background:${pCol.wordBg}; text-align:left;">${noteHtml}</td>
                     </tr>
                   `;
@@ -3749,9 +3801,7 @@
               bodyHtml += `<div class="a4-page-note">${escapeHtml(footerNoteText)}</div>`;
             }
 
-            const rightFoot = isLast
-              ? `Καλύψεις: ${covered} / ${rows.length}${totalPages > 1 ? ` · Σελίδα ${pIdx + 1}/${totalPages}` : ''}`
-              : `Σελίδα ${pIdx + 1} / ${totalPages}`;
+            const rightFoot = totalPages > 1 ? `Σελίδα ${pIdx + 1} / ${totalPages}` : '';
 
             bodyHtml += `
               <div class="a4-footer">
@@ -3795,9 +3845,9 @@
 
         const absenteesBlock = absenteesHtml
           ? `
-    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-bottom:10pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-layout-alt:fixed; table-layout:fixed;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-bottom:7pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-layout-alt:fixed; table-layout:fixed;">
       <tr>
-        <td style="width:${PAGE_W_CM}; background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; padding:7pt 10pt; font-size:11pt; color:#1E293B; line-height:1.45;">
+        <td style="width:${PAGE_W_CM}; background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; padding:5.5pt 10pt; font-size:11pt; color:#1E293B; line-height:1.4;">
           <strong style="color:#142A4A;">Απόντες:</strong> ${absenteesHtml}
         </td>
       </tr>
@@ -3823,25 +3873,22 @@
 
             const headerBlock = isFirst
               ? `
-    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; border-bottom:2pt solid #16325B; margin-bottom:10pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-bottom:6pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-layout-alt:fixed; table-layout:fixed;">
       <tr>
-        <td style="width:${PAGE_W_CM}; text-align:center; padding-bottom:7pt;">
-          <div style="margin-bottom:4pt;">
-            <img src="${getSchoolLogoSrc()}" alt="Εκπαιδευτήρια Γείτονα" width="${logoW}" height="${logoH}" style="height:${logoPtH}pt; width:${logoPtW}pt; display:inline-block;" />
-          </div>
-          <div style="font-size:14pt; font-weight:bold; letter-spacing:0.2pt; color:#16325B; margin-top:4pt;">Πρόγραμμα αναπληρώσεων</div>
-          <div style="font-size:10.5pt; font-weight:normal; color:#475569; margin-top:2pt;">Γυμνάσιο · Γενικό Λύκειο</div>
+        <td style="width:${PAGE_W_CM}; text-align:center; padding:0;">
+          <img src="${getSchoolLogoSrc()}" alt="Εκπαιδευτήρια Γείτονα" width="${logoW}" height="${logoH}" style="height:${logoPtH}pt; width:${logoPtW}pt; display:inline-block;" />
         </td>
       </tr>
     </table>
-
-    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-bottom:9pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-layout-alt:fixed; table-layout:fixed;">
+    <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-bottom:5pt; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; mso-table-layout-alt:fixed; table-layout:fixed;">
       <tr>
-        <td style="width:9.2cm; background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; border-right:none; padding:6.5pt 10pt; font-size:11.5pt; font-weight:bold; color:#142A4A;">
-          <span style="color:#64748B; font-weight:normal;">Ημέρα:</span> ${escapeHtml(dayName)}
+        <td style="width:10.2cm; background-color:#F4F7FB; mso-shading:#F4F7FB; border-top:1pt solid #D5E0EE; border-bottom:1pt solid #D5E0EE; border-left:1pt solid #D5E0EE; border-right:none; padding:6.5pt 8pt 6.5pt 10pt; text-align:left; vertical-align:middle;">
+          <div style="font-size:13.5pt; font-weight:bold; color:#142A4A; line-height:1.2;">Πρόγραμμα αναπληρώσεων</div>
+          <div style="font-size:10pt; font-weight:normal; color:#475569; margin-top:2pt; line-height:1.2;">Γυμνάσιο · Γενικό Λύκειο</div>
         </td>
-        <td style="width:9.2cm; background-color:#F4F7FB; mso-shading:#F4F7FB; border:1pt solid #D5E0EE; border-left:none; padding:6.5pt 10pt; font-size:11.5pt; font-weight:bold; color:#142A4A; text-align:right;">
-          <span style="color:#64748B; font-weight:normal;">Ημερομηνία:</span> ${escapeHtml(formattedDate)}
+        <td style="width:8.2cm; background-color:#F4F7FB; mso-shading:#F4F7FB; border-top:1pt solid #D5E0EE; border-bottom:1pt solid #D5E0EE; border-right:1pt solid #D5E0EE; border-left:none; padding:6.5pt 10pt 6.5pt 8pt; text-align:right; vertical-align:middle;">
+          <div style="font-size:11pt; font-weight:bold; color:#142A4A; line-height:1.25;">${escapeHtml(dayName)}, ${escapeHtml(formattedDate)}</div>
+          <div style="font-size:10.5pt; font-weight:bold; color:#16325B; margin-top:2pt; line-height:1.2;"><span style="color:#64748B; font-weight:normal;">Αναπληρώσεις:</span> ${covered}</div>
         </td>
       </tr>
     </table>
@@ -3873,11 +3920,25 @@
                   r.substituteShort || (r.substituteId ? timetable?.teachersMap[r.substituteId]?.short : '') || '—';
                 const classNoteText = (r.classNote || '').trim();
                 const classNoteHtml = classNoteText
-                  ? `<div style="font-size:10.5pt; font-weight:bold; color:#0F172A; margin-top:2pt; line-height:1.25;">${escapeHtml(classNoteText).replace(/\n/g, '<br/>')}</div>`
+                  ? `<div style="font-size:10.5pt; font-weight:bold; color:#1D4ED8; margin-top:2pt; line-height:1.25;">${escapeHtml(classNoteText).replace(/\n/g, '<br/>')}</div>`
+                  : '';
+                const transferLineHtml =
+                  r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
+                    ? `<div style="font-size:9.5pt; font-weight:bold; color:#DC2626; margin-top:2pt; line-height:1.2;">(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)</div>`
+                    : '';
+                const combinedSubNotes = [
+                  (r.subNote || '').trim(),
+                  (r.transferNote || '').trim(),
+                  (r.customNote || '').trim(),
+                ]
+                  .filter(Boolean)
+                  .join('\n');
+                const subNoteHtml = combinedSubNotes
+                  ? `<div style="font-size:10.5pt; font-weight:bold; color:#1D4ED8; margin-top:2pt; line-height:1.25;">${escapeHtml(combinedSubNotes).replace(/\n/g, '<br/>')}</div>`
                   : '';
                 const noteText = (r.note || '').trim();
                 const noteCell = noteText
-                  ? `<span style="color:#0F172A;">${escapeHtml(noteText).replace(/\n/g, '<br/>')}</span>`
+                  ? `<span style="color:#1D4ED8;">${escapeHtml(noteText).replace(/\n/g, '<br/>')}</span>`
                   : '';
 
                 return `
@@ -3889,7 +3950,7 @@
                       ${escapeHtml(r.classLabel)}${classNoteHtml}
                     </td>
                     <td style="width:${wCm.sub}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:${r.substituteId ? 'bold' : 'normal'}; font-size:12.5pt; vertical-align:middle;">
-                      ${escapeHtml(subShort)}
+                      ${escapeHtml(subShort)}${transferLineHtml}${subNoteHtml}
                     </td>
                     <td style="width:${wCm.note}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:left; font-size:12pt; vertical-align:middle;">
                       ${noteCell}
@@ -3918,9 +3979,7 @@
             const pageNoteOut =
               footerNoteText && (footerNoteScope === 'all' || isFirst) ? wordPageNoteBlock : '';
 
-            const rightFoot = isLast
-              ? `Καλύψεις: ${covered} / ${rows.length}${totalPages > 1 ? ` · Σελίδα ${pIdx + 1}/${totalPages}` : ''}`
-              : `Σελίδα ${pIdx + 1} / ${totalPages}`;
+            const rightFoot = totalPages > 1 ? `Σελίδα ${pIdx + 1} / ${totalPages}` : '';
 
             const footBlock = `
     <table align="center" cellspacing="0" cellpadding="0" style="width:${PAGE_W_CM}; margin-top:12pt; border-top:1pt solid #DBE4F0; border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
@@ -4016,10 +4075,10 @@
 
       async function exportPdfDoc(rows, dayState) {
         const btnPdf = document.getElementById('btn-export-pdf');
-        const origLabel = btnPdf ? btnPdf.textContent : 'Λήψη PDF';
+        const origHtml = btnPdf ? btnPdf.innerHTML : 'Λήψη PDF';
         if (btnPdf) {
           btnPdf.disabled = true;
-          btnPdf.textContent = 'Δημιουργία PDF…';
+          btnPdf.textContent = 'Δημιουργία…';
         }
 
         await (schoolLogoReadyPromise || preloadSchoolLogo());
@@ -4032,7 +4091,6 @@
         }
 
         const safeDate = dayState.date || getTodayISO();
-        const covered = rows.filter((r) => Boolean(r.substituteId)).length;
         const widths = getWordTableColWidths(rows);
         const {
           pageChunks,
@@ -4059,7 +4117,6 @@
           for (let pIdx = 0; pIdx < totalPages; pIdx++) {
             const idxs = pageChunks[pIdx];
             const isFirst = pIdx === 0;
-            const isLast = pIdx === totalPages - 1;
 
             const pageEl = document.createElement('div');
             pageEl.style.cssText = `width:${A4_PX_W}px; min-height:${A4_PX_H}px; padding:${PAD_V}px ${PAD_H}px; box-sizing:border-box; background:#FFFFFF; color:#0F172A; display:flex; flex-direction:column; font-family:Calibri, "Plus Jakarta Sans", Arial, sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;`;
@@ -4090,9 +4147,7 @@
             const pageNoteOut =
               footerNoteText && (footerNoteScope === 'all' || isFirst) ? pdfPageNoteHtml : '';
 
-            const rightFoot = isLast
-              ? `Καλύψεις: ${covered} / ${rows.length}${totalPages > 1 ? ` · Σελίδα ${pIdx + 1}/${totalPages}` : ''}`
-              : `Σελίδα ${pIdx + 1} / ${totalPages}`;
+            const rightFoot = totalPages > 1 ? `Σελίδα ${pIdx + 1} / ${totalPages}` : '';
 
             pageEl.innerHTML = `
               ${isFirst ? fullHeaderHtml : contHeaderHtml}
@@ -4131,7 +4186,7 @@
           host.remove();
           if (btnPdf) {
             btnPdf.disabled = !timetable;
-            btnPdf.textContent = origLabel;
+            btnPdf.innerHTML = origHtml;
           }
         }
       }
@@ -4140,16 +4195,9 @@
          6. UI STATE (EPHEMERAL CONTROLS) & TOASTS
       ====================================================================== */
       const ui = {
-        activeView: 'substitutions',
-        teacherFilter: '',
         addMode: 'all', // 'all' | 'custom'
         addPeriods: [...ALL_PERIODS],
-        counterSearch: '',
-        counterOnlyParousia: true,
-        counterSort: 'total-asc',
         confirmClearDay: false,
-        confirmResetAdj: false,
-        confirmDeleteHistoryId: null,
         editingAbsenceTeacherId: null,
         modalMode: 'all',
         modalPeriods: [...ALL_PERIODS],
@@ -4186,17 +4234,25 @@
         }
       }
 
+      function formatAbsentChipName(teacher) {
+        const raw = (teacher?.name || teacher?.short || '').trim();
+        const parts = raw.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+          const initial = parts[1].replace(/\.+$/, '').charAt(0);
+          return initial ? `${parts[0]} ${initial}.` : parts[0];
+        }
+        return raw;
+      }
+
       function renderTeacherDropdown(state) {
         const sel = document.getElementById('select-absent-teacher');
         if (!sel || !timetable) return;
         const previousVal = sel.value;
         const absentSet = new Set(state.currentDay.absences.map((a) => a.teacherId));
-        const query = normalizeGreek(ui.teacherFilter);
 
         const options = ['<option value="">Επιλογή εκπαιδευτικού…</option>'];
         for (const t of timetable.teachersList) {
           if (absentSet.has(t.id)) continue;
-          if (query && !t.searchKey.includes(query)) continue;
           options.push(
             `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`
           );
@@ -4211,6 +4267,9 @@
         const wrap = document.getElementById('absent-chips');
         if (!wrap || !timetable) return;
         const { absences } = state.currentDay;
+
+        const btnClearAll = document.getElementById('btn-clear-all-absents');
+        if (btnClearAll) btnClearAll.disabled = !absences.length;
 
         if (!absences.length) {
           wrap.innerHTML =
@@ -4227,7 +4286,8 @@
 
           const nameSpan = document.createElement('span');
           nameSpan.className = 'chip-name';
-          nameSpan.textContent = t.name;
+          nameSpan.textContent = formatAbsentChipName(t);
+          nameSpan.title = t.name;
 
           const hrsBtn = document.createElement('button');
           hrsBtn.type = 'button';
@@ -4305,6 +4365,17 @@
           triggerEl.title = trimmed
             ? `Σημείωση τμήματος: ${trimmed} (κλικ για επεξεργασία)`
             : 'Προσθήκη σημείωσης κάτω από το τμήμα στο Word';
+        }
+      }
+
+      function syncSubNoteUI(triggerEl, subNote) {
+        const trimmed = String(subNote || '').trim();
+        if (triggerEl) {
+          triggerEl.classList.toggle('has-note', Boolean(trimmed));
+          triggerEl.textContent = trimmed ? trimmed.replace(/\s+/g, ' ') : '+ σημείωση';
+          triggerEl.title = trimmed
+            ? `Σημείωση αναπληρωτή: ${trimmed} (κλικ για επεξεργασία)`
+            : 'Προσθήκη σημείωσης κάτω από τον αναπληρωτή στο Word';
         }
       }
 
@@ -4448,6 +4519,7 @@
         closeCustomSubPopover();
 
         const isClassNote = field === 'classNote';
+        const isSubNote = field === 'subNote' || field === 'transferNote' || field === 'customNote';
         const currentNote =
           store.getState().currentDay.assignments[row.rowKey]?.[field] ?? row[field] ?? '';
 
@@ -4457,9 +4529,19 @@
           triggerEl,
         };
 
-        const headerLabel = isClassNote ? 'Σημείωση τμήματος' : 'Σημείωση';
+        const headerLabel = isClassNote
+          ? 'Σημείωση τμήματος'
+          : field === 'transferNote'
+          ? 'Σημείωση μεταφοράς Π'
+          : field === 'customNote'
+          ? 'Σημείωση Custom Π'
+          : isSubNote
+          ? 'Σημείωση αναπληρωτή'
+          : 'Σημείωση';
         const placeholderText = isClassNote
           ? 'Εμφανίζεται κάτω από το τμήμα στο Word…'
+          : isSubNote
+          ? 'Εμφανίζεται κάτω από τον αναπληρωτή στο Word…'
           : 'Γράψτε σημείωση…';
         const titleSuffix = row.classLabel ? `${row.period}η ώρα · ${row.classLabel}` : `${row.period}η ώρα`;
         pop.innerHTML = `
@@ -4499,6 +4581,8 @@
           row[field] = val;
           if (isClassNote) {
             syncClassNoteUI(triggerEl, val);
+          } else if (isSubNote) {
+            syncSubNoteUI(triggerEl, val);
           } else {
             syncNoteTriggerButton(triggerEl, val);
           }
@@ -4575,12 +4659,15 @@
           empty.textContent =
             ctx.mode === 'transfer'
               ? 'Δεν βρέθηκε διαθέσιμος εκπαιδευτικός για μεταφορά Π.'
+              : ctx.mode === 'parousia'
+              ? 'Δεν βρέθηκε διαθέσιμος εκπαιδευτικός με Π για αυτή την ώρα.'
               : 'Δεν βρέθηκε εκπαιδευτικός.';
           listEl.appendChild(empty);
           return;
         }
 
-        if (ctx.mode === 'transfer') {
+        if (ctx.mode === 'transfer' || ctx.mode === 'parousia') {
+          const isParousiaMode = ctx.mode === 'parousia';
           const formatCompactCell = (str) =>
             String(str || '')
               .replace(/Γυμνασίου/gi, 'Γυμν.')
@@ -4593,11 +4680,14 @@
           for (const cand of filtered) {
             const btn = document.createElement('button');
             btn.type = 'button';
-            const isSelected =
-              ctx.selectedId === cand.id &&
-              ctx.selectedFromPeriod === cand.transferFromPeriod;
+            const isSelected = isParousiaMode
+              ? ctx.selectedId === cand.id
+              : ctx.selectedId === cand.id &&
+                ctx.selectedFromPeriod === cand.transferFromPeriod;
             btn.className = `custom-dd-item transfer-item${isSelected ? ' selected' : ''}`;
-            btn.title = `${cand.name} · Μεταφορά Π από ${cand.transferFromPeriod}η στην ${ctx.targetPeriod}η ώρα`;
+            btn.title = isParousiaMode
+              ? `${cand.name} · Διαθέσιμος με Π (${ctx.targetPeriod}η ώρα)`
+              : `${cand.name} · Μεταφορά Π από ${cand.transferFromPeriod}η στην ${ctx.targetPeriod}η ώρα`;
 
             const topRow = document.createElement('span');
             topRow.className = 'transfer-item-top';
@@ -4606,33 +4696,36 @@
             nameSpan.className = 'transfer-item-name';
             nameSpan.textContent = cand.name;
 
-            const countSpan = document.createElement('span');
-            countSpan.className = 'custom-dd-count';
-            countSpan.textContent = `(${cand.count})`;
-
-            topRow.append(nameSpan, countSpan);
+            topRow.append(nameSpan);
 
             const teacherDay = dayScheduleMap[cand.id]?.[ctx.dayIndex] || {};
             const schedTable = document.createElement('table');
             schedTable.className = 'transfer-sched-table';
 
             const thCells = ALL_PERIODS.map((p) => {
-              const cls =
-                p === cand.transferFromPeriod
+              const cls = isParousiaMode
+                ? p === ctx.targetPeriod
                   ? ' class="is-parousia-col"'
-                  : p === ctx.targetPeriod
-                  ? ' class="is-target-col"'
-                  : '';
+                  : ''
+                : p === cand.transferFromPeriod
+                ? ' class="is-parousia-col"'
+                : p === ctx.targetPeriod
+                ? ' class="is-target-col"'
+                : '';
               return `<th${cls}>${p}η</th>`;
             }).join('');
 
             const tdCells = ALL_PERIODS.map((p) => {
-              if (p === ctx.targetPeriod) {
-                return `<td class="is-target" title="Μεταφορά Π στην ${p}η ώρα">→ Π</td>`;
+              if (isParousiaMode && p === ctx.targetPeriod) {
+                return `<td class="is-parousia" title="ΠΑΡΟΥΣΙΑ (${p}η ώρα) — διαθέσιμος για αναπλήρωση">Π</td>`;
+              }
+
+              if (!isParousiaMode && p === ctx.targetPeriod) {
+                return `<td class="is-target" title="Μεταφορά Π στην ${p}η ώρα">Π</td>`;
               }
 
               const entries = teacherDay[p] || [];
-              if (p === cand.transferFromPeriod) {
+              if (!isParousiaMode && p === cand.transferFromPeriod) {
                 return `<td class="is-parousia" title="ΠΑΡΟΥΣΙΑ (${p}η ώρα) — μεταφέρεται στην ${ctx.targetPeriod}η">Π</td>`;
               }
 
@@ -4670,8 +4763,8 @@
             btn.addEventListener('click', () => {
               setRowAssignment(ctx.rowKey, {
                 substituteId: cand.id,
-                substituteSource: 'transfer',
-                transferFromPeriod: cand.transferFromPeriod,
+                substituteSource: isParousiaMode ? 'parousia' : 'transfer',
+                transferFromPeriod: isParousiaMode ? null : cand.transferFromPeriod,
               });
               closeCustomSubPopover();
             });
@@ -4683,28 +4776,20 @@
         for (const cand of filtered) {
           const btn = document.createElement('button');
           btn.type = 'button';
-          const colorCls = cand.hasParousia ? 'has-p' : 'no-p';
           const isSelected = ctx.selectedId === cand.id;
-          btn.className = `custom-dd-item ${colorCls}${isSelected ? ' selected' : ''}`;
-          btn.title = `${cand.name} (${cand.hasParousia ? 'Έχει Π στο πρόγραμμα' : 'Χωρίς Π στο πρόγραμμα'})`;
+          btn.className = `custom-dd-item plain-item${isSelected ? ' selected' : ''}`;
+          btn.title = cand.name;
 
           const main = document.createElement('span');
           main.className = 'custom-dd-item-main';
 
-          const dot = document.createElement('span');
-          dot.className = `custom-dd-dot ${colorCls}`;
-
           const nameSpan = document.createElement('span');
           nameSpan.className = 'custom-dd-item-name';
-          nameSpan.textContent = cand.short;
+          nameSpan.textContent = cand.name;
 
-          main.append(dot, nameSpan);
+          main.append(nameSpan);
 
-          const countSpan = document.createElement('span');
-          countSpan.className = 'custom-dd-count';
-          countSpan.textContent = `(${cand.count})`;
-
-          btn.append(main, countSpan);
+          btn.append(main);
           btn.addEventListener('click', () => {
             setRowAssignment(ctx.rowKey, {
               substituteId: cand.id,
@@ -4715,6 +4800,59 @@
           });
 
           listEl.appendChild(btn);
+        }
+      }
+
+      function openParousiaSubPopover(row, triggerEl, candidates) {
+        const pop = document.getElementById('custom-sub-popover');
+        if (!pop) return;
+
+        closeNotePopover();
+
+        if (
+          ui.customPopover &&
+          ui.customPopover.mode === 'parousia' &&
+          ui.customPopover.rowKey === row.rowKey
+        ) {
+          closeCustomSubPopover();
+          return;
+        }
+
+        const selectedId = row.substituteSource === 'parousia' ? row.substituteId : '';
+        const dayIndex = getWeekdayInfo(store.getState().currentDay.date).dayIndex;
+
+        ui.customPopover = {
+          mode: 'parousia',
+          rowKey: row.rowKey,
+          targetPeriod: row.period,
+          dayIndex,
+          triggerEl,
+          candidates,
+          selectedId,
+          selectedFromPeriod: null,
+          query: '',
+        };
+
+        pop.classList.add('transfer-mode');
+        pop.setAttribute('aria-label', `Διαθέσιμοι με Π (${row.period}η ώρα)`);
+        pop.innerHTML = `
+          <div class="custom-dd-head">
+            <div class="custom-dd-legend">
+              <span class="custom-dd-legend-item" style="color:#86efac;"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού (${row.period}η ώρα)</span>
+              <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι</span>
+            </div>
+          </div>
+          <div id="custom-dd-list" class="custom-dd-list"></div>
+        `;
+
+        pop.classList.remove('hidden');
+        renderCustomSubPopoverList();
+        const popW = Math.min(660, window.innerWidth - 24);
+        const actualH = Math.min(pop.offsetHeight || 420, window.innerHeight - 20);
+        positionPopover(pop, triggerEl, popW, actualH);
+        const finalTop = parseFloat(pop.style.top) || 10;
+        if (finalTop + actualH > window.innerHeight - 10) {
+          pop.style.top = `${Math.max(10, Math.round(window.innerHeight - actualH - 10))}px`;
         }
       }
 
@@ -4754,7 +4892,6 @@
         pop.setAttribute('aria-label', 'Με μεταφορά Π');
         pop.innerHTML = `
           <div class="custom-dd-head">
-            <input type="text" id="custom-dd-search" class="custom-dd-search" placeholder="Αναζήτηση για μεταφορά Π…" autocomplete="off" />
             <div class="custom-dd-legend">
               <span class="custom-dd-legend-item" style="color:#86efac;"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού</span>
               <span class="custom-dd-legend-item" style="color:#fca5a5;"><span class="transfer-legend-swatch is-target"></span>Μεταφορά στην ${row.period}η ώρα</span>
@@ -4771,16 +4908,6 @@
         const finalTop = parseFloat(pop.style.top) || 10;
         if (finalTop + actualH > window.innerHeight - 10) {
           pop.style.top = `${Math.max(10, Math.round(window.innerHeight - actualH - 10))}px`;
-        }
-
-        const searchEl = document.getElementById('custom-dd-search');
-        if (searchEl) {
-          searchEl.addEventListener('input', (e) => {
-            if (!ui.customPopover) return;
-            ui.customPopover.query = e.target.value;
-            renderCustomSubPopoverList();
-          });
-          searchEl.focus();
         }
       }
 
@@ -4816,10 +4943,6 @@
         pop.innerHTML = `
           <div class="custom-dd-head">
             <input type="text" id="custom-dd-search" class="custom-dd-search" placeholder="Αναζήτηση εκπαιδευτικού…" autocomplete="off" />
-            <div class="custom-dd-legend">
-              <span class="custom-dd-legend-item" style="color:#6ee7b7;"><span class="custom-dd-dot has-p"></span>Με Π</span>
-              <span class="custom-dd-legend-item" style="color:#fdba74;"><span class="custom-dd-dot no-p"></span>Χωρίς Π</span>
-            </div>
           </div>
           <div id="custom-dd-list" class="custom-dd-list"></div>
         `;
@@ -4843,7 +4966,6 @@
         const container = document.getElementById('substitutions-table-container');
         const metaEl = document.getElementById('table-summary-meta');
         const btnAuto = document.getElementById('btn-auto-assign');
-        const btnSave = document.getElementById('btn-save-history');
         const btnClear = document.getElementById('btn-clear-day');
 
         const covered = rows.filter((r) => Boolean(r.substituteId)).length;
@@ -4853,16 +4975,8 @@
             : '0 μαθήματα';
         }
 
-        const hasAssignedP =
-          covered > 0 ||
-          Object.values(state.currentDay.assignments).some((a) => Boolean(a && a.substituteId));
-
         btnAuto.disabled = rows.length === 0 || covered === rows.length;
-        btnSave.disabled = state.currentDay.absences.length === 0;
-        btnClear.disabled = !hasAssignedP;
-        btnClear.textContent = ui.confirmClearDay ? 'Επιβεβαίωση καθαρισμού Π;' : 'Καθαρισμός Π';
-        btnClear.classList.toggle('btn-danger', ui.confirmClearDay);
-        btnClear.classList.toggle('btn-ghost', !ui.confirmClearDay);
+        syncClearTableButton(state);
 
         if (!rows.length) {
           const wd = getWeekdayInfo(state.currentDay.date);
@@ -4924,30 +5038,14 @@
             </div>
           `;
 
-          // 2. Class / Class note (+ σημείωση) / Subject / Absent teacher (name below «Απών:»)
+          // 2. Class / Subject / Absent teacher / Class note (+ σημείωση last, below absent name)
           const tdClass = document.createElement('td');
           tdClass.className = 'class-cell';
-
-          const classTopRow = document.createElement('div');
-          classTopRow.className = 'class-top-row';
 
           const classPrimary = document.createElement('div');
           classPrimary.className = 'class-primary';
           classPrimary.textContent = row.classLabel;
           classPrimary.title = row.classLabel;
-
-          const classNoteBtn = document.createElement('button');
-          classNoteBtn.type = 'button';
-          classNoteBtn.className = 'class-note-btn';
-          classNoteBtn.setAttribute('aria-label', `Σημείωση τμήματος για ${row.classLabel}`);
-          syncClassNoteUI(classNoteBtn, row.classNote);
-
-          classNoteBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openNotePopover(row, classNoteBtn, 'classNote');
-          });
-
-          classTopRow.append(classPrimary, classNoteBtn);
 
           const classSubject = document.createElement('div');
           classSubject.className = 'class-subject';
@@ -4959,56 +5057,71 @@
           classAbsent.title = `Απών: ${row.absentTeacherName}`;
           classAbsent.innerHTML = `<span class="class-absent-label">Απών:</span><strong class="class-absent-name">${escapeHtml(row.absentTeacherShort)}</strong>`;
 
-          tdClass.append(classTopRow, classSubject, classAbsent);
+          const classNoteWrap = document.createElement('div');
+          classNoteWrap.className = 'class-note-wrap';
 
-          // 3. Direct «Π» substitute dropdown
+          const classNoteBtn = document.createElement('button');
+          classNoteBtn.type = 'button';
+          classNoteBtn.className = 'class-note-btn';
+          classNoteBtn.setAttribute('aria-label', `Σημείωση τμήματος για ${row.classLabel}`);
+          syncClassNoteUI(classNoteBtn, row.classNote);
+
+          classNoteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openNotePopover(row, classNoteBtn, 'classNote');
+          });
+          classNoteWrap.appendChild(classNoteBtn);
+
+          tdClass.append(classPrimary, classSubject, classAbsent, classNoteWrap);
+
+          // 3. Direct «Π» substitute popover dropdown (daily 1-8 schedule, green Π box, no search) + discreet right-aligned note button below
           const tdSub = document.createElement('td');
           const parousiaCandidates = getEligibleSubstitutes(row, rows, state, coverageStats);
           const parousiaConflict =
             isParousiaActive && !parousiaCandidates.some((c) => c.id === row.substituteId);
+          const parousiaTeacher = isParousiaActive ? timetable.teachersMap[row.substituteId] : null;
 
-          const selectP = document.createElement('select');
-          selectP.className = `select sub-select ${
+          const parousiaTrigger = document.createElement('button');
+          parousiaTrigger.type = 'button';
+          parousiaTrigger.className = `custom-dd-trigger ${
             parousiaConflict
               ? 'conflict'
               : isParousiaActive
-              ? 'assigned'
+              ? 'assigned-has-p'
               : !row.substituteId
               ? 'unassigned'
               : ''
           }`;
-          selectP.setAttribute('aria-label', `Αναπληρωτής με Π για ${row.classLabel} ${row.period}η ώρα`);
+          parousiaTrigger.setAttribute('aria-haspopup', 'listbox');
+          parousiaTrigger.setAttribute(
+            'aria-label',
+            `Αναπληρωτής με Π για ${row.classLabel} ${row.period}η ώρα`
+          );
 
-          const optEmptyP = document.createElement('option');
-          optEmptyP.value = '';
-          optEmptyP.textContent = String(parousiaCandidates.length);
-          selectP.appendChild(optEmptyP);
-
-          if (parousiaConflict) {
-            const invalidTeacher = timetable.teachersMap[row.substituteId];
-            const optWarn = document.createElement('option');
-            optWarn.value = row.substituteId;
-            optWarn.textContent = `⚠ ${invalidTeacher ? invalidTeacher.short : row.substituteId} (μη διαθέσιμος)`;
-            selectP.appendChild(optWarn);
+          const pLabelSpan = document.createElement('span');
+          pLabelSpan.className = 'custom-dd-trigger-label';
+          if (isParousiaActive) {
+            const pName = parousiaTeacher ? parousiaTeacher.short : row.substituteId;
+            pLabelSpan.textContent = parousiaConflict ? `⚠ ${pName}` : pName;
+            if (parousiaTeacher) {
+              parousiaTrigger.title = `${parousiaTeacher.name} (Π ${row.period}η ώρα)`;
+            }
+          } else {
+            pLabelSpan.textContent = parousiaCandidates.length
+              ? `Διαθέσιμοι (${parousiaCandidates.length})`
+              : 'Κανένας';
           }
 
-          for (const cand of parousiaCandidates) {
-            const opt = document.createElement('option');
-            opt.value = cand.id;
-            opt.textContent = `${cand.short} (${cand.count})`;
-            selectP.appendChild(opt);
-          }
+          const pCaretSpan = document.createElement('span');
+          pCaretSpan.className = 'custom-dd-caret';
+          pCaretSpan.textContent = '▾';
 
-          selectP.value = isParousiaActive ? row.substituteId : '';
-          selectP.addEventListener('change', (e) => {
-            const val = e.target.value;
-            setRowAssignment(row.rowKey, {
-              substituteId: val,
-              substituteSource: val ? 'parousia' : '',
-              transferFromPeriod: null,
-            });
+          parousiaTrigger.append(pLabelSpan, pCaretSpan);
+          parousiaTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openParousiaSubPopover(row, parousiaTrigger, parousiaCandidates);
           });
-          tdSub.appendChild(selectP);
+          tdSub.appendChild(parousiaTrigger);
 
           if (parousiaConflict) {
             const warn = document.createElement('span');
@@ -5016,6 +5129,22 @@
             warn.textContent = 'Μη διαθέσιμος (απουσία / ανάθεση).';
             tdSub.appendChild(warn);
           }
+
+          const subNoteWrap = document.createElement('div');
+          subNoteWrap.className = 'sub-note-wrap';
+
+          const subNoteBtn = document.createElement('button');
+          subNoteBtn.type = 'button';
+          subNoteBtn.className = 'sub-note-btn';
+          subNoteBtn.setAttribute('aria-label', `Σημείωση αναπληρωτή για ${row.classLabel}`);
+          syncSubNoteUI(subNoteBtn, row.subNote);
+
+          subNoteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openNotePopover(row, subNoteBtn, 'subNote');
+          });
+          subNoteWrap.appendChild(subNoteBtn);
+          tdSub.appendChild(subNoteWrap);
 
           // 4. «Με μεταφορά Π» floating popover dropdown (shows Π hour + first–last lesson range cleanly)
           const tdTransfer = document.createElement('td');
@@ -5046,7 +5175,7 @@
             const pTag = row.transferFromPeriod ? `Π${row.transferFromPeriod}` : 'Π';
             tLabelSpan.textContent = transferConflict ? `⚠ ${tName}` : `${tName} · ${pTag}`;
             if (matchedTransferCand) {
-              transferTrigger.title = `${matchedTransferCand.name} · Π: ${matchedTransferCand.transferFromPeriod}η ώρα · Μαθήματα: ${matchedTransferCand.lessonRangeLabel} (${matchedTransferCand.count})`;
+              transferTrigger.title = `${matchedTransferCand.name} · Π: ${matchedTransferCand.transferFromPeriod}η ώρα · Μαθήματα: ${matchedTransferCand.lessonRangeLabel}`;
             }
           } else {
             tLabelSpan.textContent = transferCandidates.length
@@ -5072,34 +5201,38 @@
             tdTransfer.appendChild(warnT);
           }
 
-          // 5. «Custom επιλογή Π» color-coded searchable dropdown (green = has Π, orange = no Π)
+          const transferNoteWrap = document.createElement('div');
+          transferNoteWrap.className = 'sub-note-wrap';
+
+          const transferNoteBtn = document.createElement('button');
+          transferNoteBtn.type = 'button';
+          transferNoteBtn.className = 'sub-note-btn';
+          transferNoteBtn.setAttribute('aria-label', `Σημείωση μεταφοράς Π για ${row.classLabel}`);
+          syncSubNoteUI(transferNoteBtn, row.transferNote);
+
+          transferNoteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openNotePopover(row, transferNoteBtn, 'transferNote');
+          });
+          transferNoteWrap.appendChild(transferNoteBtn);
+          tdTransfer.appendChild(transferNoteWrap);
+
+          // 5. «Custom Π» — all teachers alphabetically, no color coding + discreet right-aligned note button
           const tdCustom = document.createElement('td');
-          const customCandidates = getCustomCandidates(row, rows, state, coverageStats);
-          const customConflict =
-            isCustomActive && !customCandidates.some((c) => c.id === row.substituteId);
+          const customCandidates = getCustomCandidates();
           const customTeacher = isCustomActive ? timetable.teachersMap[row.substituteId] : null;
-          const customHasP = customTeacher ? customTeacher.parousiaCount > 0 : false;
 
           const customTrigger = document.createElement('button');
           customTrigger.type = 'button';
-          customTrigger.className = `custom-dd-trigger ${
-            customConflict
-              ? 'conflict'
-              : isCustomActive
-              ? customHasP
-                ? 'assigned-has-p'
-                : 'assigned-no-p'
-              : ''
-          }`;
+          customTrigger.className = `custom-dd-trigger ${isCustomActive ? 'custom-assigned' : ''}`;
           customTrigger.setAttribute('aria-haspopup', 'listbox');
           customTrigger.setAttribute('aria-label', `Custom επιλογή Π για ${row.classLabel} ${row.period}η ώρα`);
 
           const labelSpan = document.createElement('span');
           labelSpan.className = 'custom-dd-trigger-label';
           if (isCustomActive) {
-            const cnt = coverageStats.total(row.substituteId);
-            const nameTxt = customTeacher ? customTeacher.short : row.substituteId;
-            labelSpan.textContent = customConflict ? `⚠ ${nameTxt}` : `${nameTxt} (${cnt})`;
+            labelSpan.textContent = customTeacher ? customTeacher.short : row.substituteId;
+            if (customTeacher) customTrigger.title = customTeacher.name;
           } else {
             labelSpan.textContent = 'Επιλογή…';
           }
@@ -5115,12 +5248,21 @@
           });
           tdCustom.appendChild(customTrigger);
 
-          if (customConflict) {
-            const warnC = document.createElement('span');
-            warnC.className = 'sub-hint warn';
-            warnC.textContent = 'Μη διαθέσιμος (απουσία / ανάθεση).';
-            tdCustom.appendChild(warnC);
-          }
+          const customNoteWrap = document.createElement('div');
+          customNoteWrap.className = 'sub-note-wrap';
+
+          const customNoteBtn = document.createElement('button');
+          customNoteBtn.type = 'button';
+          customNoteBtn.className = 'sub-note-btn';
+          customNoteBtn.setAttribute('aria-label', `Σημείωση Custom Π για ${row.classLabel}`);
+          syncSubNoteUI(customNoteBtn, row.customNote);
+
+          customNoteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openNotePopover(row, customNoteBtn, 'customNote');
+          });
+          customNoteWrap.appendChild(customNoteBtn);
+          tdCustom.appendChild(customNoteWrap);
 
           // 6. Compact note trigger cell (opens downward-expanding editor with OK button)
           const tdNote = document.createElement('td');
@@ -5143,246 +5285,11 @@
         container.appendChild(table);
       }
 
-      function renderCounterView(state, coverageStats) {
-        const container = document.getElementById('counter-table-container');
-        if (!container || !timetable) return;
-
-        const query = normalizeGreek(ui.counterSearch);
-        let list = timetable.teachersList.filter((t) => {
-          if (ui.counterOnlyParousia && t.parousiaCount === 0) return false;
-          if (query && !t.searchKey.includes(query)) return false;
-          return true;
-        });
-
-        list = list.map((t) => {
-          const hist = coverageStats.historical[t.id] || 0;
-          const today = coverageStats.todayCounts[t.id] || 0;
-          const adj = coverageStats.manual[t.id] || 0;
-          return {
-            ...t,
-            hist,
-            today,
-            adj,
-            total: hist + today + adj,
-          };
-        });
-
-        list.sort((a, b) => {
-          if (ui.counterSort === 'total-asc') {
-            return a.total - b.total || a.name.localeCompare(b.name, 'el');
-          }
-          if (ui.counterSort === 'total-desc') {
-            return b.total - a.total || a.name.localeCompare(b.name, 'el');
-          }
-          return a.name.localeCompare(b.name, 'el');
-        });
-
-        const btnReset = document.getElementById('btn-reset-adjustments');
-        const hasAdjustments = Object.keys(state.manualAdjustments).length > 0;
-        btnReset.disabled = !hasAdjustments;
-        btnReset.textContent = ui.confirmResetAdj ? 'Επιβεβαίωση μηδενισμού;' : 'Μηδενισμός διορθώσεων';
-        btnReset.classList.toggle('btn-danger', ui.confirmResetAdj);
-        btnReset.classList.toggle('btn-ghost', !ui.confirmResetAdj);
-
-        if (!list.length) {
-          container.innerHTML = `
-            <div class="empty-state">
-              <h3>Δεν βρέθηκαν εκπαιδευτικοί</h3>
-              <p>Δοκιμάστε διαφορετικό όρο αναζήτησης ή επιλέξτε «Όλοι».</p>
-            </div>
-          `;
-          return;
-        }
-
-        const table = document.createElement('table');
-        table.className = 'data-table';
-        table.innerHTML = `
-          <thead>
-            <tr>
-              <th>Εκπαιδευτικός</th>
-              <th class="num-col">Ώρες «Π» / εβδ.</th>
-              <th class="num-col">Ιστορικό</th>
-              <th class="num-col">Τρέχουσα ημέρα</th>
-              <th style="text-align:center;">Χειροκίνητη διόρθωση</th>
-              <th class="num-col">Σύνολο Καλύψεων</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        `;
-
-        const tbody = table.querySelector('tbody');
-        for (const item of list) {
-          const tr = document.createElement('tr');
-
-          const tdName = document.createElement('td');
-          tdName.innerHTML = `<div class="class-primary">${escapeHtml(item.name)}</div>`;
-
-          const tdP = document.createElement('td');
-          tdP.className = 'num-col mono';
-          tdP.style.color = 'var(--text-muted)';
-          tdP.textContent = String(item.parousiaCount);
-
-          const tdHist = document.createElement('td');
-          tdHist.className = 'num-col mono';
-          tdHist.textContent = String(item.hist);
-
-          const tdToday = document.createElement('td');
-          tdToday.className = 'num-col mono';
-          tdToday.style.color = item.today > 0 ? '#86efac' : 'var(--text-muted)';
-          tdToday.textContent = item.today > 0 ? `+${item.today}` : '0';
-
-          const tdAdj = document.createElement('td');
-          tdAdj.style.textAlign = 'center';
-          const ctrl = document.createElement('div');
-          ctrl.className = 'counter-controls';
-
-          const btnMinus = document.createElement('button');
-          btnMinus.type = 'button';
-          btnMinus.className = 'btn btn-icon';
-          btnMinus.textContent = '−';
-          btnMinus.title = 'Μείωση κατά 1';
-          btnMinus.addEventListener('click', () => adjustTeacherCount(item.id, -1));
-
-          const valSpan = document.createElement('span');
-          valSpan.className = `adj-val ${item.adj > 0 ? 'pos' : item.adj < 0 ? 'neg' : ''}`;
-          valSpan.textContent = item.adj > 0 ? `+${item.adj}` : String(item.adj);
-
-          const btnPlus = document.createElement('button');
-          btnPlus.type = 'button';
-          btnPlus.className = 'btn btn-icon';
-          btnPlus.textContent = '+';
-          btnPlus.title = 'Αύξηση κατά 1';
-          btnPlus.addEventListener('click', () => adjustTeacherCount(item.id, 1));
-
-          ctrl.append(btnMinus, valSpan, btnPlus);
-          tdAdj.appendChild(ctrl);
-
-          const tdTotal = document.createElement('td');
-          tdTotal.className = 'num-col total-val';
-          tdTotal.textContent = String(item.total);
-
-          tr.append(tdName, tdP, tdHist, tdToday, tdAdj, tdTotal);
-          tbody.appendChild(tr);
-        }
-
-        container.innerHTML = '';
-        container.appendChild(table);
-      }
-
-      function renderHistoryView(state) {
-        const container = document.getElementById('history-table-container');
-        const metaEl = document.getElementById('history-meta');
-        if (!container) return;
-
-        const sorted = [...state.history].sort((a, b) => b.date.localeCompare(a.date));
-        metaEl.textContent = `${sorted.length} ${sorted.length === 1 ? 'καταχώρηση' : 'καταχωρήσεις'}`;
-
-        if (!sorted.length) {
-          container.innerHTML = `
-            <div class="empty-state">
-              <h3>Δεν υπάρχει αποθηκευμένο ιστορικό</h3>
-              <p>Αφού συμπληρώσετε τις αναπληρώσεις μιας ημέρας, πατήστε «Αποθήκευση στο Ιστορικό» για να καταγραφούν στον μετρητή καλύψεων και να είναι διαθέσιμες εδώ.</p>
-            </div>
-          `;
-          return;
-        }
-
-        const table = document.createElement('table');
-        table.className = 'data-table';
-        table.innerHTML = `
-          <thead>
-            <tr>
-              <th>Ημερομηνία</th>
-              <th>Ημέρα</th>
-              <th>Απόντες</th>
-              <th class="num-col">Καλύψεις</th>
-              <th style="text-align:right;">Ενέργειες</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        `;
-
-        const tbody = table.querySelector('tbody');
-        for (const entry of sorted) {
-          const tr = document.createElement('tr');
-          const rows = computeSubstitutionRows(entry);
-          const covered = rows.filter((r) => Boolean(r.substituteId)).length;
-          const absentNames = (entry.absences || [])
-            .map((a) => {
-              const nm = timetable?.teachersMap[a.teacherId]?.short || a.teacherId;
-              const hrs =
-                a.mode === 'custom' && a.periods.length < 8
-                  ? ` (${formatPeriodsGreek(a.periods, a.mode)})`
-                  : '';
-              const nt = (a.note || '').trim();
-              return nt ? `${nm}${hrs} [${nt}]` : `${nm}${hrs}`;
-            })
-            .join(', ');
-
-          const tdDate = document.createElement('td');
-          tdDate.className = 'mono';
-          tdDate.style.whiteSpace = 'nowrap';
-          tdDate.textContent = formatGreekDate(entry.date);
-
-          const tdDay = document.createElement('td');
-          tdDay.textContent = getWeekdayInfo(entry.date).label;
-
-          const tdAbs = document.createElement('td');
-          tdAbs.style.maxWidth = '340px';
-          tdAbs.textContent = absentNames || '—';
-
-          const tdCov = document.createElement('td');
-          tdCov.className = 'num-col mono';
-          tdCov.textContent = `${covered} / ${rows.length}`;
-
-          const tdAct = document.createElement('td');
-          tdAct.style.textAlign = 'right';
-          tdAct.style.whiteSpace = 'nowrap';
-
-          const btnLoad = document.createElement('button');
-          btnLoad.type = 'button';
-          btnLoad.className = 'btn btn-sm';
-          btnLoad.textContent = 'Φόρτωση';
-          btnLoad.style.marginRight = '6px';
-          btnLoad.addEventListener('click', () => loadHistoryEntry(entry.id));
-
-          const btnDoc = document.createElement('button');
-          btnDoc.type = 'button';
-          btnDoc.className = 'btn btn-sm btn-ghost';
-          btnDoc.textContent = '.doc';
-          btnDoc.style.marginRight = '6px';
-          btnDoc.addEventListener('click', () => exportWordDoc(rows, entry));
-
-          const btnPdfHist = document.createElement('button');
-          btnPdfHist.type = 'button';
-          btnPdfHist.className = 'btn btn-sm btn-ghost';
-          btnPdfHist.textContent = 'PDF';
-          btnPdfHist.style.marginRight = '6px';
-          btnPdfHist.addEventListener('click', () => exportPdfDoc(rows, entry));
-
-          const isConfirming = ui.confirmDeleteHistoryId === entry.id;
-          const btnDel = document.createElement('button');
-          btnDel.type = 'button';
-          btnDel.className = `btn btn-sm ${isConfirming ? 'btn-danger' : 'btn-ghost'}`;
-          btnDel.textContent = isConfirming ? 'Διαγραφή;' : 'Διαγραφή';
-          btnDel.addEventListener('click', () => deleteHistoryEntry(entry.id));
-
-          tdAct.append(btnLoad, btnDoc, btnPdfHist, btnDel);
-          tr.append(tdDate, tdDay, tdAbs, tdCov, tdAct);
-          tbody.appendChild(tr);
-        }
-
-        container.innerHTML = '';
-        container.appendChild(table);
-      }
-
       function renderAll() {
         closeCustomSubPopover();
         closeNotePopover();
         const loaderView = document.getElementById('xml-loader-view');
         const subView = document.getElementById('view-substitutions');
-        const counterView = document.getElementById('view-counter');
-        const historyView = document.getElementById('view-history');
         const btnExportDoc = document.getElementById('btn-export-doc-inline');
         const btnExportPdf = document.getElementById('btn-export-pdf');
         const btnFooterNote = document.getElementById('btn-footer-note');
@@ -5390,8 +5297,6 @@
         if (!timetable) {
           loaderView.classList.remove('hidden');
           subView.classList.add('hidden');
-          counterView.classList.add('hidden');
-          historyView.classList.add('hidden');
           if (btnExportDoc) btnExportDoc.disabled = true;
           if (btnExportPdf) btnExportPdf.disabled = true;
           if (btnFooterNote) btnFooterNote.disabled = true;
@@ -5399,27 +5304,14 @@
         }
 
         loaderView.classList.add('hidden');
+        subView.classList.remove('hidden');
         if (btnExportDoc) btnExportDoc.disabled = false;
         if (btnExportPdf) btnExportPdf.disabled = false;
         if (btnFooterNote) btnFooterNote.disabled = false;
 
-        subView.classList.toggle('hidden', ui.activeView !== 'substitutions');
-        counterView.classList.toggle('hidden', ui.activeView !== 'counter');
-        historyView.classList.toggle('hidden', ui.activeView !== 'history');
-
-        document.querySelectorAll('.nav-tab').forEach((tab) => {
-          const active = tab.dataset.view === ui.activeView;
-          tab.classList.toggle('active', active);
-          tab.setAttribute('aria-selected', String(active));
-        });
-
         const state = store.getState();
         const rows = computeSubstitutionRows(state.currentDay);
         const coverageStats = computeCoverageStats(state);
-
-        // Update nav counts
-        document.getElementById('nav-rows-count').textContent = String(rows.length);
-        document.getElementById('nav-history-count').textContent = String(state.history.length);
 
         // Sync date field + automatic weekday display
         const dateInput = document.getElementById('input-date');
@@ -5433,17 +5325,10 @@
           wdLabel.classList.toggle('weekend', wdInfo.isWeekend);
         }
 
-        // Render active views
         renderTeacherDropdown(state);
         renderAbsentChips(state);
         renderSubstitutionsTable(rows, state, coverageStats);
         renderA4Preview(rows, state.currentDay);
-
-        if (ui.activeView === 'counter') {
-          renderCounterView(state, coverageStats);
-        } else if (ui.activeView === 'history') {
-          renderHistoryView(state);
-        }
         requestAnimationFrame(syncStickyOffsets);
       }
 
@@ -5482,8 +5367,6 @@
           return draft;
         });
 
-        ui.teacherFilter = '';
-        document.getElementById('input-teacher-filter').value = '';
         if (noteInput) noteInput.value = '';
         sel.value = '';
         // Reset custom picker back to all day for quick next addition
@@ -5500,6 +5383,66 @@
         });
       }
 
+      function openClearAllAbsentsModal() {
+        const state = store.getState();
+        if (!state.currentDay.absences.length) return;
+        closeCustomSubPopover();
+        closeNotePopover();
+        const modal = document.getElementById('confirm-clear-absents-modal');
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function closeClearAllAbsentsModal() {
+        const modal = document.getElementById('confirm-clear-absents-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function clearAllAbsentTeachers() {
+        const state = store.getState();
+        closeClearAllAbsentsModal();
+        if (!state.currentDay.absences.length) return;
+        ui.confirmClearDay = false;
+        store.setState((draft) => {
+          draft.currentDay.absences = [];
+          draft.currentDay.assignments = {};
+          return draft;
+        });
+        showToast('Διαγράφηκαν όλοι οι απόντες.');
+      }
+
+      function hasTableContent(state) {
+        return Object.values(state?.currentDay?.assignments || {}).some(
+          (a) =>
+            a &&
+            (Boolean(a.substituteId) ||
+              Boolean((a.note || '').trim()) ||
+              Boolean((a.classNote || '').trim()) ||
+              Boolean((a.subNote || '').trim()) ||
+              Boolean((a.transferNote || '').trim()) ||
+              Boolean((a.customNote || '').trim()))
+        );
+      }
+
+      function syncClearTableButton(state) {
+        const btnClear = document.getElementById('btn-clear-day');
+        if (!btnClear) return;
+        btnClear.disabled = !hasTableContent(state);
+      }
+
+      function openClearTableModal() {
+        const state = store.getState();
+        if (!hasTableContent(state)) return;
+        closeCustomSubPopover();
+        closeNotePopover();
+        const modal = document.getElementById('confirm-clear-table-modal');
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function closeClearTableModal() {
+        const modal = document.getElementById('confirm-clear-table-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+
       function setRowAssignment(rowKey, patch) {
         ui.confirmClearDay = false;
         store.setState((draft) => {
@@ -5509,6 +5452,9 @@
             transferFromPeriod: null,
             note: '',
             classNote: '',
+            subNote: '',
+            transferNote: '',
+            customNote: '',
           };
           draft.currentDay.assignments[rowKey] = { ...prev, ...patch };
           return draft;
@@ -5524,6 +5470,9 @@
           transferFromPeriod: null,
           note: '',
           classNote: '',
+          subNote: '',
+          transferNote: '',
+          customNote: '',
         };
         next.currentDay.assignments[rowKey] = { ...prev, ...patch };
         next.updatedAt = new Date().toISOString();
@@ -5531,6 +5480,7 @@
         store.adapter.write(store.state);
         const rows = computeSubstitutionRows(store.state.currentDay);
         renderA4Preview(rows, store.state.currentDay);
+        syncClearTableButton(store.state);
       }
 
       function setDayFooterNoteSilent(patch) {
@@ -5568,6 +5518,9 @@
                 transferFromPeriod: null,
                 note: '',
                 classNote: '',
+                subNote: '',
+                transferNote: '',
+                customNote: '',
               };
               draft.currentDay.assignments[row.rowKey] = {
                 ...prev,
@@ -5582,186 +5535,20 @@
         });
 
         if (assignedCount > 0) {
-          showToast(`Προτάθηκαν αυτόματα ${assignedCount} αναπληρώσεις βάσει δίκαιου μετρητή.`, 'success');
+          showToast(`Προτάθηκαν αυτόματα ${assignedCount} αναπληρώσεις.`, 'success');
         } else {
           showToast('Δεν βρέθηκαν επιπλέον διαθέσιμοι εκπαιδευτικοί με «Π».', 'info');
         }
       }
 
-      function saveCurrentDayToHistory() {
-        const state = store.getState();
-        const rows = computeSubstitutionRows(state.currentDay);
-        const entry = {
-          id: state.currentDay.date,
-          date: state.currentDay.date,
-          dayIndex: getWeekdayInfo(state.currentDay.date).dayIndex,
-          absences: structuredClone(state.currentDay.absences),
-          assignments: {},
-          footerNote: state.currentDay.footerNote || '',
-          footerNoteScope: state.currentDay.footerNoteScope === 'all' ? 'all' : 'first',
-          savedAt: new Date().toISOString(),
-        };
-
-        // Keep only active row assignments so orphan keys never pollute fairness counts
-        for (const r of rows) {
-          if (r.substituteId || r.note.trim() || (r.classNote || '').trim()) {
-            entry.assignments[r.rowKey] = {
-              substituteId: r.substituteId,
-              substituteSource: r.substituteSource || '',
-              transferFromPeriod: r.transferFromPeriod || null,
-              note: r.note,
-              classNote: r.classNote || '',
-            };
-          }
-        }
-
-        store.setState((draft) => {
-          const idx = draft.history.findIndex((h) => h.date === entry.date);
-          if (idx >= 0) {
-            draft.history[idx] = entry;
-          } else {
-            draft.history.unshift(entry);
-          }
-          return draft;
-        });
-
-        showToast(`Αποθηκεύτηκε η ημέρα ${formatGreekDate(entry.date)} στο ιστορικό.`, 'success');
-      }
-
       function clearCurrentDay() {
-        if (!ui.confirmClearDay) {
-          ui.confirmClearDay = true;
-          renderAll();
-          setTimeout(() => {
-            if (ui.confirmClearDay) {
-              ui.confirmClearDay = false;
-              renderAll();
-            }
-          }, 4000);
-          return;
-        }
+        closeClearTableModal();
         ui.confirmClearDay = false;
         store.setState((draft) => {
-          const nextAssignments = {};
-          for (const [k, v] of Object.entries(draft.currentDay.assignments || {})) {
-            const note = v && typeof v.note === 'string' ? v.note : '';
-            const classNote = v && typeof v.classNote === 'string' ? v.classNote : '';
-            if (note.trim() || classNote.trim()) {
-              nextAssignments[k] = {
-                substituteId: '',
-                substituteSource: '',
-                transferFromPeriod: null,
-                note,
-                classNote,
-              };
-            }
-          }
-          draft.currentDay.assignments = nextAssignments;
+          draft.currentDay.assignments = {};
           return draft;
         });
-        showToast('Καθαρίστηκαν οι αναθέσεις «Π» (οι απόντες διατηρήθηκαν).');
-      }
-
-      function adjustTeacherCount(teacherId, delta) {
-        ui.confirmResetAdj = false;
-        store.setState((draft) => {
-          const next = (draft.manualAdjustments[teacherId] || 0) + delta;
-          if (next === 0) {
-            delete draft.manualAdjustments[teacherId];
-          } else {
-            draft.manualAdjustments[teacherId] = next;
-          }
-          return draft;
-        });
-      }
-
-      function resetManualAdjustments() {
-        if (!ui.confirmResetAdj) {
-          ui.confirmResetAdj = true;
-          renderAll();
-          setTimeout(() => {
-            if (ui.confirmResetAdj) {
-              ui.confirmResetAdj = false;
-              renderAll();
-            }
-          }, 4000);
-          return;
-        }
-        ui.confirmResetAdj = false;
-        store.setState((draft) => {
-          draft.manualAdjustments = {};
-          return draft;
-        });
-        showToast('Μηδενίστηκαν οι χειροκίνητες διορθώσεις.');
-      }
-
-      function loadHistoryEntry(id) {
-        const entry = store.getState().history.find((h) => h.id === id);
-        if (!entry) return;
-        store.setState((draft) => {
-          draft.currentDay = {
-            date: entry.date,
-            dayIndex: getWeekdayInfo(entry.date).dayIndex,
-            absences: structuredClone(entry.absences || []),
-            assignments: structuredClone(entry.assignments || {}),
-            footerNote: entry.footerNote || '',
-            footerNoteScope: entry.footerNoteScope === 'all' ? 'all' : 'first',
-          };
-          return draft;
-        });
-        ui.activeView = 'substitutions';
-        renderAll();
-        showToast(`Φορτώθηκε η ημέρα ${formatGreekDate(entry.date)}.`, 'success');
-      }
-
-      function deleteHistoryEntry(id) {
-        if (ui.confirmDeleteHistoryId !== id) {
-          ui.confirmDeleteHistoryId = id;
-          renderAll();
-          setTimeout(() => {
-            if (ui.confirmDeleteHistoryId === id) {
-              ui.confirmDeleteHistoryId = null;
-              renderAll();
-            }
-          }, 4000);
-          return;
-        }
-        ui.confirmDeleteHistoryId = null;
-        store.setState((draft) => {
-          draft.history = draft.history.filter((h) => h.id !== id);
-          return draft;
-        });
-        showToast('Η καταχώρηση διαγράφηκε από το ιστορικό.');
-      }
-
-      function exportBackupJson() {
-        const payload = {
-          app: 'geitonas-anapliroseis',
-          exportedAt: new Date().toISOString(),
-          state: store.getState(),
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-        triggerDownload(blob, `anapliroseis_backup_${getTodayISO()}.json`);
-        showToast('Εξήχθη το αρχείο αντιγράφου ασφαλείας (JSON).', 'success');
-      }
-
-      function importBackupJson(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || ''));
-            const candidate = parsed && parsed.state ? parsed.state : parsed;
-            if (!candidate || typeof candidate !== 'object' || (!candidate.currentDay && !candidate.history)) {
-              throw new Error('Μη έγκυρη μορφή αρχείου backup.');
-            }
-            store.setState(candidate);
-            showToast('Η επαναφορά του backup JSON ολοκληρώθηκε.', 'success');
-          } catch (err) {
-            showToast(err.message || 'Αποτυχία ανάγνωσης JSON.', 'error');
-          }
-        };
-        reader.readAsText(file, 'utf-8');
+        showToast('Διαγράφηκαν όλες οι αναπληρώσεις και οι σημειώσεις του πίνακα.');
       }
 
       /* ======================================================================
@@ -5945,17 +5732,6 @@
          11. EVENT WIRING & BOOTSTRAP
       ====================================================================== */
       function bindEvents() {
-        // Navigation tabs
-        document.querySelectorAll('.nav-tab').forEach((tab) => {
-          tab.addEventListener('click', () => {
-            ui.activeView = tab.dataset.view;
-            ui.confirmClearDay = false;
-            ui.confirmResetAdj = false;
-            ui.confirmDeleteHistoryId = null;
-            renderAll();
-          });
-        });
-
         // Password-protected XML file upload triggers
         const xmlInput = document.getElementById('xml-file-input');
         document.getElementById('btn-upload-xml').addEventListener('click', () => openXmlPasswordModal());
@@ -6011,12 +5787,6 @@
           }
         });
 
-        // Teacher search filter
-        document.getElementById('input-teacher-filter').addEventListener('input', (e) => {
-          ui.teacherFilter = e.target.value;
-          renderTeacherDropdown(store.getState());
-        });
-
         // Hours mode toggle for adding absentee
         document.getElementById('btn-mode-all').addEventListener('click', () => {
           ui.addMode = 'all';
@@ -6041,8 +5811,15 @@
           });
         });
 
-        // Add absentee button & Enter key from absentee note field
+        // Add absentee button, clear all absents button & Enter key from absentee note field
         document.getElementById('btn-add-absent').addEventListener('click', addAbsentTeacher);
+        document.getElementById('btn-clear-all-absents').addEventListener('click', openClearAllAbsentsModal);
+        document.getElementById('btn-clear-absents-close').addEventListener('click', closeClearAllAbsentsModal);
+        document.getElementById('btn-clear-absents-cancel').addEventListener('click', closeClearAllAbsentsModal);
+        document.getElementById('btn-clear-absents-confirm').addEventListener('click', clearAllAbsentTeachers);
+        document.getElementById('confirm-clear-absents-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirm-clear-absents-modal') closeClearAllAbsentsModal();
+        });
         document.getElementById('input-absent-note').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -6052,41 +5829,12 @@
 
         // Table toolbar actions
         document.getElementById('btn-auto-assign').addEventListener('click', autoAssignSubstitutes);
-        document.getElementById('btn-save-history').addEventListener('click', saveCurrentDayToHistory);
-        document.getElementById('btn-clear-day').addEventListener('click', clearCurrentDay);
-
-        // Counter view controls
-        document.getElementById('counter-search').addEventListener('input', (e) => {
-          ui.counterSearch = e.target.value;
-          renderCounterView(store.getState(), computeCoverageStats(store.getState()));
-        });
-        document.getElementById('btn-counter-parousia').addEventListener('click', () => {
-          ui.counterOnlyParousia = true;
-          document.getElementById('btn-counter-parousia').classList.add('active');
-          document.getElementById('btn-counter-all').classList.remove('active');
-          renderCounterView(store.getState(), computeCoverageStats(store.getState()));
-        });
-        document.getElementById('btn-counter-all').addEventListener('click', () => {
-          ui.counterOnlyParousia = false;
-          document.getElementById('btn-counter-parousia').classList.remove('active');
-          document.getElementById('btn-counter-all').classList.add('active');
-          renderCounterView(store.getState(), computeCoverageStats(store.getState()));
-        });
-        document.getElementById('counter-sort').addEventListener('change', (e) => {
-          ui.counterSort = e.target.value;
-          renderCounterView(store.getState(), computeCoverageStats(store.getState()));
-        });
-        document.getElementById('btn-reset-adjustments').addEventListener('click', resetManualAdjustments);
-
-        // Backup / Restore JSON
-        const jsonInput = document.getElementById('json-restore-input');
-        document.getElementById('btn-backup-json').addEventListener('click', exportBackupJson);
-        document.getElementById('btn-history-backup-json').addEventListener('click', exportBackupJson);
-        document.getElementById('btn-restore-json').addEventListener('click', () => jsonInput.click());
-        document.getElementById('btn-history-restore-json').addEventListener('click', () => jsonInput.click());
-        jsonInput.addEventListener('change', (e) => {
-          importBackupJson(e.target.files?.[0]);
-          e.target.value = '';
+        document.getElementById('btn-clear-day').addEventListener('click', openClearTableModal);
+        document.getElementById('btn-clear-table-close').addEventListener('click', closeClearTableModal);
+        document.getElementById('btn-clear-table-cancel').addEventListener('click', closeClearTableModal);
+        document.getElementById('btn-clear-table-confirm').addEventListener('click', clearCurrentDay);
+        document.getElementById('confirm-clear-table-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirm-clear-table-modal') closeClearTableModal();
         });
 
         // Edit hours & note modal
@@ -6129,6 +5877,10 @@
             if (ui.editingAbsenceTeacherId) closeEditHoursModal();
             const pwdModal = document.getElementById('xml-password-modal');
             if (pwdModal && !pwdModal.classList.contains('hidden')) closeXmlPasswordModal();
+            const clearModal = document.getElementById('confirm-clear-absents-modal');
+            if (clearModal && !clearModal.classList.contains('hidden')) closeClearAllAbsentsModal();
+            const clearTableModal = document.getElementById('confirm-clear-table-modal');
+            if (clearTableModal && !clearTableModal.classList.contains('hidden')) closeClearTableModal();
           }
         });
         document.addEventListener('mousedown', (e) => {
