@@ -123,38 +123,35 @@
         flex-shrink: 0;
       }
 
-      .brand-mark {
-        width: 36px;
-        height: 36px;
-        border-radius: 9px;
-        background: linear-gradient(135deg, #38bdf8, #6366f1);
-        border: none;
-        display: grid;
-        place-items: center;
-        font-weight: 700;
-        font-size: 15px;
-        color: #ffffff;
-        letter-spacing: -0.02em;
+      .brand-crest {
+        height: 44px;
+        width: auto;
+        display: block;
         flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(56, 152, 255, 0.28);
+        object-fit: contain;
+        filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.6))
+          drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
       }
 
       .brand-title {
         display: flex;
         flex-direction: column;
-        line-height: 1.18;
+        align-items: flex-start;
+        gap: 2px;
+        line-height: 1.12;
       }
 
       .brand-title strong {
-        font-size: 16px;
+        font-size: 18px;
         font-weight: 700;
-        letter-spacing: -0.01em;
+        letter-spacing: 0;
         color: var(--text-primary);
         white-space: nowrap;
       }
 
       .brand-title span {
-        font-size: 12.5px;
+        font-size: 13px;
+        letter-spacing: 0;
         color: var(--text-muted);
         white-space: nowrap;
       }
@@ -2514,9 +2511,13 @@
   <body>
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">ΕΓ</div>
+        <img
+          class="brand-crest"
+          src="./data/crest.png"
+          alt="Θυρεός Εκπαιδευτηρίων Γείτονα"
+        />
         <div class="brand-title">
-          <strong>Εκπαιδευτήρια Γείτονα</strong>
+          <strong>ΕΚΠΑΙΔΕΥΤΗΡΙΑ ΓΕΙΤΟΝΑ</strong>
           <span>Γυμνάσιο – Γενικό Λύκειο · Αναπληρώσεις</span>
         </div>
       </div>
@@ -7113,11 +7114,32 @@
         if (tableHdr) ro.observe(tableHdr);
       }
 
+      function fitBrandTitleWidth() {
+        const titleEl = document.querySelector('.brand-title strong');
+        const subEl = document.querySelector('.brand-title span');
+        if (!titleEl || !subEl) return;
+        const targetW = subEl.getBoundingClientRect().width;
+        if (!targetW || targetW < 40) return;
+        titleEl.style.letterSpacing = '0px';
+        let fontSize = 18;
+        titleEl.style.fontSize = `${fontSize}px`;
+        for (let i = 0; i < 3; i++) {
+          const curW = titleEl.getBoundingClientRect().width;
+          if (!curW) break;
+          fontSize = fontSize * (targetW / curW);
+          titleEl.style.fontSize = `${fontSize.toFixed(2)}px`;
+        }
+      }
+
       // Subscribe store updates -> render
       store.subscribe(() => renderAll());
 
       // Boot
       initUiScale();
+      fitBrandTitleWidth();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => fitBrandTitleWidth());
+      }
       syncAddHoursUI();
       initStickyObserver();
       bindEvents();
