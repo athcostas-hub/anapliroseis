@@ -1543,13 +1543,13 @@
       }
 
       .transfer-sched-table tbody td.is-empty {
-        background: rgba(15, 23, 42, 0.36);
-        color: rgba(158, 177, 207, 0.42);
+        background: rgba(30, 41, 61, 0.85);
+        color: rgba(158, 177, 207, 0.52);
       }
 
       .transfer-sched-table tbody td.is-duty {
-        background: rgba(51, 65, 85, 0.72);
-        color: #e2e8f0;
+        background: rgba(30, 41, 61, 0.85);
+        color: #f8fafc;
         font-weight: 700;
         font-size: 11.5px;
       }
@@ -2529,6 +2529,425 @@
           break-inside: avoid;
         }
       }
+
+      /* =====================================================================
+         LIVE COLOR THEME PREVIEW PALETTES (1–6)
+      ===================================================================== */
+      .custom-dd-legend-item.is-p-label {
+        color: #86efac;
+      }
+      .custom-dd-legend-item.is-target-label {
+        color: #fca5a5;
+      }
+      .custom-dd-legend-item.is-custom-label {
+        color: #93c5fd;
+      }
+
+      /* Shared crisp light-mode contrast tokens (Themes 1, 2, 3, 4, 6) */
+      html[data-theme-mode="light"],
+      html[data-theme-mode="light"] body {
+        background: var(--bg-canvas);
+        color: var(--text-primary);
+      }
+
+      html[data-theme-mode="light"] select option {
+        background: #ffffff;
+        color: #1e293b;
+      }
+
+      html[data-theme-mode="light"] .panel {
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      }
+
+      html[data-theme-mode="light"] .xml-banner {
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      }
+
+      html[data-theme-mode="light"] .btn:hover:not(:disabled) {
+        border-color: var(--border-strong);
+      }
+
+      html[data-theme-mode="light"] .btn-primary {
+        color: #ffffff;
+      }
+
+      html[data-theme-mode="light"] .btn-danger {
+        background: #fef2f2;
+        border-color: #fca5a5;
+        color: #b91c1c;
+      }
+
+      html[data-theme-mode="light"] .btn-danger:hover:not(:disabled) {
+        background: #fee2e2;
+        border-color: #ef4444;
+        color: #991b1b;
+      }
+
+      html[data-theme-mode="light"] .date-weekday {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      html[data-theme-mode="light"] .date-weekday.weekend {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      html[data-theme-mode="light"] .chip-hours {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      html[data-theme-mode="light"] .chip-hours:hover {
+        background: rgba(37, 99, 235, 0.22);
+      }
+
+      html[data-theme-mode="light"] .chip-note {
+        color: #92400e;
+        background: #fef3c7;
+        border-color: #fcd34d;
+      }
+
+      html[data-theme-mode="light"] .chip-note:hover {
+        background: #fde68a;
+        border-color: #f59e0b;
+      }
+
+      html[data-theme-mode="light"] .chip-note.empty {
+        background: var(--bg-elevated);
+        color: var(--text-muted);
+        border-color: var(--border-subtle);
+      }
+
+      html[data-theme-mode="light"] .chip-remove:hover {
+        color: #dc2626;
+      }
+
+      html[data-theme-mode="light"] .table-panel table.data-table thead th,
+      html[data-theme-mode="light"] table.data-table th {
+        background: var(--table-head-bg, #eef2f6);
+        color: var(--table-head-text, #334155);
+      }
+
+      html[data-theme-mode="light"] table.data-table td:not(:last-child) {
+        border-right: 1px solid var(--border-subtle);
+      }
+
+      html[data-theme-mode="light"] table.data-table tbody tr:hover {
+        background: rgba(15, 23, 42, 0.025);
+      }
+
+      html[data-theme-mode="light"] .period-swatch {
+        border-color: rgba(15, 23, 42, 0.22);
+      }
+
+      html[data-theme-mode="light"] .class-absent-name {
+        color: var(--text-primary);
+      }
+
+      html[data-theme-mode="light"] .class-note-btn,
+      html[data-theme-mode="light"] .sub-note-btn,
+      html[data-theme-mode="light"] .note-trigger {
+        background: var(--bg-elevated);
+        border-color: var(--border-subtle);
+        color: var(--text-secondary);
+      }
+
+      html[data-theme-mode="light"] .class-note-btn:hover,
+      html[data-theme-mode="light"] .sub-note-btn:hover,
+      html[data-theme-mode="light"] .note-trigger:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+      }
+
+      html[data-theme-mode="light"] .note-trigger.has-note,
+      html[data-theme-mode="light"] .class-note-btn.has-note,
+      html[data-theme-mode="light"] .sub-note-btn.has-note {
+        border-color: #d97706;
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      html[data-theme-mode="light"] .custom-dd-trigger:hover {
+        border-color: var(--border-strong);
+      }
+
+      html[data-theme-mode="light"] .custom-dd-trigger.assigned-has-p {
+        border-color: #34d399;
+        background: #ecfdf5;
+        color: #065f46;
+      }
+
+      html[data-theme-mode="light"] .custom-dd-trigger.transfer-assigned {
+        border-color: #60a5fa;
+        background: #eff6ff;
+        color: #1e40af;
+      }
+
+      html[data-theme-mode="light"] .custom-dd-trigger.custom-assigned {
+        border-color: #94a3b8;
+        background: #f1f5f9;
+        color: #1e293b;
+      }
+
+      html[data-theme-mode="light"] .custom-dd-trigger.unassigned {
+        border-color: #f59e0b;
+        background: #fffbeb;
+        color: #78350f;
+      }
+
+      html[data-theme-mode="light"] .custom-dd-trigger.conflict,
+      html[data-theme-mode="light"] .sub-hint.warn,
+      html[data-theme-mode="light"] .modal-error {
+        color: #b91c1c;
+      }
+
+      html[data-theme-mode="light"] .custom-dd-popover,
+      html[data-theme-mode="light"] .note-popover {
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      }
+
+      html[data-theme-mode="light"] .custom-dd-legend-item.is-p-label {
+        color: #15803d;
+      }
+      html[data-theme-mode="light"] .custom-dd-legend-item.is-target-label {
+        color: #b91c1c;
+      }
+      html[data-theme-mode="light"] .custom-dd-legend-item.is-custom-label {
+        color: #1d4ed8;
+      }
+
+      html[data-theme-mode="light"] .custom-dd-item.transfer-item {
+        background: #f8fafc;
+        border-color: var(--border-subtle);
+      }
+
+      html[data-theme-mode="light"] .custom-dd-item.transfer-item:hover {
+        background: #f1f5f9;
+      }
+
+      html[data-theme-mode="light"] .custom-dd-item.transfer-item.selected,
+      html[data-theme-mode="light"] .custom-dd-item.selected {
+        background: #e0ecff;
+      }
+
+      html[data-theme-mode="light"] .transfer-item-name {
+        color: #0f172a;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table th,
+      html[data-theme-mode="light"] .transfer-sched-table td {
+        border-color: #cbd5e1;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table thead th {
+        background: #e2e8f0;
+        color: #334155;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table thead th.is-parousia-col {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table thead th.is-target-col {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table thead th.is-custom-col {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table tbody td {
+        background: #ffffff;
+        color: #1e293b;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table tbody td.is-empty {
+        background: #ffffff;
+        color: #94a3b8;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table tbody td.is-duty {
+        background: #ffffff;
+        color: #1e293b;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table tbody td.is-parousia {
+        background: #15803d;
+        border-color: #16a34a;
+        color: #ffffff;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table tbody td.is-parousia-other {
+        background: #dcfce7;
+        border-color: #22c55e;
+        color: #166534;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table tbody td.is-target {
+        background: #dc2626;
+        border-color: #ef4444;
+        color: #ffffff;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-table tbody td.is-custom-target {
+        background: #2563eb;
+        border-color: #3b82f6;
+        color: #ffffff;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-main {
+        color: #0f172a;
+      }
+
+      html[data-theme-mode="light"] .transfer-sched-sub {
+        color: #475569;
+      }
+
+      html[data-theme-mode="light"] .preview-canvas {
+        background: var(--preview-canvas-bg, #d8dee6);
+      }
+
+      html[data-theme-mode="light"] .modal-card {
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      }
+
+      html[data-theme-mode="light"] .program-file-row.is-custom {
+        background: #ecfdf5;
+        border-color: #6ee7b7;
+      }
+
+      html[data-theme-mode="light"] .program-file-row.is-custom .program-file-badge {
+        background: #d1fae5;
+        border-color: #34d399;
+        color: #065f46;
+      }
+
+      html[data-theme-mode="light"] .toast {
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      }
+
+      html[data-theme-mode="light"] .note-popover-textarea {
+        border-color: #cbd5e1;
+      }
+
+      /* Topbar Theme Toggle Button (Dark <-> Light 6Α) */
+      .btn-theme-toggle {
+        height: 38px;
+        padding: 0 11px;
+        gap: 6px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .btn-theme-toggle:hover:not(:disabled) {
+        background: var(--bg-hover);
+        color: #ffffff;
+      }
+
+      .btn-theme-icon {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      /* Dark-Graphite Topbar over Light Canvas (Light Theme 6Α) */
+      html[data-topbar="graphite"] .topbar {
+        background: var(--topbar-bg);
+        border-bottom: 1px solid var(--topbar-border);
+      }
+      html[data-topbar="graphite"] .brand-title strong {
+        color: #f8fafc;
+      }
+      html[data-topbar="graphite"] .brand-title span {
+        color: #cbd5e1;
+      }
+      html[data-topbar="graphite"] .font-size-control {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+      html[data-topbar="graphite"] .font-size-btn {
+        color: #f8fafc;
+      }
+      html[data-topbar="graphite"] .font-size-btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+      }
+      html[data-topbar="graphite"] .font-size-value {
+        background: rgba(0, 0, 0, 0.18);
+        color: #e2e8f0;
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+      html[data-topbar="graphite"] .font-size-value.is-scaled {
+        color: #93c5fd;
+        background: rgba(59, 130, 246, 0.25);
+      }
+      html[data-topbar="graphite"] .btn-theme-toggle {
+        background: rgba(255, 255, 255, 0.11);
+        border-color: rgba(255, 255, 255, 0.24);
+        color: #f8fafc;
+      }
+      html[data-topbar="graphite"] .btn-theme-toggle:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.4);
+        color: #ffffff;
+      }
+      html[data-topbar="graphite"] .btn-pdf-topbar {
+        background: rgba(239, 68, 68, 0.22);
+        border-color: rgba(248, 113, 113, 0.55);
+        color: #fee2e2;
+      }
+      html[data-topbar="graphite"] .btn-pdf-topbar:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.36);
+        border-color: #fca5a5;
+        color: #ffffff;
+      }
+      html[data-topbar="graphite"] .topbar .btn-ghost {
+        background: rgba(255, 255, 255, 0.11);
+        border-color: rgba(255, 255, 255, 0.24);
+        color: #f8fafc;
+      }
+      html[data-topbar="graphite"] .topbar .btn-ghost:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.4);
+        color: #ffffff;
+      }
+
+      /* Φωτεινό θέμα (6Α — Μολυβί & Πάγος) */
+      html[data-theme="6a"] {
+        --bg-canvas: #e2e8f0;
+        --bg-surface: #ffffff;
+        --bg-elevated: #f1f5f9;
+        --bg-input: #f8fafc;
+        --bg-hover: #e6edf5;
+        --border-subtle: #cbd5e1;
+        --border-strong: #94a3b8;
+        --text-primary: #1a202c;
+        --text-secondary: #3b4758;
+        --text-muted: #64748b;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: rgba(37, 99, 235, 0.12);
+        --topbar-bg: #2d3748;
+        --topbar-border: #1e2633;
+        --table-head-bg: #334155;
+        --table-head-text: #f8fafc;
+        --preview-canvas-bg: #cfd8e3;
+      }
+
+      html[data-theme="6a"] .table-panel table.data-table thead th,
+      html[data-theme="6a"] table.data-table th {
+        border-bottom-color: #1e293b;
+      }
     </style>
   </head>
   <body>
@@ -2569,6 +2988,19 @@
             aria-label="Αύξηση μεγέθους γραμματοσειράς"
           >Α+</button>
         </div>
+        <button
+          type="button"
+          class="btn btn-theme-toggle"
+          id="btn-theme-toggle"
+          title="Αλλαγή σε φωτεινό θέμα"
+          aria-label="Αλλαγή θέματος εμφάνισης"
+        >
+          <svg id="theme-toggle-icon" class="btn-theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+          <span id="theme-toggle-label">Φωτεινό</span>
+        </button>
         <button
           type="button"
           class="btn btn-pdf-topbar"
@@ -5367,7 +5799,7 @@
         pop.innerHTML = `
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
-              <span class="custom-dd-legend-item" style="color:#86efac;"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού (${row.period}η ώρα)</span>
+              <span class="custom-dd-legend-item is-p-label"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού (${row.period}η ώρα)</span>
               <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι</span>
             </div>
           </div>
@@ -5422,8 +5854,8 @@
         pop.innerHTML = `
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
-              <span class="custom-dd-legend-item" style="color:#86efac;"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού</span>
-              <span class="custom-dd-legend-item" style="color:#fca5a5;"><span class="transfer-legend-swatch is-target"></span>Μεταφορά στην ${row.period}η ώρα</span>
+              <span class="custom-dd-legend-item is-p-label"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού</span>
+              <span class="custom-dd-legend-item is-target-label"><span class="transfer-legend-swatch is-target"></span>Μεταφορά στην ${row.period}η ώρα</span>
             </div>
           </div>
           <div id="custom-dd-list" class="custom-dd-list"></div>
@@ -5475,7 +5907,7 @@
         pop.innerHTML = `
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
-              <span class="custom-dd-legend-item" style="color:#93c5fd;"><span class="transfer-legend-swatch is-custom"></span>Κενό την ${row.period}η ώρα</span>
+              <span class="custom-dd-legend-item is-custom-label"><span class="transfer-legend-swatch is-custom"></span>Κενό την ${row.period}η ώρα</span>
               <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι</span>
             </div>
           </div>
@@ -7197,10 +7629,68 @@
         }
       }
 
+      // Theme Toggle (Default Dark <-> Light 6Α)
+      const UI_THEME_STORAGE_KEY = 'anapliroseis_ui_theme';
+      let currentUiTheme = 'dark';
+
+      const SUN_ICON_SVG =
+        '<circle cx="12" cy="12" r="4.5" /><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />';
+      const MOON_ICON_SVG =
+        '<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z" />';
+
+      function applyUiTheme(themeMode, persist = true) {
+        const isLight = themeMode === 'light';
+        currentUiTheme = isLight ? 'light' : 'dark';
+        const root = document.documentElement;
+        if (isLight) {
+          root.setAttribute('data-theme', '6a');
+          root.setAttribute('data-theme-mode', 'light');
+          root.setAttribute('data-topbar', 'graphite');
+        } else {
+          root.removeAttribute('data-theme');
+          root.removeAttribute('data-theme-mode');
+          root.removeAttribute('data-topbar');
+        }
+        const btn = document.getElementById('btn-theme-toggle');
+        const icon = document.getElementById('theme-toggle-icon');
+        const label = document.getElementById('theme-toggle-label');
+        if (icon) icon.innerHTML = isLight ? MOON_ICON_SVG : SUN_ICON_SVG;
+        if (label) label.textContent = isLight ? 'Σκούρο' : 'Φωτεινό';
+        if (btn) {
+          btn.title = isLight ? 'Αλλαγή σε σκούρο θέμα' : 'Αλλαγή σε φωτεινό θέμα';
+        }
+        if (persist) {
+          try {
+            window.localStorage.setItem(UI_THEME_STORAGE_KEY, currentUiTheme);
+          } catch (_) {
+            /* ignore storage errors */
+          }
+        }
+      }
+
+      function initUiTheme() {
+        let saved = 'dark';
+        try {
+          if (window.localStorage.getItem(UI_THEME_STORAGE_KEY) === 'light') {
+            saved = 'light';
+          }
+        } catch (_) {
+          /* ignore */
+        }
+        applyUiTheme(saved, false);
+        const btn = document.getElementById('btn-theme-toggle');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            applyUiTheme(currentUiTheme === 'light' ? 'dark' : 'light', true);
+          });
+        }
+      }
+
       // Subscribe store updates -> render
       store.subscribe(() => renderAll());
 
       // Boot
+      initUiTheme();
       initUiScale();
       fitBrandTitleWidth();
       if (document.fonts && document.fonts.ready) {
