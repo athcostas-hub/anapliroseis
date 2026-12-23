@@ -1383,7 +1383,7 @@
         transition: border-color 0.15s ease, background 0.15s ease;
       }
 
-      .custom-dd-trigger:hover {
+      .custom-dd-trigger:hover:not(:disabled) {
         border-color: #6683b5;
         background: var(--bg-elevated);
       }
@@ -1392,6 +1392,13 @@
         outline: none;
         border-color: var(--accent);
         box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+
+      .custom-dd-trigger:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+        border-style: dashed;
+        background: transparent;
       }
 
       .custom-dd-trigger.assigned-has-p {
@@ -2025,15 +2032,17 @@
         flex: 1;
         min-height: 0;
         max-height: none;
+        overflow-x: hidden;
         overflow-y: auto;
         border-radius: var(--radius-lg);
       }
 
       .a4-sheet {
         position: relative;
-        overflow: hidden;
+        overflow: visible;
         flex-shrink: 0;
         width: 100%;
+        height: auto;
         max-width: none;
         aspect-ratio: 210 / 297;
         min-height: 100%;
@@ -2208,6 +2217,7 @@
       }
 
       .a4-table-frame {
+        flex-shrink: 0;
         border: 1px solid #d5e0ee;
         border-radius: 7px;
         overflow: hidden;
@@ -2342,6 +2352,7 @@
       }
 
       .a4-footer {
+        flex-shrink: 0;
         margin-top: auto;
         padding-top: 12px;
         border-top: 1px solid #dbe4f0;
@@ -2938,8 +2949,15 @@
         color: #991b1b;
       }
 
-      html[data-theme-mode="light"] .custom-dd-trigger:hover {
+      html[data-theme-mode="light"] .custom-dd-trigger:hover:not(:disabled) {
         border-color: var(--border-strong);
+      }
+
+      html[data-theme-mode="light"] .custom-dd-trigger:disabled {
+        opacity: 0.45;
+        background: #f8fafc;
+        color: #94a3b8;
+        border-color: #cbd5e1;
       }
 
       html[data-theme-mode="light"] .custom-dd-trigger.assigned-has-p {
@@ -7075,9 +7093,9 @@
             .map((r, idx) => buildPdfRowTrHtml(r, idx > 0 && rows[idx - 1].period !== r.period, widths))
             .join('');
           measureEl.innerHTML = `
-            <div data-m="full-hdr">${fullHeaderHtml}</div>
-            <div data-m="cont-hdr">${contHeaderHtml}</div>
-            <div data-m="page-note">${pdfPageNoteHtml}</div>
+            <div data-m="full-hdr" style="display:flow-root;">${fullHeaderHtml}</div>
+            <div data-m="cont-hdr" style="display:flow-root;">${contHeaderHtml}</div>
+            <div data-m="page-note" style="display:flow-root;">${pdfPageNoteHtml}</div>
             <table style="width:100%; border-collapse:collapse; table-layout:fixed; border:1px solid #B8C7DA;">
               ${theadHtml}
               <tbody data-m="tbody">${allTrs}</tbody>
@@ -7093,7 +7111,7 @@
           const theadH = measureEl.querySelector('thead').getBoundingClientRect().height;
           const rowEls = [...measureEl.querySelectorAll('[data-m="tbody"] > tr')];
           const rowHeights = rowEls.map((el) => el.getBoundingClientRect().height);
-          const FOOTER_RESERVE = 46;
+          const FOOTER_RESERVE = 54;
           const firstNoteReserve = footerNoteText ? pageNoteH : 0;
           const contNoteReserve = footerNoteText && footerNoteScope === 'all' ? pageNoteH : 0;
 
@@ -9763,6 +9781,20 @@
           const isParousiaActive = Boolean(row.substituteId && row.substituteSource === 'parousia');
           const isTransferActive = Boolean(row.substituteId && row.substituteSource === 'transfer');
           const isCustomActive = Boolean(row.substituteId && row.substituteSource === 'custom');
+          const hasMultiSubs = Boolean(
+            row.substituteId && Array.isArray(row.extraSubstitutes) && row.extraSubstitutes.length > 0
+          );
+          const isParousiaExhaustedWithPrimary = Boolean(
+            isParousiaActive && getEligibleSubstitutes(row, rows, state, coverageStats, -1).length === 0
+          );
+          const isParousiaLocked = hasMultiSubs && !isParousiaActive;
+          const isTransferLocked =
+            (hasMultiSubs || isParousiaExhaustedWithPrimary) && !isTransferActive;
+          const isCustomLocked =
+            (hasMultiSubs || isParousiaExhaustedWithPrimary) && !isCustomActive;
+          const multiLockTitle = hasMultiSubs
+            ? 'Έχουν επιλεγεί πάνω από 1 αναπληρωτές — χρησιμοποιήστε «+extra αναπληρωτης»'
+            : 'Εξαντλήθηκαν οι διαθέσιμοι με Π — χρησιμοποιήστε «+extra αναπληρωτης»';
 
           // 1. Compact Period cell (no clock times)
           const tdPeriod = document.createElement('td');
@@ -9824,16 +9856,24 @@
           classCellNodes.push(classAbsent, classNoteWrap);
           tdClass.append(...classCellNodes);
 
-          const appendExtraControlsForColumn = (cellEl, mode, primaryNoteWrap, isPrimaryInCol, primaryNoteVal) => {
+          const appendExtraControlsForColumn = (
+            cellEl,
+            mode,
+            primaryNoteWrap,
+            isPrimaryInCol,
+            primaryNoteVal,
+            isColLocked
+          ) => {
             const extras = Array.isArray(row.extraSubstitutes) ? row.extraSubstitutes : [];
             const colExtras = extras
               .map((ex, extraIdx) => ({ ex, extraIdx }))
               .filter(({ ex }) => Boolean(ex && ex.id && ex.source === mode));
             const hasColExtras = colExtras.length > 0;
+            const hasPrimaryNoteText = Boolean((primaryNoteVal || '').trim());
 
             // When this column has extra substitutes AND also holds the primary (or a note),
             // place the primary substitute's note right underneath the primary dropdown!
-            if (hasColExtras && (isPrimaryInCol || Boolean((primaryNoteVal || '').trim()))) {
+            if (hasColExtras && (isPrimaryInCol || hasPrimaryNoteText)) {
               cellEl.appendChild(primaryNoteWrap);
             }
 
@@ -9994,7 +10034,8 @@
             }
 
             // When this column has no extra substitutes, keep + σημείωση right-aligned and LAST below +extra αναπληρωτης
-            if (!hasColExtras) {
+            // (hidden if column is locked due to multi-subs unless a note already exists)
+            if (!hasColExtras && (!isColLocked || hasPrimaryNoteText)) {
               cellEl.appendChild(primaryNoteWrap);
             }
           };
@@ -10042,8 +10083,13 @@
           pCaretSpan.textContent = '▾';
 
           parousiaTrigger.append(pLabelSpan, pCaretSpan);
+          if (isParousiaLocked) {
+            parousiaTrigger.disabled = true;
+            parousiaTrigger.title = multiLockTitle;
+          }
           parousiaTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (isParousiaLocked) return;
             openParousiaSubPopover(row, parousiaTrigger, parousiaCandidates);
           });
           tdSub.appendChild(parousiaTrigger);
@@ -10069,7 +10115,14 @@
             openNotePopover(row, subNoteBtn, 'subNote');
           });
           subNoteWrap.appendChild(subNoteBtn);
-          appendExtraControlsForColumn(tdSub, 'parousia', subNoteWrap, isParousiaActive, row.subNote);
+          appendExtraControlsForColumn(
+            tdSub,
+            'parousia',
+            subNoteWrap,
+            isParousiaActive,
+            row.subNote,
+            isParousiaLocked
+          );
 
           // 4. «Με μεταφορά Π» floating popover dropdown + extra sub + discreet right-aligned note button(s)
           const tdTransfer = document.createElement('td');
@@ -10113,8 +10166,13 @@
           tCaretSpan.textContent = '▾';
 
           transferTrigger.append(tLabelSpan, tCaretSpan);
+          if (isTransferLocked) {
+            transferTrigger.disabled = true;
+            transferTrigger.title = multiLockTitle;
+          }
           transferTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (isTransferLocked) return;
             openTransferSubPopover(row, transferTrigger, transferCandidates);
           });
           tdTransfer.appendChild(transferTrigger);
@@ -10145,7 +10203,8 @@
             'transfer',
             transferNoteWrap,
             isTransferActive,
-            row.transferNote
+            row.transferNote,
+            isTransferLocked
           );
 
           // 5. «Custom Π» — only teachers with a genuine free gap («κενό») at row.period + extra sub + discreet right-aligned note button(s)
@@ -10180,8 +10239,13 @@
           caretSpan.textContent = '▾';
 
           customTrigger.append(labelSpan, caretSpan);
+          if (isCustomLocked) {
+            customTrigger.disabled = true;
+            customTrigger.title = multiLockTitle;
+          }
           customTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (isCustomLocked) return;
             openCustomSubPopover(row, customTrigger, customCandidates);
           });
           tdCustom.appendChild(customTrigger);
@@ -10212,7 +10276,8 @@
             'custom',
             customNoteWrap,
             isCustomActive,
-            row.customNote
+            row.customNote,
+            isCustomLocked
           );
 
           // 6. Compact note trigger cell (opens downward-expanding editor with OK button)
