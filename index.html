@@ -400,7 +400,7 @@
         text-align: center;
         border-radius: 6px;
         border: 1px solid var(--border-strong);
-        background: var(--bg-base);
+        background: var(--bg-input);
         color: var(--text-primary);
         font-size: 13px;
         font-family: var(--font-mono);
@@ -669,6 +669,11 @@
         cursor: pointer;
       }
 
+      html[data-theme-mode="light"] input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: none;
+        opacity: 0.72;
+      }
+
       /* Absentee Picker & Date Row */
       .absent-bar {
         padding: 10px 13px;
@@ -811,14 +816,6 @@
         border-color: var(--accent);
         color: #ffffff;
         font-weight: 700;
-      }
-
-      .range-input {
-        width: 108px;
-        height: 36px;
-        font-family: var(--font-mono);
-        font-size: 13.5px;
-        padding: 0 9px;
       }
 
       /* Removable Absentee Chips */
@@ -1067,7 +1064,7 @@
 
       .period-cell {
         white-space: nowrap;
-        width: 50px;
+        width: 52px;
         text-align: center;
       }
 
@@ -1386,11 +1383,11 @@
       }
 
       .custom-dd-popover.transfer-mode {
-        width: min(calc(660px * var(--ui-scale, 1)), calc(100vw - 24px));
+        width: min(calc(720px * var(--ui-scale, 1)), calc(100vw - 24px));
       }
 
       .custom-dd-popover.transfer-mode .custom-dd-list {
-        max-height: min(470px, calc(100vh - 150px));
+        max-height: min(470px, calc((100vh - 110px) / var(--ui-scale, 1)));
         padding: 6px;
         display: flex;
         flex-direction: column;
@@ -1523,10 +1520,13 @@
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 4px 8px;
+        gap: 4px 10px;
       }
 
       .transfer-item-name {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 100%;
         font-weight: 700;
         font-size: 14px;
         color: #f8fafc;
@@ -1814,7 +1814,7 @@
         border: 1px solid rgba(250, 204, 21, 0.52);
         background: var(--bg-input);
         color: var(--text-primary);
-        font-family: var(--font-ui);
+        font-family: var(--font-sans);
         font-size: 14px;
         line-height: 1.45;
         resize: vertical;
@@ -2837,6 +2837,29 @@
         color: #92400e;
       }
 
+      html[data-theme-mode="light"] .class-note-btn.has-note,
+      html[data-theme-mode="light"] .sub-note-btn.has-note {
+        padding: 1px 6px;
+      }
+
+      html[data-theme-mode="light"] .class-note-btn.has-note:hover,
+      html[data-theme-mode="light"] .sub-note-btn.has-note:hover {
+        background: #fde68a;
+        border-color: #b45309;
+      }
+
+      html[data-theme-mode="light"] .btn-pdf-topbar {
+        background: #fef2f2;
+        border-color: #fca5a5;
+        color: #b91c1c;
+      }
+
+      html[data-theme-mode="light"] .btn-pdf-topbar:hover:not(:disabled) {
+        background: #fee2e2;
+        border-color: #ef4444;
+        color: #991b1b;
+      }
+
       html[data-theme-mode="light"] .custom-dd-trigger:hover {
         border-color: var(--border-strong);
       }
@@ -2865,7 +2888,12 @@
         color: #78350f;
       }
 
-      html[data-theme-mode="light"] .custom-dd-trigger.conflict,
+      html[data-theme-mode="light"] .custom-dd-trigger.conflict {
+        border-color: #ef4444;
+        background: #fef2f2;
+        color: #b91c1c;
+      }
+
       html[data-theme-mode="light"] .sub-hint.warn,
       html[data-theme-mode="light"] .modal-error {
         color: #b91c1c;
@@ -3080,12 +3108,12 @@
         border-color: rgba(255, 255, 255, 0.4);
         color: #ffffff;
       }
-      html[data-topbar="graphite"] .btn-pdf-topbar {
+      html[data-topbar="graphite"] .topbar .btn-pdf-topbar {
         background: rgba(239, 68, 68, 0.22);
         border-color: rgba(248, 113, 113, 0.55);
         color: #fee2e2;
       }
-      html[data-topbar="graphite"] .btn-pdf-topbar:hover:not(:disabled) {
+      html[data-topbar="graphite"] .topbar .btn-pdf-topbar:hover:not(:disabled) {
         background: rgba(239, 68, 68, 0.36);
         border-color: #fca5a5;
         color: #ffffff;
@@ -3466,16 +3494,19 @@
       .cand-counts {
         display: inline-flex;
         align-items: center;
+        justify-content: flex-end;
         flex-wrap: wrap;
-        gap: 5px;
+        gap: 4px;
+        margin-left: auto;
         flex-shrink: 0;
       }
 
       .cand-count-chip {
         font-family: var(--font-mono);
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 700;
-        padding: 1px 6px;
+        line-height: 1.35;
+        padding: 1px 5px;
         border-radius: 5px;
         background: rgba(148, 163, 184, 0.16);
         color: var(--text-secondary);
@@ -3896,12 +3927,22 @@
         font-family: var(--font-mono);
       }
 
-      .archive-totals-table th.month-col-active,
+      .archive-totals-table th.month-col-active {
+        background-color: #293852;
+        background-image: linear-gradient(rgba(56, 152, 255, 0.24), rgba(56, 152, 255, 0.24));
+        color: #bae6fd;
+      }
+
       .archive-totals-table td.month-col-active {
         background: rgba(56, 152, 255, 0.12);
       }
 
-      html[data-theme-mode="light"] .archive-totals-table th.month-col-active,
+      html[data-theme-mode="light"] .archive-totals-table th.month-col-active {
+        background-color: #1e40af;
+        background-image: none;
+        color: #ffffff;
+      }
+
       html[data-theme-mode="light"] .archive-totals-table td.month-col-active {
         background: rgba(37, 99, 235, 0.08);
       }
@@ -3919,6 +3960,10 @@
 
       .month-col-btn:hover {
         color: var(--accent);
+      }
+
+      .archive-totals-table th.month-col-active .month-col-btn:hover {
+        color: #ffffff;
       }
 
       .month-val-zero {
@@ -3940,20 +3985,21 @@
       .archive-totals-table thead tr.archive-thead-top th.week-pack-head {
         height: 30px;
         padding: 3px 6px;
+        line-height: 1;
         text-align: center;
         border-left: 2px solid var(--border-strong);
         border-right: 2px solid var(--border-strong);
         border-bottom: 1px solid var(--border-subtle);
-        background-color: var(--bg-elevated);
-        background-image: linear-gradient(rgba(56, 152, 255, 0.14), rgba(56, 152, 255, 0.14));
+        background-color: #293852;
+        background-image: linear-gradient(rgba(56, 152, 255, 0.18), rgba(56, 152, 255, 0.18));
       }
 
       .archive-totals-table thead tr.archive-thead-sub th {
         top: 30px;
         z-index: 6;
         padding: 4px 3px 5px;
-        background-color: var(--bg-elevated);
-        background-image: linear-gradient(rgba(56, 152, 255, 0.08), rgba(56, 152, 255, 0.08));
+        background-color: #293852;
+        background-image: linear-gradient(rgba(56, 152, 255, 0.1), rgba(56, 152, 255, 0.1));
       }
 
       .week-nav-bar {
@@ -4081,11 +4127,41 @@
       }
 
       html[data-theme-mode="light"] .archive-totals-table thead tr.archive-thead-top th.week-pack-head {
-        background-image: linear-gradient(rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0.1));
+        background-color: var(--table-head-bg, #334155);
+        background-image: linear-gradient(rgba(59, 130, 246, 0.24), rgba(59, 130, 246, 0.24));
+        border-bottom-color: rgba(255, 255, 255, 0.16);
+        color: var(--table-head-text, #f8fafc);
       }
 
       html[data-theme-mode="light"] .archive-totals-table thead tr.archive-thead-sub th {
-        background-image: linear-gradient(rgba(37, 99, 235, 0.05), rgba(37, 99, 235, 0.05));
+        background-color: var(--table-head-bg, #334155);
+        background-image: linear-gradient(rgba(59, 130, 246, 0.14), rgba(59, 130, 246, 0.14));
+        color: var(--table-head-text, #f8fafc);
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table thead .week-nav-btn {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.24);
+        color: #f8fafc;
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table thead .week-nav-btn:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table thead .week-nav-label {
+        color: #f8fafc;
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table thead .week-nav-label:hover {
+        color: #93c5fd;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table thead .week-day-date {
+        color: #cbd5e1;
       }
 
       html[data-theme-mode="light"] .archive-totals-table td.week-day-col {
@@ -4096,9 +4172,9 @@
         background: rgba(37, 99, 235, 0.06);
       }
 
-      html[data-theme-mode="light"] .week-day-col.is-today .week-day-title,
-      html[data-theme-mode="light"] .week-day-col.is-today .week-day-date {
-        color: #1d4ed8;
+      html[data-theme-mode="light"] .archive-totals-table thead .week-day-col.is-today .week-day-title,
+      html[data-theme-mode="light"] .archive-totals-table thead .week-day-col.is-today .week-day-date {
+        color: #93c5fd;
       }
 
       html[data-theme-mode="light"] .week-badge {
@@ -4113,6 +4189,16 @@
         font-weight: 800;
         border-top: 2px solid var(--border-strong);
         background: var(--bg-elevated);
+      }
+
+      .archive-totals-table tfoot td.month-col-active {
+        background-color: var(--bg-elevated);
+        background-image: linear-gradient(rgba(56, 152, 255, 0.16), rgba(56, 152, 255, 0.16));
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table tfoot td.month-col-active {
+        background-color: var(--bg-elevated);
+        background-image: linear-gradient(rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0.1));
       }
 
       .archive-totals-table tfoot td.week-day-col,
@@ -4423,14 +4509,6 @@
                 </div>
 
                 <div class="period-picker absent-custom-hours-row hidden" id="custom-hours-wrap">
-                  <input
-                    type="text"
-                    id="input-hours-range"
-                    class="input range-input"
-                    placeholder="π.χ. 6-7"
-                    title="Γράψτε εύρος ωρών όπως 6-7 ή 5, 7"
-                    aria-label="Εύρος ωρών απουσίας"
-                  />
                   <div class="period-picker" id="period-toggles" role="group" aria-label="Επιλογή ωρών 1 έως 8"></div>
                 </div>
 
@@ -4537,7 +4615,7 @@
             </div>
             <div class="archive-kpi-card">
               <span class="archive-kpi-label">Ενεργός Χρήστης</span>
-              <span class="archive-kpi-value" id="kpi-active-user" style="font-size:18px; font-family:var(--font-sans);">—</span>
+              <span class="archive-kpi-value" id="kpi-active-user" style="font-size:18px; font-family:var(--font-sans); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">—</span>
               <span class="archive-kpi-sub" id="kpi-active-role">—</span>
             </div>
           </div>
@@ -4609,9 +4687,8 @@
             </div>
           </div>
           <div class="field" id="modal-custom-wrap">
-            <label class="field-label" for="modal-range-input">Εύρος ωρών (π.χ. 6-7 ή 1-3, 5)</label>
-            <input type="text" id="modal-range-input" class="input mono" placeholder="π.χ. 6-7" />
-            <div class="period-picker" id="modal-period-toggles" style="margin-top: 8px;"></div>
+            <span class="field-label">Επιλογή ωρών</span>
+            <div class="period-picker" id="modal-period-toggles"></div>
           </div>
           <div class="field">
             <label class="field-label" for="modal-absent-note">Σημείωση απόντα (προαιρετικά)</label>
@@ -9086,6 +9163,7 @@
             const nameSpan = document.createElement('span');
             nameSpan.className = 'transfer-item-name';
             nameSpan.textContent = cand.name;
+            nameSpan.title = cand.name;
 
             const countsWrap = document.createElement('span');
             countsWrap.className = 'cand-counts';
@@ -9250,7 +9328,7 @@
 
         pop.classList.remove('hidden');
         renderCustomSubPopoverList();
-        const popW = Math.min(660, window.innerWidth - 24);
+        const popW = Math.min(720, window.innerWidth - 24);
         const actualH = Math.min(pop.offsetHeight || 420, window.innerHeight - 20);
         positionPopover(pop, triggerEl, popW, actualH, true);
         const finalTop = parseFloat(pop.style.top) || 10;
@@ -9305,7 +9383,7 @@
 
         pop.classList.remove('hidden');
         renderCustomSubPopoverList();
-        const popW = Math.min(660, window.innerWidth - 24);
+        const popW = Math.min(720, window.innerWidth - 24);
         const actualH = Math.min(pop.offsetHeight || 420, window.innerHeight - 20);
         positionPopover(pop, triggerEl, popW, actualH, true);
         const finalTop = parseFloat(pop.style.top) || 10;
@@ -9358,7 +9436,7 @@
 
         pop.classList.remove('hidden');
         renderCustomSubPopoverList();
-        const popW = Math.min(660, window.innerWidth - 24);
+        const popW = Math.min(720, window.innerWidth - 24);
         const actualH = Math.min(pop.offsetHeight || 420, window.innerHeight - 20);
         positionPopover(pop, triggerEl, popW, actualH, true);
         const finalTop = parseFloat(pop.style.top) || 10;
@@ -9403,7 +9481,7 @@
         table.className = 'data-table subs-table';
         table.innerHTML = `
           <colgroup>
-            <col style="width:48px;" />
+            <col style="width:52px;" />
             <col style="width:136px;" />
             <col />
             <col />
@@ -10097,15 +10175,10 @@
         const btnAll = document.getElementById('btn-mode-all');
         const btnCustom = document.getElementById('btn-mode-custom');
         const customWrap = document.getElementById('custom-hours-wrap');
-        const rangeInput = document.getElementById('input-hours-range');
 
         btnAll.classList.toggle('active', ui.addMode === 'all');
         btnCustom.classList.toggle('active', ui.addMode === 'custom');
         customWrap.classList.toggle('hidden', ui.addMode !== 'custom');
-
-        if (document.activeElement !== rangeInput) {
-          rangeInput.value = ui.addPeriods.length === 8 ? '1-8' : formatPeriodsCompact(ui.addPeriods, 'custom');
-        }
 
         renderPeriodButtons('period-toggles', ui.addPeriods, (p) => {
           if (ui.addPeriods.includes(p)) {
@@ -10141,15 +10214,10 @@
         const btnAll = document.getElementById('modal-mode-all');
         const btnCustom = document.getElementById('modal-mode-custom');
         const wrap = document.getElementById('modal-custom-wrap');
-        const rangeInput = document.getElementById('modal-range-input');
 
         btnAll.classList.toggle('active', ui.modalMode === 'all');
         btnCustom.classList.toggle('active', ui.modalMode === 'custom');
         wrap.classList.toggle('hidden', ui.modalMode !== 'custom');
-
-        if (document.activeElement !== rangeInput) {
-          rangeInput.value = ui.modalPeriods.length === 8 ? '1-8' : formatPeriodsCompact(ui.modalPeriods, 'custom');
-        }
 
         renderPeriodButtons('modal-period-toggles', ui.modalPeriods, (p) => {
           if (ui.modalPeriods.includes(p)) {
@@ -10993,18 +11061,6 @@
           ui.addMode = 'custom';
           if (ui.addPeriods.length === 8) ui.addPeriods = [];
           syncAddHoursUI();
-          document.getElementById('input-hours-range').focus();
-        });
-        document.getElementById('input-hours-range').addEventListener('input', (e) => {
-          ui.addPeriods = parseHoursRange(e.target.value);
-          renderPeriodButtons('period-toggles', ui.addPeriods, (p) => {
-            if (ui.addPeriods.includes(p)) {
-              ui.addPeriods = ui.addPeriods.filter((x) => x !== p);
-            } else {
-              ui.addPeriods = [...ui.addPeriods, p].sort((a, b) => a - b);
-            }
-            syncAddHoursUI();
-          });
         });
 
         // Add absentee button, clear all absents button & Enter key from absentee note field
@@ -11051,17 +11107,6 @@
         document.getElementById('modal-mode-custom').addEventListener('click', () => {
           ui.modalMode = 'custom';
           syncModalUI();
-        });
-        document.getElementById('modal-range-input').addEventListener('input', (e) => {
-          ui.modalPeriods = parseHoursRange(e.target.value);
-          renderPeriodButtons('modal-period-toggles', ui.modalPeriods, (p) => {
-            if (ui.modalPeriods.includes(p)) {
-              ui.modalPeriods = ui.modalPeriods.filter((x) => x !== p);
-            } else {
-              ui.modalPeriods = [...ui.modalPeriods, p].sort((a, b) => a - b);
-            }
-            syncModalUI();
-          });
         });
         document.getElementById('edit-hours-modal').addEventListener('click', (e) => {
           if (e.target.id === 'edit-hours-modal') closeEditHoursModal();
