@@ -3924,6 +3924,180 @@
         color: var(--text-primary);
       }
 
+      .archive-totals-table thead tr.archive-thead-top th {
+        top: 0;
+        vertical-align: middle;
+      }
+
+      .archive-totals-table thead tr.archive-thead-top th.week-pack-head {
+        height: 30px;
+        padding: 3px 6px;
+        text-align: center;
+        border-left: 2px solid var(--border-strong);
+        border-right: 2px solid var(--border-strong);
+        border-bottom: 1px solid var(--border-subtle);
+        background-color: var(--bg-elevated);
+        background-image: linear-gradient(rgba(56, 152, 255, 0.14), rgba(56, 152, 255, 0.14));
+      }
+
+      .archive-totals-table thead tr.archive-thead-sub th {
+        top: 30px;
+        z-index: 6;
+        padding: 4px 3px 5px;
+        background-color: var(--bg-elevated);
+        background-image: linear-gradient(rgba(56, 152, 255, 0.08), rgba(56, 152, 255, 0.08));
+      }
+
+      .week-nav-bar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+
+      .week-nav-btn {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 1px solid var(--border-subtle);
+        border-radius: 5px;
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        font-size: 10px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .week-nav-btn:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .week-nav-btn:focus-visible,
+      .week-nav-label:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .week-nav-label {
+        border: none;
+        background: transparent;
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
+        transition: color 0.15s ease, background 0.15s ease;
+      }
+
+      .week-nav-label:hover {
+        color: var(--accent);
+        background: rgba(56, 152, 255, 0.12);
+      }
+
+      .archive-totals-table th.week-day-col,
+      .archive-totals-table td.week-day-col {
+        width: 42px;
+        text-align: center;
+        padding: 5px 3px;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .archive-totals-table th.week-total-col,
+      .archive-totals-table td.week-total-col {
+        width: 46px;
+        text-align: center;
+        padding: 5px 4px;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .archive-totals-table td.week-day-col {
+        background: rgba(56, 152, 255, 0.04);
+      }
+
+      .archive-totals-table td.week-total-col {
+        background: rgba(56, 152, 255, 0.09);
+      }
+
+      .archive-totals-table .week-pack-start {
+        border-left: 2px solid var(--border-strong);
+      }
+
+      .archive-totals-table .week-pack-end {
+        border-right: 2px solid var(--border-strong);
+      }
+
+      .week-day-title {
+        display: block;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .week-day-date {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        color: var(--text-muted);
+        line-height: 1.15;
+        margin-top: 2px;
+      }
+
+      .week-day-col.is-today .week-day-title,
+      .week-day-col.is-today .week-day-date {
+        color: #93c5fd;
+      }
+
+      .week-badge {
+        display: inline-block;
+        min-width: 26px;
+        text-align: center;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 13.5px;
+        background: rgba(56, 152, 255, 0.2);
+        color: #93c5fd;
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table thead tr.archive-thead-top th.week-pack-head {
+        background-image: linear-gradient(rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0.1));
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table thead tr.archive-thead-sub th {
+        background-image: linear-gradient(rgba(37, 99, 235, 0.05), rgba(37, 99, 235, 0.05));
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table td.week-day-col {
+        background: rgba(37, 99, 235, 0.025);
+      }
+
+      html[data-theme-mode="light"] .archive-totals-table td.week-total-col {
+        background: rgba(37, 99, 235, 0.06);
+      }
+
+      html[data-theme-mode="light"] .week-day-col.is-today .week-day-title,
+      html[data-theme-mode="light"] .week-day-col.is-today .week-day-date {
+        color: #1d4ed8;
+      }
+
+      html[data-theme-mode="light"] .week-badge {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
       .archive-totals-table tfoot td {
         position: sticky;
         bottom: 0;
@@ -3931,6 +4105,12 @@
         font-weight: 800;
         border-top: 2px solid var(--border-strong);
         background: var(--bg-elevated);
+      }
+
+      .archive-totals-table tfoot td.week-day-col,
+      .archive-totals-table tfoot td.week-total-col {
+        background-color: var(--bg-elevated);
+        background-image: linear-gradient(rgba(56, 152, 255, 0.1), rgba(56, 152, 255, 0.1));
       }
 
       .initials-modal-card {
@@ -5019,6 +5199,7 @@
         activeView: 'substitutions',
         archiveSubtab: 'totals',
         archiveMonthKey: '',
+        archiveWeekStart: '',
         archiveSearch: '',
         archiveSort: 'year-desc',
         pendingDeleteDate: '',
@@ -6094,7 +6275,7 @@
 
       function computeCoverageStats(state, options = {}) {
         const includeCurrentDay = options.includeCurrentDay !== false;
-        const curDate = state?.currentDay?.date || todayISO();
+        const curDate = state?.currentDay?.date || getTodayISO();
         const targetMonthKey =
           options.monthKey || (curDate && curDate.length >= 7 ? curDate.slice(0, 7) : getCurrentMonthKey());
         const weekRange = getSchoolWeekRange(curDate);
@@ -11440,6 +11621,86 @@
         });
       }
 
+      function shiftIsoDate(isoDate, deltaDays) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+        return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(
+          dt.getUTCDate()
+        ).padStart(2, '0')}`;
+      }
+
+      function getDefaultArchiveWeekStart() {
+        const savedDates = (cloudArchive.days || [])
+          .map((d) => d.date)
+          .filter((d) => d && /^\d{4}-\d{2}-\d{2}$/.test(d))
+          .sort();
+        const anchorDate = savedDates.length ? savedDates[savedDates.length - 1] : getTodayISO();
+        return getSchoolWeekRange(anchorDate).start;
+      }
+
+      function getWeekDaysMeta(weekStartIso) {
+        const dayShorts = ['Δευ', 'Τρι', 'Τετ', 'Πεμ', 'Παρ'];
+        return dayShorts.map((dayShort, idx) => {
+          const iso = shiftIsoDate(weekStartIso, idx);
+          const [, m, d] = iso.split('-').map(Number);
+          return {
+            iso,
+            dayShort,
+            dateShort: `${d}/${m}`,
+          };
+        });
+      }
+
+      function formatWeekRangeLabel(weekDaysMeta) {
+        if (!weekDaysMeta || weekDaysMeta.length < 5) return 'Εβδομάδα';
+        const first = weekDaysMeta[0].iso;
+        const last = weekDaysMeta[4].iso;
+        const [y1, m1, d1] = first.split('-').map(Number);
+        const [y2, m2, d2] = last.split('-').map(Number);
+        const mon1 = GREEK_MONTH_SHORT[m1 - 1] || String(m1);
+        const mon2 = GREEK_MONTH_SHORT[m2 - 1] || String(m2);
+        if (m1 === m2 && y1 === y2) {
+          return `${d1}–${d2} ${mon1}`;
+        }
+        return `${d1} ${mon1}–${d2} ${mon2}`;
+      }
+
+      function buildWeeklyTeacherBreakdown(weekDaysMeta) {
+        const dateToIdx = {};
+        weekDaysMeta.forEach((wd, idx) => {
+          dateToIdx[wd.iso] = idx;
+        });
+        const counts = {};
+        const details = {};
+
+        for (const dayRec of cloudArchive.days || []) {
+          const dIdx = dateToIdx[dayRec.date];
+          if (dIdx === undefined) continue;
+          const list =
+            dayRec.payload && Array.isArray(dayRec.payload.assignments)
+              ? dayRec.payload.assignments
+              : [];
+          for (const a of list) {
+            const tid =
+              resolveTeacherIdFromName(a.teacherName, a.teacherId) ||
+              (a.teacherName ? `ext:${a.teacherName}` : '');
+            if (!tid) continue;
+            if (!counts[tid]) counts[tid] = [0, 0, 0, 0, 0];
+            if (!details[tid]) details[tid] = [[], [], [], [], []];
+            counts[tid][dIdx] += 1;
+            const slotDesc = [
+              a.period ? `${a.period}η` : '',
+              a.classLabel || '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            if (slotDesc) details[tid][dIdx].push(slotDesc);
+          }
+        }
+        return { counts, details };
+      }
+
       function renderArchiveTotalsTable(allTeachers, monthKey, schoolYearKeys) {
         const container = document.getElementById('archive-totals-panel');
         if (!container) return;
@@ -11448,6 +11709,16 @@
           Array.isArray(schoolYearKeys) && schoolYearKeys.length
             ? schoolYearKeys
             : getCoreSchoolYearMonthKeys();
+
+        if (!cloudArchive.archiveWeekStart) {
+          cloudArchive.archiveWeekStart = getDefaultArchiveWeekStart();
+        }
+        const weekStart = cloudArchive.archiveWeekStart;
+        const weekDaysMeta = getWeekDaysMeta(weekStart);
+        const weekRangeLabel = formatWeekRangeLabel(weekDaysMeta);
+        const todayDateIso = getTodayISO();
+        const { counts: weekCountsByTeacher, details: weekDetailsByTeacher } =
+          buildWeeklyTeacherBreakdown(weekDaysMeta);
 
         const q = normalizeGreek(cloudArchive.archiveSearch);
         let list = allTeachers.filter((r) => {
@@ -11486,10 +11757,13 @@
         );
         const grandYearTotal = list.reduce((s, r) => s + r.yearTotal, 0);
 
+        const weekDayTotals = [0, 0, 0, 0, 0];
+        let grandWeekTotal = 0;
+
         const monthHeadersHtml = cols
           .map(
             (mk) => `
-              <th class="month-col${mk === monthKey ? ' month-col-active' : ''}">
+              <th rowspan="2" class="month-col${mk === monthKey ? ' month-col-active' : ''}">
                 <button type="button" class="month-col-btn" data-month-key="${mk}" title="${escapeHtml(formatGreekMonthLabel(mk))}">
                   ${escapeHtml(formatGreekMonthShort(mk))}
                 </button>
@@ -11497,6 +11771,19 @@
             `
           )
           .join('');
+
+        const weekSubHeadersHtml =
+          weekDaysMeta
+            .map(
+              (wd, idx) => `
+                <th class="week-day-col${idx === 0 ? ' week-pack-start' : ''}${wd.iso === todayDateIso ? ' is-today' : ''}" title="${escapeHtml(`${wd.dayShort} ${formatGreekDate(wd.iso)}`)}">
+                  <span class="week-day-title">${wd.dayShort}</span>
+                  <span class="week-day-date">${wd.dateShort}</span>
+                </th>
+              `
+            )
+            .join('') +
+          '<th class="week-total-col week-pack-end" title="Σύνολο επιλεγμένης εβδομάδας">Εβδ.</th>';
 
         const rowsHtml = list
           .map((r) => {
@@ -11512,11 +11799,35 @@
               })
               .join('');
 
+            const wArr = weekCountsByTeacher[r.id] || [0, 0, 0, 0, 0];
+            const wDet = weekDetailsByTeacher[r.id] || [[], [], [], [], []];
+            let teacherWeekSum = 0;
+            const weekCells = wArr
+              .map((cnt, idx) => {
+                weekDayTotals[idx] += cnt;
+                teacherWeekSum += cnt;
+                const wd = weekDaysMeta[idx];
+                const tip =
+                  cnt > 0
+                    ? `${wd.dayShort} ${wd.dateShort}: ${wDet[idx].join(', ') || `${cnt} αναπληρώσεις`}`
+                    : `${wd.dayShort} ${wd.dateShort}: 0`;
+                const inner = `<span class="${cnt > 0 ? 'month-val-pos' : 'month-val-zero'}">${cnt}</span>`;
+                return `<td class="week-day-col${idx === 0 ? ' week-pack-start' : ''}" title="${escapeHtml(tip)}">${inner}</td>`;
+              })
+              .join('');
+            grandWeekTotal += teacherWeekSum;
+            const weekTotalInner =
+              teacherWeekSum > 0
+                ? `<span class="week-badge">${teacherWeekSum}</span>`
+                : '<span class="month-val-zero">0</span>';
+
             return `
               <tr>
                 <td><strong>${escapeHtml(r.name)}</strong></td>
                 <td style="text-align:center;"><span class="year-badge">${r.yearTotal}</span></td>
                 ${monthCells}
+                ${weekCells}
+                <td class="week-total-col week-pack-end">${weekTotalInner}</td>
                 <td class="mono" style="text-align:center; color:var(--text-secondary);">${r.lastDate ? escapeHtml(formatGreekDate(r.lastDate)) : '—'}</td>
               </tr>
             `;
@@ -11531,14 +11842,33 @@
           })
           .join('');
 
+        const footWeekCellsHtml =
+          weekDayTotals
+            .map(
+              (sum, idx) =>
+                `<td class="week-day-col${idx === 0 ? ' week-pack-start' : ''}">${sum > 0 ? sum : '<span class="month-val-zero">0</span>'}</td>`
+            )
+            .join('') +
+          `<td class="week-total-col week-pack-end">${grandWeekTotal > 0 ? `<span class="week-badge">${grandWeekTotal}</span>` : '<span class="month-val-zero">0</span>'}</td>`;
+
         container.innerHTML = `
           <table class="data-table archive-totals-table">
             <thead>
-              <tr>
-                <th>Εκπαιδευτικός</th>
-                <th style="text-align:center;">Σύνολο Έτους</th>
+              <tr class="archive-thead-top">
+                <th rowspan="2">Εκπαιδευτικός</th>
+                <th rowspan="2" style="text-align:center;">Σύνολο Έτους</th>
                 ${monthHeadersHtml}
-                <th style="text-align:center;">Τελ. Αναπλήρωση</th>
+                <th colspan="6" class="week-pack-head">
+                  <div class="week-nav-bar">
+                    <button type="button" class="week-nav-btn" id="btn-archive-week-prev" title="Προηγούμενη εβδομάδα" aria-label="Προηγούμενη εβδομάδα">◀</button>
+                    <button type="button" class="week-nav-label" id="btn-archive-week-reset" title="Κλικ για επιστροφή στην τρέχουσα εβδομάδα">${escapeHtml(weekRangeLabel)}</button>
+                    <button type="button" class="week-nav-btn" id="btn-archive-week-next" title="Επόμενη εβδομάδα" aria-label="Επόμενη εβδομάδα">▶</button>
+                  </div>
+                </th>
+                <th rowspan="2" style="text-align:center;">Τελ. Αναπλήρωση</th>
+              </tr>
+              <tr class="archive-thead-sub">
+                ${weekSubHeadersHtml}
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -11547,6 +11877,7 @@
                 <td>ΣΥΝΟΛΟ</td>
                 <td style="text-align:center;"><span class="year-badge">${grandYearTotal}</span></td>
                 ${footCellsHtml}
+                ${footWeekCellsHtml}
                 <td style="text-align:center; color:var(--text-muted);">—</td>
               </tr>
             </tfoot>
@@ -11562,6 +11893,28 @@
             }
           });
         });
+
+        const btnWeekPrev = document.getElementById('btn-archive-week-prev');
+        const btnWeekNext = document.getElementById('btn-archive-week-next');
+        const btnWeekReset = document.getElementById('btn-archive-week-reset');
+        if (btnWeekPrev) {
+          btnWeekPrev.addEventListener('click', () => {
+            cloudArchive.archiveWeekStart = shiftIsoDate(weekStart, -7);
+            renderArchiveView();
+          });
+        }
+        if (btnWeekNext) {
+          btnWeekNext.addEventListener('click', () => {
+            cloudArchive.archiveWeekStart = shiftIsoDate(weekStart, 7);
+            renderArchiveView();
+          });
+        }
+        if (btnWeekReset) {
+          btnWeekReset.addEventListener('click', () => {
+            cloudArchive.archiveWeekStart = getSchoolWeekRange(getTodayISO()).start;
+            renderArchiveView();
+          });
+        }
       }
 
       function renderArchiveHistoryTable() {
