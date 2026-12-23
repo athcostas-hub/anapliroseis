@@ -1168,83 +1168,6 @@
         justify-content: flex-end;
       }
 
-      .extra-sub-row {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        margin-top: 4px;
-      }
-
-      .extra-sub-row .custom-dd-trigger {
-        flex: 1 1 auto;
-        min-width: 0;
-        height: 31px;
-        font-size: 12.5px;
-        padding: 0 7px;
-      }
-
-      .extra-sub-remove-btn {
-        flex: 0 0 auto;
-        width: 24px;
-        height: 31px;
-        padding: 0;
-        border-radius: var(--radius-sm);
-        border: 1px solid rgba(248, 113, 113, 0.35);
-        background: rgba(239, 68, 68, 0.12);
-        color: #fca5a5;
-        font-size: 15px;
-        line-height: 1;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-      }
-
-      .extra-sub-remove-btn:hover {
-        border-color: rgba(248, 113, 113, 0.75);
-        background: rgba(239, 68, 68, 0.24);
-        color: #fee2e2;
-      }
-
-      .extra-sub-add-wrap {
-        margin-top: 4px;
-        display: flex;
-        justify-content: flex-end;
-      }
-
-      .extra-sub-add-btn {
-        max-width: 100%;
-        font-family: inherit;
-        font-size: 11.5px;
-        font-weight: 600;
-        line-height: 1.25;
-        color: #93c5fd;
-        background: rgba(56, 152, 255, 0.08);
-        border: 1px dashed rgba(96, 165, 250, 0.45);
-        border-radius: 999px;
-        padding: 1.5px 8px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
-      }
-
-      .extra-sub-add-btn:hover:not(:disabled) {
-        color: #dbeafe;
-        background: rgba(56, 152, 255, 0.18);
-        border-color: rgba(147, 197, 253, 0.8);
-      }
-
-      .extra-sub-add-btn:disabled {
-        color: var(--text-muted);
-        background: rgba(255, 255, 255, 0.02);
-        border-color: rgba(148, 163, 184, 0.25);
-        opacity: 0.42;
-        cursor: not-allowed;
-      }
-
       .sub-note-btn {
         max-width: 100%;
         font-family: inherit;
@@ -1383,7 +1306,7 @@
         transition: border-color 0.15s ease, background 0.15s ease;
       }
 
-      .custom-dd-trigger:hover:not(:disabled) {
+      .custom-dd-trigger:hover {
         border-color: #6683b5;
         background: var(--bg-elevated);
       }
@@ -1392,13 +1315,6 @@
         outline: none;
         border-color: var(--accent);
         box-shadow: 0 0 0 2px var(--accent-soft);
-      }
-
-      .custom-dd-trigger:disabled {
-        opacity: 0.42;
-        cursor: not-allowed;
-        border-style: dashed;
-        background: transparent;
       }
 
       .custom-dd-trigger.assigned-has-p {
@@ -2040,11 +1956,10 @@
       .a4-sheet {
         position: relative;
         overflow: visible;
-        flex-shrink: 0;
+        flex: 0 0 auto;
         width: 100%;
         height: auto;
         max-width: none;
-        aspect-ratio: 210 / 297;
         min-height: 100%;
         background: #ffffff;
         color: #0f172a;
@@ -2061,6 +1976,7 @@
 
 
       .a4-cont-header {
+        flex-shrink: 0;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -2095,6 +2011,7 @@
       }
 
       .a4-header {
+        flex-shrink: 0;
         text-align: center;
         margin-top: -6px;
         margin-bottom: 8px;
@@ -2136,6 +2053,7 @@
       }
 
       .a4-info-box {
+        flex-shrink: 0;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -2196,6 +2114,7 @@
       }
 
       .a4-absentees-line {
+        flex-shrink: 0;
         font-size: 12.5px;
         color: #1e293b;
         background: #f4f7fb;
@@ -2325,6 +2244,7 @@
       }
 
       .a4-page-note {
+        flex-shrink: 0;
         margin-top: 10px;
         padding: 8px 12px;
         border: 1px solid #d5e0ee;
@@ -2680,7 +2600,7 @@
           max-width: 794px;
           margin: 0 auto;
           min-height: 540px;
-          aspect-ratio: 210 / 297;
+          height: auto;
         }
       }
 
@@ -2917,47 +2837,8 @@
         color: #92400e;
       }
 
-      html[data-theme-mode="light"] .extra-sub-add-btn {
-        background: #eff6ff;
-        border-color: #93c5fd;
-        color: #1d4ed8;
-      }
-
-      html[data-theme-mode="light"] .extra-sub-add-btn:hover:not(:disabled) {
-        background: #dbeafe;
-        border-color: #3b82f6;
-        color: #1e3a8a;
-      }
-
-      html[data-theme-mode="light"] .extra-sub-add-btn:disabled {
-        background: var(--bg-elevated);
-        border-color: var(--border-subtle);
-        color: var(--text-muted);
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-
-      html[data-theme-mode="light"] .extra-sub-remove-btn {
-        background: #fef2f2;
-        border-color: #fca5a5;
-        color: #b91c1c;
-      }
-
-      html[data-theme-mode="light"] .extra-sub-remove-btn:hover {
-        background: #fee2e2;
-        border-color: #ef4444;
-        color: #991b1b;
-      }
-
-      html[data-theme-mode="light"] .custom-dd-trigger:hover:not(:disabled) {
+      html[data-theme-mode="light"] .custom-dd-trigger:hover {
         border-color: var(--border-strong);
-      }
-
-      html[data-theme-mode="light"] .custom-dd-trigger:disabled {
-        opacity: 0.45;
-        background: #f8fafc;
-        color: #94a3b8;
-        border-color: #cbd5e1;
       }
 
       html[data-theme-mode="light"] .custom-dd-trigger.assigned-has-p {
@@ -5772,26 +5653,6 @@
                   ? v.substituteSource
                   : '';
               const tfp = Number(v.transferFromPeriod);
-              const rawExtras = Array.isArray(v.extraSubstitutes) ? v.extraSubstitutes : [];
-              const safeExtras = rawExtras
-                .filter((ex) => ex && typeof ex.id === 'string' && ex.id.trim())
-                .slice(0, 2)
-                .map((ex) => {
-                  const exSrc =
-                    ex.source === 'parousia' || ex.source === 'transfer' || ex.source === 'custom'
-                      ? ex.source
-                      : 'parousia';
-                  const exTfp = Number(ex.transferFromPeriod);
-                  return {
-                    id: ex.id,
-                    source: exSrc,
-                    transferFromPeriod:
-                      exSrc === 'transfer' && Number.isInteger(exTfp) && exTfp >= 1 && exTfp <= 8
-                        ? exTfp
-                        : null,
-                    note: typeof ex.note === 'string' ? ex.note : '',
-                  };
-                });
               safeAssignments[k] = {
                 substituteId: subId,
                 substituteSource: subId ? validSrc : '',
@@ -5799,7 +5660,6 @@
                   subId && validSrc === 'transfer' && Number.isInteger(tfp) && tfp >= 1 && tfp <= 8
                     ? tfp
                     : null,
-                extraSubstitutes: safeExtras,
                 note: typeof v.note === 'string' ? v.note : '',
                 classNote: typeof v.classNote === 'string' ? v.classNote : '',
                 subNote: typeof v.subNote === 'string' ? v.subNote : '',
@@ -6351,7 +6211,6 @@
                 substituteId: '',
                 substituteSource: '',
                 transferFromPeriod: null,
-                extraSubstitutes: [],
                 note: '',
                 classNote: '',
                 subNote: '',
@@ -6367,26 +6226,6 @@
                 const isDirectP = (timetable.parousiaByDayPeriod[dayIndex]?.[p] || []).includes(subId);
                 subSource = isDirectP ? 'parousia' : 'custom';
               }
-              const extraSubstitutes = Array.isArray(assigned.extraSubstitutes)
-                ? assigned.extraSubstitutes
-                    .filter((ex) => ex && typeof ex.id === 'string' && ex.id)
-                    .slice(0, 2)
-                    .map((ex) => {
-                      const exSrc =
-                        ex.source === 'parousia' || ex.source === 'transfer' || ex.source === 'custom'
-                          ? ex.source
-                          : 'parousia';
-                      return {
-                        id: ex.id,
-                        source: exSrc,
-                        transferFromPeriod:
-                          exSrc === 'transfer' && Number.isInteger(ex.transferFromPeriod)
-                            ? ex.transferFromPeriod
-                            : null,
-                        note: typeof ex.note === 'string' ? ex.note : '',
-                      };
-                    })
-                : [];
               rows.push({
                 rowKey,
                 period: p,
@@ -6407,7 +6246,6 @@
                 substituteId: subId,
                 substituteSource: subId ? subSource : '',
                 transferFromPeriod: subId && subSource === 'transfer' ? transferFromPeriod : null,
-                extraSubstitutes,
                 note: assigned.note || '',
                 classNote: assigned.classNote || '',
                 subNote: assigned.subNote || '',
@@ -6428,46 +6266,12 @@
         return rows;
       }
 
-      function getRowAllSubstitutes(row) {
-        const list = [];
-        if (row && row.substituteId) {
-          const primarySource = row.substituteSource || 'parousia';
-          const primaryNote =
-            primarySource === 'transfer'
-              ? (row.transferNote || '').trim()
-              : primarySource === 'custom'
-              ? (row.customNote || '').trim()
-              : (row.subNote || '').trim();
-          list.push({
-            id: row.substituteId,
-            source: primarySource,
-            transferFromPeriod:
-              primarySource === 'transfer' && Number.isInteger(row.transferFromPeriod)
-                ? row.transferFromPeriod
-                : null,
-            note: primaryNote,
-            isExtra: false,
-            extraIndex: null,
-          });
-        }
-        if (row && Array.isArray(row.extraSubstitutes)) {
-          row.extraSubstitutes.forEach((ex, idx) => {
-            if (ex && ex.id) {
-              list.push({
-                id: ex.id,
-                source: ex.source || 'parousia',
-                transferFromPeriod:
-                  ex.source === 'transfer' && Number.isInteger(ex.transferFromPeriod)
-                    ? ex.transferFromPeriod
-                    : null,
-                note: (ex.note || '').trim(),
-                isExtra: true,
-                extraIndex: idx,
-              });
-            }
-          });
-        }
-        return list;
+      function getActiveSubNoteText(row) {
+        if (!row) return '';
+        if (row.substituteSource === 'transfer') return (row.transferNote || '').trim();
+        if (row.substituteSource === 'custom') return (row.customNote || '').trim();
+        if (row.substituteSource === 'parousia') return (row.subNote || '').trim();
+        return (row.subNote || row.transferNote || row.customNote || '').trim();
       }
 
       function getSchoolWeekRange(isoDate) {
@@ -6588,22 +6392,20 @@
           const curMonthKey = curDate && curDate.length >= 7 ? curDate.slice(0, 7) : '';
           const curInWeek = Boolean(weekRange.start && curDate >= weekRange.start && curDate <= weekRange.end);
           for (const row of activeRows) {
-            const rowSubs = getRowAllSubstitutes(row);
-            for (const s of rowSubs) {
-              const tid = s.id;
-              todayCounts[tid] = (todayCounts[tid] || 0) + 1;
-              const rec = ensureRec(tid);
-              if (!rec) continue;
-              rec.todayCount += 1;
-              rec.appYear += 1;
-              if (curMonthKey === targetMonthKey) rec.appMonth += 1;
-              if (curInWeek) rec.weekTotal += 1;
-              if (curMonthKey) rec.byMonth[curMonthKey] = (rec.byMonth[curMonthKey] || 0) + 1;
-              if (s.source === 'transfer') rec.transfer += 1;
-              else if (s.source === 'custom') rec.custom += 1;
-              else rec.parousia += 1;
-              if (!rec.lastDate || curDate > rec.lastDate) rec.lastDate = curDate;
-            }
+            if (!row.substituteId) continue;
+            const tid = row.substituteId;
+            todayCounts[tid] = (todayCounts[tid] || 0) + 1;
+            const rec = ensureRec(tid);
+            if (!rec) continue;
+            rec.todayCount += 1;
+            rec.appYear += 1;
+            if (curMonthKey === targetMonthKey) rec.appMonth += 1;
+            if (curInWeek) rec.weekTotal += 1;
+            if (curMonthKey) rec.byMonth[curMonthKey] = (rec.byMonth[curMonthKey] || 0) + 1;
+            if (row.substituteSource === 'transfer') rec.transfer += 1;
+            else if (row.substituteSource === 'custom') rec.custom += 1;
+            else rec.parousia += 1;
+            if (!rec.lastDate || curDate > rec.lastDate) rec.lastDate = curDate;
           }
         }
 
@@ -6636,30 +6438,18 @@
         return found.periods.includes(period);
       }
 
-      function isSlotExcluded(r, targetRowKey, s, excludeSlot) {
-        if (r.rowKey !== targetRowKey) return false;
-        if (excludeSlot === 'primary') return !s.isExtra;
-        if (typeof excludeSlot === 'number' && excludeSlot >= 0) {
-          return s.isExtra && s.extraIndex === excludeSlot;
-        }
-        return false;
-      }
-
-      function getBusyTeachersInPeriod(allRows, row, excludeSlot = 'primary') {
+      function getBusyTeachersInPeriod(allRows, row) {
         const busy = new Set();
         for (const r of allRows) {
-          if (r.period !== row.period) continue;
-          for (const s of getRowAllSubstitutes(r)) {
-            if (!isSlotExcluded(r, row.rowKey, s, excludeSlot) && s.id) {
-              busy.add(s.id);
-            }
+          if (r.rowKey !== row.rowKey && r.period === row.period && r.substituteId) {
+            busy.add(r.substituteId);
           }
         }
         return busy;
       }
 
-      // Tracks Π periods already consumed today by OTHER rows / slots (direct Π or transferred Π)
-      function getUsedParousiaPeriods(allRows, excludeRowKey, excludeSlot = 'primary') {
+      // Tracks Π periods already consumed today by OTHER rows (direct Π or transferred Π)
+      function getUsedParousiaPeriods(allRows, excludeRowKey) {
         const used = new Map();
         const add = (tid, p) => {
           if (!tid || !p) return;
@@ -6667,26 +6457,24 @@
           used.get(tid).add(p);
         };
         for (const r of allRows) {
-          for (const s of getRowAllSubstitutes(r)) {
-            if (isSlotExcluded(r, excludeRowKey, s, excludeSlot) || !s.id) continue;
-            if (s.source === 'parousia') {
-              add(s.id, r.period);
-            } else if (s.source === 'transfer' && s.transferFromPeriod) {
-              add(s.id, s.transferFromPeriod);
-            }
+          if (r.rowKey === excludeRowKey || !r.substituteId) continue;
+          if (r.substituteSource === 'parousia') {
+            add(r.substituteId, r.period);
+          } else if (r.substituteSource === 'transfer' && r.transferFromPeriod) {
+            add(r.substituteId, r.transferFromPeriod);
           }
         }
         return used;
       }
 
-      function getEligibleSubstitutes(row, allRows, state, coverageStats, excludeSlot = 'primary') {
+      function getEligibleSubstitutes(row, allRows, state, coverageStats) {
         if (!timetable) return [];
         const dayIndex = getWeekdayInfo(state.currentDay.date).dayIndex;
         if (dayIndex < 0) return [];
         const { absences } = state.currentDay;
         const parousiaTeachers = timetable.parousiaByDayPeriod[dayIndex]?.[row.period] || [];
-        const busyInPeriod = getBusyTeachersInPeriod(allRows, row, excludeSlot);
-        const usedParousia = getUsedParousiaPeriods(allRows, row.rowKey, excludeSlot);
+        const busyInPeriod = getBusyTeachersInPeriod(allRows, row);
+        const usedParousia = getUsedParousiaPeriods(allRows, row.rowKey);
 
         const candidates = [];
         for (const tid of parousiaTeachers) {
@@ -6724,13 +6512,13 @@
       // Eligibility rules:
       // 1) Has a completely free gap («κενό») at row.period (zero scheduled cards of any kind)
       // 2) Has an available Π anywhere on the SAME day (at another period, unused and not absent at that Π period)
-      function getTransferParousiaCandidates(row, allRows, state, coverageStats, excludeSlot = 'primary') {
+      function getTransferParousiaCandidates(row, allRows, state, coverageStats) {
         if (!timetable) return [];
         const dayIndex = getWeekdayInfo(state.currentDay.date).dayIndex;
         if (dayIndex < 0) return [];
         const { absences } = state.currentDay;
-        const busyInPeriod = getBusyTeachersInPeriod(allRows, row, excludeSlot);
-        const usedParousia = getUsedParousiaPeriods(allRows, row.rowKey, excludeSlot);
+        const busyInPeriod = getBusyTeachersInPeriod(allRows, row);
+        const usedParousia = getUsedParousiaPeriods(allRows, row.rowKey);
 
         const candidates = [];
         for (const t of timetable.teachersList) {
@@ -6806,12 +6594,12 @@
       // Column: «Custom Π»
       // Includes ONLY teachers who have a genuine free gap («κενό») at row.period,
       // are not absent at row.period, and are not already covering another class at row.period.
-      function getCustomCandidates(row, allRows, state, coverageStats = null, excludeSlot = 'primary') {
+      function getCustomCandidates(row, allRows, state, coverageStats = null) {
         if (!timetable || !row || !state) return [];
         const dayIndex = getWeekdayInfo(state.currentDay.date).dayIndex;
         if (dayIndex < 0) return [];
         const { absences } = state.currentDay;
-        const busyInPeriod = getBusyTeachersInPeriod(allRows, row, excludeSlot);
+        const busyInPeriod = getBusyTeachersInPeriod(allRows, row);
 
         const candidates = [];
         for (const t of timetable.teachersList) {
@@ -6824,10 +6612,8 @@
           const occupiedSet = timetable.occupiedByTeacherDay[tid]?.[dayIndex];
           if (occupiedSet && occupiedSet.has(row.period)) continue;
 
-          const doneTodayElsewhere = allRows.some((r) =>
-            getRowAllSubstitutes(r).some(
-              (s) => !isSlotExcluded(r, row.rowKey, s, excludeSlot) && s.id === tid
-            )
+          const doneTodayElsewhere = allRows.some(
+            (r) => r.rowKey !== row.rowKey && r.substituteId === tid
           );
 
           candidates.push({
@@ -6946,8 +6732,9 @@
         const periodTimeHtml = periodTimeText
           ? `<div style="font-size:11px; font-weight:500; opacity:0.78; margin-top:2px; line-height:1.15; white-space:nowrap;">${escapeHtml(periodTimeText)}</div>`
           : '';
-        const rowSubs = getRowAllSubstitutes(r);
-        const hasSubs = rowSubs.length > 0;
+        const subName = r.substituteId
+          ? timetable?.teachersMap[r.substituteId]?.short || r.substituteId
+          : '—';
         const roomDisplayText = (r.roomDisplay || '').trim();
         const roomLinesHtml = roomDisplayText
           ? roomDisplayText
@@ -6963,24 +6750,14 @@
         const classNoteHtml = classNoteText
           ? `<div style="font-size:12.5px; font-weight:600; color:#1D4ED8; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(classNoteText)}</div>`
           : '';
-        const subsCellHtml = hasSubs
-          ? rowSubs
-              .map((s, sIdx) => {
-                const sName =
-                  (!s.isExtra && r.substituteShort) ||
-                  timetable?.teachersMap[s.id]?.short ||
-                  s.id;
-                const sTransfer =
-                  s.source === 'transfer' && s.transferFromPeriod
-                    ? `<div style="font-size:11.5px; font-weight:600; color:#DC2626; margin-top:2px; line-height:1.2;">(μεταφορά Π από την ${s.transferFromPeriod}η ώρα)</div>`
-                    : '';
-                const sNote = s.note
-                  ? `<div style="font-size:12.5px; font-weight:600; color:#1D4ED8; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(s.note)}</div>`
-                  : '';
-                return `<div${sIdx > 0 ? ' style="margin-top:5px;"' : ''}>${escapeHtml(sName)}${sTransfer}${sNote}</div>`;
-              })
-              .join('')
-          : '—';
+        const subTransferNote =
+          r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
+            ? `<div style="font-size:11.5px; font-weight:600; color:#DC2626; margin-top:2px; line-height:1.2;">(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)</div>`
+            : '';
+        const subNoteText = getActiveSubNoteText(r);
+        const subNoteHtml = subNoteText
+          ? `<div style="font-size:12.5px; font-weight:600; color:#1D4ED8; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(subNoteText)}</div>`
+          : '';
         const noteText = (r.note || '').trim();
         const noteHtml = noteText
           ? `<span style="color:#1D4ED8; font-weight:500; white-space:pre-line;">${escapeHtml(noteText)}</span>`
@@ -6990,7 +6767,7 @@
           <tr style="background:${pCol.wordBg};">
             <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:1px solid #D5E0EE; border-left:none; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 5px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; box-sizing:border-box;"><div>${r.period}η</div>${periodTimeHtml}</td>
             <td style="width:${widths.cls}; color:#0F172A; border:1px solid #D5E0EE; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(r.classLabel)}${classRoomHtml}${classNoteHtml}</td>
-            <td style="width:${widths.sub}; color:${hasSubs ? '#0F172A' : '#94A3B8'}; border:1px solid #D5E0EE; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:center; font-weight:${hasSubs ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${subsCellHtml}</td>
+            <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #D5E0EE; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(subName)}${subTransferNote}${subNoteHtml}</td>
             <td style="width:${widths.note}; background:${pCol.wordBg}; border:1px solid #D5E0EE; border-right:none; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:left; font-size:14.5px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${noteHtml}</td>
           </tr>
         `;
@@ -7000,7 +6777,7 @@
         const dayName = getWeekdayInfo(dayState.date).label;
         const formattedDate = formatGreekDate(dayState.date);
         const absenteesHtml = formatAbsenteesSummaryHtml(dayState.absences, true);
-        const covered = rows.reduce((sum, r) => sum + getRowAllSubstitutes(r).length, 0);
+        const covered = rows.filter((r) => r.substituteId).length;
         const footerNoteText = (dayState.footerNote || '').trim();
         const footerNoteScope = dayState.footerNoteScope === 'all' ? 'all' : 'first';
 
@@ -7169,7 +6946,7 @@
         const formattedDate = formatGreekDate(dayState.date);
         const absenteesHtml = formatAbsenteesSummaryHtml(dayState.absences, false);
         const widths = getWordTableColWidths(rows);
-        const covered = rows.reduce((sum, r) => sum + getRowAllSubstitutes(r).length, 0);
+        const covered = rows.filter((r) => r.substituteId).length;
         const { pageChunks, footerNoteText, footerNoteScope } = paginateA4Rows(rows, dayState, widths);
         const totalPages = pageChunks.length;
 
@@ -7241,8 +7018,9 @@
                   };
                   const isNewGroup =
                     localPos > 0 && rows[idxs[localPos - 1]].period !== r.period;
-                  const rowSubs = getRowAllSubstitutes(r);
-                  const hasSubs = rowSubs.length > 0;
+                  const subName = r.substituteId
+                    ? timetable?.teachersMap[r.substituteId]?.short || r.substituteId
+                    : '—';
                   const roomDisplayText = (r.roomDisplay || '').trim();
                   const roomLinesHtml = roomDisplayText
                     ? roomDisplayText
@@ -7258,21 +7036,14 @@
                   const classNoteHtml = classNoteText
                     ? `<div class="a4-class-note">${escapeHtml(classNoteText)}</div>`
                     : '';
-                  const subsCellHtml = hasSubs
-                    ? rowSubs
-                        .map((s, sIdx) => {
-                          const sName = timetable?.teachersMap[s.id]?.short || s.id;
-                          const sTransfer =
-                            s.source === 'transfer' && s.transferFromPeriod
-                              ? `<div class="a4-transfer-note">(μεταφορά Π από την ${s.transferFromPeriod}η ώρα)</div>`
-                              : '';
-                          const sNote = s.note
-                            ? `<div class="a4-class-note">${escapeHtml(s.note)}</div>`
-                            : '';
-                          return `<div${sIdx > 0 ? ' style="margin-top:5px;"' : ''}>${escapeHtml(sName)}${sTransfer}${sNote}</div>`;
-                        })
-                        .join('')
-                    : '—';
+                  const subTransferNote =
+                    r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
+                      ? `<div class="a4-transfer-note">(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)</div>`
+                      : '';
+                  const subNoteText = getActiveSubNoteText(r);
+                  const subNoteHtml = subNoteText
+                    ? `<div class="a4-class-note">${escapeHtml(subNoteText)}</div>`
+                    : '';
                   const periodTimeText = getCompactPeriodTime(r);
                   const periodTimeHtml = periodTimeText
                     ? `<div class="a4-period-time">${escapeHtml(periodTimeText)}</div>`
@@ -7285,7 +7056,7 @@
                     <tr class="${isNewGroup ? 'period-group-start' : ''}" style="background:${pCol.wordBg};">
                       <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; font-weight:700; text-align:center; padding-left:4px; padding-right:4px;"><div>${r.period}η</div>${periodTimeHtml}</td>
                       <td style="width:${widths.cls}; font-weight:700; color:#0F172A; text-align:center;">${escapeHtml(r.classLabel)}${classRoomHtml}${classNoteHtml}</td>
-                      <td style="width:${widths.sub}; font-weight:${hasSubs ? '700' : '400'}; color:${hasSubs ? '#0F172A' : '#94A3B8'}; text-align:center;">${subsCellHtml}</td>
+                      <td style="width:${widths.sub}; font-weight:${r.substituteId ? '700' : '400'}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; text-align:center;">${escapeHtml(subName)}${subTransferNote}${subNoteHtml}</td>
                       <td style="width:${widths.note}; background:${pCol.wordBg}; text-align:left;">${noteHtml}</td>
                     </tr>
                   `;
@@ -7341,7 +7112,7 @@
         const dayName = getWeekdayInfo(dayState.date).label;
         const formattedDate = formatGreekDate(dayState.date);
         const absenteesHtml = formatAbsenteesSummaryHtml(dayState.absences, true);
-        const covered = rows.reduce((sum, r) => sum + getRowAllSubstitutes(r).length, 0);
+        const covered = rows.filter((r) => r.substituteId).length;
         const widths = getWordTableColWidths(rows);
         const wCm = widths.cm;
         const PAGE_W_CM = '18.4cm';
@@ -7429,8 +7200,9 @@
                 };
                 const isNewGroup = localPos > 0 && rows[idxs[localPos - 1]].period !== r.period;
                 const topBorder = isNewGroup ? '1.5pt solid #8EA4BE' : '0.75pt solid #CBD5E1';
-                const rowSubs = getRowAllSubstitutes(r);
-                const hasSubs = rowSubs.length > 0;
+                const subName = r.substituteId
+                  ? timetable?.teachersMap[r.substituteId]?.short || r.substituteId
+                  : '—';
                 const roomDisplayText = (r.roomDisplay || '').trim();
                 const roomLinesHtml = roomDisplayText
                   ? roomDisplayText
@@ -7446,24 +7218,14 @@
                 const classNoteHtml = classNoteText
                   ? `<div style="font-size:10.5pt; font-weight:bold; color:#1D4ED8; margin-top:2pt; line-height:1.25;">${escapeHtml(classNoteText).replace(/\n/g, '<br/>')}</div>`
                   : '';
-                const subsCellHtml = hasSubs
-                  ? rowSubs
-                      .map((s, sIdx) => {
-                        const sName =
-                          (!s.isExtra && r.substituteShort) ||
-                          timetable?.teachersMap[s.id]?.short ||
-                          s.id;
-                        const sTransfer =
-                          s.source === 'transfer' && s.transferFromPeriod
-                            ? `<div style="font-size:9.5pt; font-weight:bold; color:#DC2626; margin-top:2pt; line-height:1.2;">(μεταφορά Π από την ${s.transferFromPeriod}η ώρα)</div>`
-                            : '';
-                        const sNote = s.note
-                          ? `<div style="font-size:10.5pt; font-weight:bold; color:#1D4ED8; margin-top:2pt; line-height:1.25;">${escapeHtml(s.note).replace(/\n/g, '<br/>')}</div>`
-                          : '';
-                        return `<div${sIdx > 0 ? ' style="margin-top:4pt;"' : ''}>${escapeHtml(sName)}${sTransfer}${sNote}</div>`;
-                      })
-                      .join('')
-                  : '—';
+                const subTransferNote =
+                  r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
+                    ? `<div style="font-size:9.5pt; font-weight:bold; color:#DC2626; margin-top:2pt; line-height:1.2;">(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)</div>`
+                    : '';
+                const subNoteText = getActiveSubNoteText(r);
+                const subNoteHtml = subNoteText
+                  ? `<div style="font-size:10.5pt; font-weight:bold; color:#1D4ED8; margin-top:2pt; line-height:1.25;">${escapeHtml(subNoteText).replace(/\n/g, '<br/>')}</div>`
+                  : '';
                 const periodTimeText = getCompactPeriodTime(r);
                 const periodTimeHtml = periodTimeText
                   ? `<div style="font-size:8.5pt; font-weight:normal; color:#475569; margin-top:1.5pt; line-height:1.15; white-space:nowrap;">${escapeHtml(periodTimeText)}</div>`
@@ -7481,8 +7243,8 @@
                     <td style="width:${wCm.cls}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:#0F172A; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:bold; font-size:12.5pt; vertical-align:middle;">
                       ${escapeHtml(r.classLabel)}${classRoomHtml}${classNoteHtml}
                     </td>
-                    <td style="width:${wCm.sub}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:${hasSubs ? '#0F172A' : '#94A3B8'}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:${hasSubs ? 'bold' : 'normal'}; font-size:12.5pt; vertical-align:middle;">
-                      ${subsCellHtml}
+                    <td style="width:${wCm.sub}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:${r.substituteId ? 'bold' : 'normal'}; font-size:12.5pt; vertical-align:middle;">
+                      ${escapeHtml(subName)}${subTransferNote}${subNoteHtml}
                     </td>
                     <td style="width:${wCm.note}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:left; font-size:12pt; vertical-align:middle;">
                       ${noteCell}
@@ -7975,7 +7737,7 @@
       function buildWordDocxBlob(rows, dayState) {
         const dayName = getWeekdayInfo(dayState.date).label;
         const formattedDate = formatGreekDate(dayState.date);
-        const covered = rows.reduce((sum, r) => sum + getRowAllSubstitutes(r).length, 0);
+        const covered = rows.filter((r) => r.substituteId).length;
         const widths = getWordTableColWidths(rows);
         const wCm = widths.cm;
         const { pageChunks, footerNoteText, footerNoteScope } = paginateA4Rows(rows, dayState, widths);
@@ -8359,7 +8121,13 @@
               const stdSpec = { pt: 0.75, color: '#CBD5E1' };
               const bottomSpec = isLastRow ? { none: true } : stdSpec;
 
-              const rowSubs = getRowAllSubstitutes(r);
+              const subName = r.substituteId
+                ? timetable?.teachersMap[r.substituteId]?.short || r.substituteId
+                : '—';
+              const hasTransferLine = Boolean(
+                r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
+              );
+              const subNoteText = getActiveSubNoteText(r);
               const roomDisplayText = (r.roomDisplay || '').trim();
               const roomLines = roomDisplayText
                 ? roomDisplayText.split(/\s*·\s*/).filter(Boolean)
@@ -8373,16 +8141,7 @@
                 1 +
                 roomLines.reduce((sum, part) => sum + (part.length > 26 ? 1.35 : 0.8), 0) +
                 (classNoteText ? 0.9 : 0);
-              const subLines =
-                Math.max(1, rowSubs.length) +
-                rowSubs.reduce(
-                  (sum, s) =>
-                    sum +
-                    (s.source === 'transfer' && s.transferFromPeriod ? 0.85 : 0) +
-                    (s.note ? Math.max(0.9, s.note.split('\n').length * 0.9) : 0),
-                  0
-                ) +
-                (rowSubs.length > 1 ? (rowSubs.length - 1) * 0.3 : 0);
+              const subLines = 1 + (hasTransferLine ? 0.85 : 0) + (subNoteText ? 0.9 : 0);
               const noteLines = noteText ? Math.max(1, Math.ceil(noteText.length / noteCharsPerLine)) : 1;
               const maxLines = Math.max(periodLines, clsLines, subLines, noteLines);
               estTableHeightPt += Math.max(27, Math.round(maxLines * 15 + 14));
@@ -8446,55 +8205,35 @@
               });
 
               // Substitute cell
-              const subParas = [];
-              if (!rowSubs.length) {
+              const subParas = [
+                docxParagraphXml(
+                  docxRunXml(subName, {
+                    bold: Boolean(r.substituteId),
+                    color: r.substituteId ? '#0F172A' : '#94A3B8',
+                    sizePt: 12.5,
+                  }),
+                  { align: 'center' }
+                ),
+              ];
+              if (hasTransferLine) {
                 subParas.push(
                   docxParagraphXml(
-                    docxRunXml('—', {
-                      bold: false,
-                      color: '#94A3B8',
-                      sizePt: 12.5,
+                    docxRunXml(`(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)`, {
+                      bold: true,
+                      color: '#DC2626',
+                      sizePt: 9.5,
                     }),
-                    { align: 'center' }
+                    { align: 'center', spaceBefore: 35 }
                   )
                 );
-              } else {
-                rowSubs.forEach((s, sIdx) => {
-                  const sName =
-                    (!s.isExtra && r.substituteShort) ||
-                    timetable?.teachersMap[s.id]?.short ||
-                    s.id;
-                  subParas.push(
-                    docxParagraphXml(
-                      docxRunXml(sName, {
-                        bold: true,
-                        color: '#0F172A',
-                        sizePt: 12.5,
-                      }),
-                      { align: 'center', spaceBefore: sIdx > 0 ? 70 : 0 }
-                    )
-                  );
-                  if (s.source === 'transfer' && s.transferFromPeriod) {
-                    subParas.push(
-                      docxParagraphXml(
-                        docxRunXml(`(μεταφορά Π από την ${s.transferFromPeriod}η ώρα)`, {
-                          bold: true,
-                          color: '#DC2626',
-                          sizePt: 9.5,
-                        }),
-                        { align: 'center', spaceBefore: 30 }
-                      )
-                    );
-                  }
-                  if (s.note) {
-                    subParas.push(
-                      docxParagraphXml(
-                        docxRunXml(s.note, { bold: true, color: '#1D4ED8', sizePt: 10.5 }),
-                        { align: 'center', spaceBefore: 30 }
-                      )
-                    );
-                  }
-                });
+              }
+              if (subNoteText) {
+                subParas.push(
+                  docxParagraphXml(
+                    docxRunXml(subNoteText, { bold: true, color: '#1D4ED8', sizePt: 10.5 }),
+                    { align: 'center', spaceBefore: 35 }
+                  )
+                );
               }
               const cSub = docxCellXml(subParas.join(''), {
                 widthTwips: tableColWidths[2],
@@ -9149,15 +8888,14 @@
         }
       }
 
-      function openNotePopover(row, triggerEl, field = 'note', extraIndex = null) {
+      function openNotePopover(row, triggerEl, field = 'note') {
         const pop = document.getElementById('note-editor-popover');
         if (!pop) return;
 
         if (
           ui.notePopover &&
           ui.notePopover.rowKey === row.rowKey &&
-          ui.notePopover.field === field &&
-          ui.notePopover.extraIndex === extraIndex
+          ui.notePopover.field === field
         ) {
           closeNotePopover();
           return;
@@ -9166,33 +8904,19 @@
         closeCustomSubPopover();
 
         const isClassNote = field === 'classNote';
-        const isExtraNote =
-          field === 'extraNote' && typeof extraIndex === 'number' && extraIndex >= 0;
         const isSubNote =
-          isExtraNote || field === 'subNote' || field === 'transferNote' || field === 'customNote';
-        const currentNote = isExtraNote
-          ? store.getState().currentDay.assignments[row.rowKey]?.extraSubstitutes?.[extraIndex]
-              ?.note ??
-            row.extraSubstitutes?.[extraIndex]?.note ??
-            ''
-          : store.getState().currentDay.assignments[row.rowKey]?.[field] ?? row[field] ?? '';
+          field === 'subNote' || field === 'transferNote' || field === 'customNote';
+        const currentNote =
+          store.getState().currentDay.assignments[row.rowKey]?.[field] ?? row[field] ?? '';
 
         ui.notePopover = {
           rowKey: row.rowKey,
           field,
-          extraIndex,
           triggerEl,
         };
 
-        const extraTeacherShort = isExtraNote
-          ? timetable?.teachersMap[row.extraSubstitutes?.[extraIndex]?.id]?.short || ''
-          : '';
         const headerLabel = isClassNote
           ? 'Σημείωση τμήματος'
-          : isExtraNote
-          ? extraTeacherShort
-            ? `Σημείωση (${extraTeacherShort})`
-            : 'Σημείωση extra αναπληρωτή'
           : field === 'transferNote'
           ? 'Σημείωση μεταφοράς Π'
           : field === 'customNote'
@@ -9241,14 +8965,6 @@
         };
 
         const applyValue = (val) => {
-          if (isExtraNote) {
-            if (row.extraSubstitutes && row.extraSubstitutes[extraIndex]) {
-              row.extraSubstitutes[extraIndex].note = val;
-            }
-            syncSubNoteUI(triggerEl, val);
-            setRowExtraNoteSilent(row.rowKey, extraIndex, val);
-            return;
-          }
           row[field] = val;
           if (isClassNote) {
             syncClassNoteUI(triggerEl, val);
@@ -9309,29 +9025,20 @@
 
         listEl.innerHTML = '';
 
-        // Clear / remove selection option (not needed when adding a brand new extra)
-        if (ctx.extraIndex !== -1) {
-          const clearBtn = document.createElement('button');
-          clearBtn.type = 'button';
-          clearBtn.className = 'custom-dd-item clear-opt';
-          clearBtn.textContent =
-            typeof ctx.extraIndex === 'number' && ctx.extraIndex >= 0
-              ? '— Αφαίρεση extra αναπληρωτή —'
-              : '— Καμία επιλογή —';
-          clearBtn.addEventListener('click', () => {
-            if (typeof ctx.extraIndex === 'number' && ctx.extraIndex >= 0) {
-              setRowExtraSubstitute(ctx.rowKey, ctx.extraIndex, null);
-            } else {
-              setRowAssignment(ctx.rowKey, {
-                substituteId: '',
-                substituteSource: '',
-                transferFromPeriod: null,
-              });
-            }
-            closeCustomSubPopover();
+        // Clear selection option
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'custom-dd-item clear-opt';
+        clearBtn.textContent = '— Καμία επιλογή —';
+        clearBtn.addEventListener('click', () => {
+          setRowAssignment(ctx.rowKey, {
+            substituteId: '',
+            substituteSource: '',
+            transferFromPeriod: null,
           });
-          listEl.appendChild(clearBtn);
-        }
+          closeCustomSubPopover();
+        });
+        listEl.appendChild(clearBtn);
 
         if (!filtered.length) {
           const empty = document.createElement('div');
@@ -9486,19 +9193,11 @@
                 ? 'transfer'
                 : 'custom';
               const chosenFromPeriod = isTransferMode ? cand.transferFromPeriod : null;
-              if (ctx.extraIndex !== null && ctx.extraIndex !== undefined) {
-                setRowExtraSubstitute(ctx.rowKey, ctx.extraIndex, {
-                  id: cand.id,
-                  source: chosenSource,
-                  transferFromPeriod: chosenFromPeriod,
-                });
-              } else {
-                setRowAssignment(ctx.rowKey, {
-                  substituteId: cand.id,
-                  substituteSource: chosenSource,
-                  transferFromPeriod: chosenFromPeriod,
-                });
-              }
+              setRowAssignment(ctx.rowKey, {
+                substituteId: cand.id,
+                substituteSource: chosenSource,
+                transferFromPeriod: chosenFromPeriod,
+              });
               closeCustomSubPopover();
             });
             listEl.appendChild(btn);
@@ -9507,7 +9206,7 @@
         }
       }
 
-      function openParousiaSubPopover(row, triggerEl, candidates, extraIndex = null) {
+      function openParousiaSubPopover(row, triggerEl, candidates) {
         const pop = document.getElementById('custom-sub-popover');
         if (!pop) return;
 
@@ -9516,31 +9215,18 @@
         if (
           ui.customPopover &&
           ui.customPopover.mode === 'parousia' &&
-          ui.customPopover.rowKey === row.rowKey &&
-          ui.customPopover.extraIndex === extraIndex
+          ui.customPopover.rowKey === row.rowKey
         ) {
           closeCustomSubPopover();
           return;
         }
 
-        const editingExtra =
-          typeof extraIndex === 'number' && extraIndex >= 0
-            ? (row.extraSubstitutes || [])[extraIndex]
-            : null;
-        const selectedId =
-          extraIndex === null
-            ? row.substituteSource === 'parousia'
-              ? row.substituteId
-              : ''
-            : editingExtra && editingExtra.source === 'parousia'
-            ? editingExtra.id
-            : '';
+        const selectedId = row.substituteSource === 'parousia' ? row.substituteId : '';
         const dayIndex = getWeekdayInfo(store.getState().currentDay.date).dayIndex;
 
         ui.customPopover = {
           mode: 'parousia',
           rowKey: row.rowKey,
-          extraIndex,
           targetPeriod: row.period,
           dayIndex,
           triggerEl,
@@ -9550,13 +9236,12 @@
           query: '',
         };
 
-        const extraTag = extraIndex !== null ? ' · Extra αναπληρωτής' : '';
         pop.classList.add('transfer-mode');
-        pop.setAttribute('aria-label', `Διαθέσιμοι με Π (${row.period}η ώρα)${extraTag}`);
+        pop.setAttribute('aria-label', `Διαθέσιμοι με Π (${row.period}η ώρα)`);
         pop.innerHTML = `
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
-              <span class="custom-dd-legend-item is-p-label"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού (${row.period}η ώρα)${extraTag}</span>
+              <span class="custom-dd-legend-item is-p-label"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού (${row.period}η ώρα)</span>
               <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι</span>
             </div>
           </div>
@@ -9574,7 +9259,7 @@
         }
       }
 
-      function openTransferSubPopover(row, triggerEl, candidates, extraIndex = null) {
+      function openTransferSubPopover(row, triggerEl, candidates) {
         const pop = document.getElementById('custom-sub-popover');
         if (!pop) return;
 
@@ -9583,39 +9268,20 @@
         if (
           ui.customPopover &&
           ui.customPopover.mode === 'transfer' &&
-          ui.customPopover.rowKey === row.rowKey &&
-          ui.customPopover.extraIndex === extraIndex
+          ui.customPopover.rowKey === row.rowKey
         ) {
           closeCustomSubPopover();
           return;
         }
 
-        const editingExtra =
-          typeof extraIndex === 'number' && extraIndex >= 0
-            ? (row.extraSubstitutes || [])[extraIndex]
-            : null;
-        const selectedId =
-          extraIndex === null
-            ? row.substituteSource === 'transfer'
-              ? row.substituteId
-              : ''
-            : editingExtra && editingExtra.source === 'transfer'
-            ? editingExtra.id
-            : '';
+        const selectedId = row.substituteSource === 'transfer' ? row.substituteId : '';
         const selectedFromPeriod =
-          extraIndex === null
-            ? row.substituteSource === 'transfer'
-              ? row.transferFromPeriod
-              : null
-            : editingExtra && editingExtra.source === 'transfer'
-            ? editingExtra.transferFromPeriod
-            : null;
+          row.substituteSource === 'transfer' ? row.transferFromPeriod : null;
         const dayIndex = getWeekdayInfo(store.getState().currentDay.date).dayIndex;
 
         ui.customPopover = {
           mode: 'transfer',
           rowKey: row.rowKey,
-          extraIndex,
           targetPeriod: row.period,
           dayIndex,
           triggerEl,
@@ -9625,14 +9291,13 @@
           query: '',
         };
 
-        const extraTag = extraIndex !== null ? ' · Extra αναπληρωτής' : '';
         pop.classList.add('transfer-mode');
-        pop.setAttribute('aria-label', `Με μεταφορά Π${extraTag}`);
+        pop.setAttribute('aria-label', 'Με μεταφορά Π');
         pop.innerHTML = `
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
               <span class="custom-dd-legend-item is-p-label"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού</span>
-              <span class="custom-dd-legend-item is-target-label"><span class="transfer-legend-swatch is-target"></span>Μεταφορά στην ${row.period}η ώρα${extraTag}</span>
+              <span class="custom-dd-legend-item is-target-label"><span class="transfer-legend-swatch is-target"></span>Μεταφορά στην ${row.period}η ώρα</span>
             </div>
           </div>
           <div id="custom-dd-list" class="custom-dd-list"></div>
@@ -9649,7 +9314,7 @@
         }
       }
 
-      function openCustomSubPopover(row, triggerEl, candidates, extraIndex = null) {
+      function openCustomSubPopover(row, triggerEl, candidates) {
         const pop = document.getElementById('custom-sub-popover');
         if (!pop) return;
 
@@ -9659,30 +9324,17 @@
         if (
           ui.customPopover &&
           ui.customPopover.mode === 'custom' &&
-          ui.customPopover.rowKey === row.rowKey &&
-          ui.customPopover.extraIndex === extraIndex
+          ui.customPopover.rowKey === row.rowKey
         ) {
           closeCustomSubPopover();
           return;
         }
 
-        const editingExtra =
-          typeof extraIndex === 'number' && extraIndex >= 0
-            ? (row.extraSubstitutes || [])[extraIndex]
-            : null;
-        const selectedId =
-          extraIndex === null
-            ? row.substituteSource === 'custom'
-              ? row.substituteId
-              : ''
-            : editingExtra && editingExtra.source === 'custom'
-            ? editingExtra.id
-            : '';
+        const selectedId = row.substituteSource === 'custom' ? row.substituteId : '';
         const dayIndex = getWeekdayInfo(store.getState().currentDay.date).dayIndex;
         ui.customPopover = {
           mode: 'custom',
           rowKey: row.rowKey,
-          extraIndex,
           targetPeriod: row.period,
           dayIndex,
           triggerEl,
@@ -9692,13 +9344,12 @@
           query: '',
         };
 
-        const extraTag = extraIndex !== null ? ' · Extra αναπληρωτής' : '';
         pop.classList.add('transfer-mode');
-        pop.setAttribute('aria-label', `Εκπαιδευτικοί με κενό (${row.period}η ώρα)${extraTag}`);
+        pop.setAttribute('aria-label', `Εκπαιδευτικοί με κενό (${row.period}η ώρα)`);
         pop.innerHTML = `
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
-              <span class="custom-dd-legend-item is-custom-label"><span class="transfer-legend-swatch is-custom"></span>Κενό την ${row.period}η ώρα${extraTag}</span>
+              <span class="custom-dd-legend-item is-custom-label"><span class="transfer-legend-swatch is-custom"></span>Κενό την ${row.period}η ώρα</span>
               <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι</span>
             </div>
           </div>
@@ -9781,20 +9432,6 @@
           const isParousiaActive = Boolean(row.substituteId && row.substituteSource === 'parousia');
           const isTransferActive = Boolean(row.substituteId && row.substituteSource === 'transfer');
           const isCustomActive = Boolean(row.substituteId && row.substituteSource === 'custom');
-          const hasMultiSubs = Boolean(
-            row.substituteId && Array.isArray(row.extraSubstitutes) && row.extraSubstitutes.length > 0
-          );
-          const isParousiaExhaustedWithPrimary = Boolean(
-            isParousiaActive && getEligibleSubstitutes(row, rows, state, coverageStats, -1).length === 0
-          );
-          const isParousiaLocked = hasMultiSubs && !isParousiaActive;
-          const isTransferLocked =
-            (hasMultiSubs || isParousiaExhaustedWithPrimary) && !isTransferActive;
-          const isCustomLocked =
-            (hasMultiSubs || isParousiaExhaustedWithPrimary) && !isCustomActive;
-          const multiLockTitle = hasMultiSubs
-            ? 'Έχουν επιλεγεί πάνω από 1 αναπληρωτές — χρησιμοποιήστε «+extra αναπληρωτης»'
-            : 'Εξαντλήθηκαν οι διαθέσιμοι με Π — χρησιμοποιήστε «+extra αναπληρωτης»';
 
           // 1. Compact Period cell (no clock times)
           const tdPeriod = document.createElement('td');
@@ -9856,191 +9493,7 @@
           classCellNodes.push(classAbsent, classNoteWrap);
           tdClass.append(...classCellNodes);
 
-          const appendExtraControlsForColumn = (
-            cellEl,
-            mode,
-            primaryNoteWrap,
-            isPrimaryInCol,
-            primaryNoteVal,
-            isColLocked
-          ) => {
-            const extras = Array.isArray(row.extraSubstitutes) ? row.extraSubstitutes : [];
-            const colExtras = extras
-              .map((ex, extraIdx) => ({ ex, extraIdx }))
-              .filter(({ ex }) => Boolean(ex && ex.id && ex.source === mode));
-            const hasColExtras = colExtras.length > 0;
-            const hasPrimaryNoteText = Boolean((primaryNoteVal || '').trim());
-
-            // When this column has extra substitutes AND also holds the primary (or a note),
-            // place the primary substitute's note right underneath the primary dropdown!
-            if (hasColExtras && (isPrimaryInCol || hasPrimaryNoteText)) {
-              cellEl.appendChild(primaryNoteWrap);
-            }
-
-            colExtras.forEach(({ ex, extraIdx }) => {
-              const exCands =
-                mode === 'parousia'
-                  ? getEligibleSubstitutes(row, rows, state, coverageStats, extraIdx)
-                  : mode === 'transfer'
-                  ? getTransferParousiaCandidates(row, rows, state, coverageStats, extraIdx)
-                  : getCustomCandidates(row, rows, state, coverageStats, extraIdx);
-              const exMatchedTransfer =
-                mode === 'transfer'
-                  ? exCands.find(
-                      (c) => c.id === ex.id && c.transferFromPeriod === ex.transferFromPeriod
-                    )
-                  : null;
-              const exConflict =
-                mode === 'transfer'
-                  ? !exMatchedTransfer
-                  : !exCands.some((c) => c.id === ex.id);
-              const exTeacher = timetable.teachersMap[ex.id];
-              const exShort = exTeacher ? exTeacher.short : ex.id;
-
-              const exRowEl = document.createElement('div');
-              exRowEl.className = 'extra-sub-row';
-
-              const exTrigger = document.createElement('button');
-              exTrigger.type = 'button';
-              const activeCls =
-                mode === 'parousia'
-                  ? 'assigned-has-p'
-                  : mode === 'transfer'
-                  ? 'transfer-assigned'
-                  : 'custom-assigned';
-              exTrigger.className = `custom-dd-trigger ${exConflict ? 'conflict' : activeCls}`;
-              exTrigger.setAttribute('aria-haspopup', 'listbox');
-              exTrigger.setAttribute(
-                'aria-label',
-                `Extra αναπληρωτής για ${row.classLabel} ${row.period}η ώρα`
-              );
-
-              const exLabel = document.createElement('span');
-              exLabel.className = 'custom-dd-trigger-label';
-              if (mode === 'transfer') {
-                const pTag = ex.transferFromPeriod ? `Π${ex.transferFromPeriod}` : 'Π';
-                exLabel.textContent = exConflict ? `⚠ ${exShort}` : `${exShort} · ${pTag}`;
-                if (exMatchedTransfer) {
-                  exTrigger.title = `Extra: ${exMatchedTransfer.name} · Π: ${exMatchedTransfer.transferFromPeriod}η ώρα · Μαθήματα: ${exMatchedTransfer.lessonRangeLabel}`;
-                }
-              } else {
-                exLabel.textContent = exConflict ? `⚠ ${exShort}` : exShort;
-                if (exTeacher) {
-                  exTrigger.title =
-                    mode === 'parousia'
-                      ? `Extra: ${exTeacher.name} (Π ${row.period}η ώρα)`
-                      : `Extra: ${exTeacher.name}`;
-                }
-              }
-
-              const exCaret = document.createElement('span');
-              exCaret.className = 'custom-dd-caret';
-              exCaret.textContent = '▾';
-
-              exTrigger.append(exLabel, exCaret);
-              exTrigger.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (mode === 'parousia') {
-                  openParousiaSubPopover(row, exTrigger, exCands, extraIdx);
-                } else if (mode === 'transfer') {
-                  openTransferSubPopover(row, exTrigger, exCands, extraIdx);
-                } else {
-                  openCustomSubPopover(row, exTrigger, exCands, extraIdx);
-                }
-              });
-
-              const removeBtn = document.createElement('button');
-              removeBtn.type = 'button';
-              removeBtn.className = 'extra-sub-remove-btn';
-              removeBtn.textContent = '×';
-              removeBtn.title = 'Αφαίρεση extra αναπληρωτή';
-              removeBtn.setAttribute('aria-label', `Αφαίρεση extra αναπληρωτή ${exShort}`);
-              removeBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                closeCustomSubPopover();
-                closeNotePopover();
-                setRowExtraSubstitute(row.rowKey, extraIdx, null);
-              });
-
-              exRowEl.append(exTrigger, removeBtn);
-              cellEl.appendChild(exRowEl);
-
-              if (exConflict) {
-                const exWarn = document.createElement('span');
-                exWarn.className = 'sub-hint warn';
-                exWarn.textContent =
-                  mode === 'transfer'
-                    ? 'Η extra μεταφορά Π δεν είναι πλέον έγκυρη.'
-                    : 'Μη διαθέσιμος (απουσία / ανάθεση).';
-                cellEl.appendChild(exWarn);
-              }
-
-              // Right-aligned individual note directly below this extra substitute
-              const exNoteWrap = document.createElement('div');
-              exNoteWrap.className = 'sub-note-wrap';
-              const exNoteBtn = document.createElement('button');
-              exNoteBtn.type = 'button';
-              exNoteBtn.className = 'sub-note-btn';
-              exNoteBtn.setAttribute('aria-label', `Σημείωση για ${exShort}`);
-              syncSubNoteUI(exNoteBtn, ex.note);
-              exNoteBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                openNotePopover(row, exNoteBtn, 'extraNote', extraIdx);
-              });
-              exNoteWrap.appendChild(exNoteBtn);
-              cellEl.appendChild(exNoteWrap);
-            });
-
-            if (extras.length < 2) {
-              const hasPrimary = Boolean(row.substituteId);
-              const addCands = hasPrimary
-                ? mode === 'parousia'
-                  ? getEligibleSubstitutes(row, rows, state, coverageStats, -1)
-                  : mode === 'transfer'
-                  ? getTransferParousiaCandidates(row, rows, state, coverageStats, -1)
-                  : getCustomCandidates(row, rows, state, coverageStats, -1)
-                : [];
-              const canAddExtra = hasPrimary && addCands.length > 0;
-
-              const addWrap = document.createElement('div');
-              addWrap.className = 'extra-sub-add-wrap';
-              const addBtn = document.createElement('button');
-              addBtn.type = 'button';
-              addBtn.className = 'extra-sub-add-btn';
-              addBtn.textContent = '+extra αναπληρωτης';
-              addBtn.disabled = !canAddExtra;
-              addBtn.title = !hasPrimary
-                ? 'Επιλέξτε πρώτα τον 1ο αναπληρωτή'
-                : addCands.length > 0
-                ? `Προσθήκη extra αναπληρωτή (${addCands.length} διαθέσιμοι)`
-                : 'Δεν υπάρχουν άλλοι διαθέσιμοι εκπαιδευτικοί σε αυτή τη στήλη';
-              addBtn.setAttribute(
-                'aria-label',
-                `Προσθήκη extra αναπληρωτή για ${row.classLabel} ${row.period}η ώρα`
-              );
-              addBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (!canAddExtra) return;
-                if (mode === 'parousia') {
-                  openParousiaSubPopover(row, addBtn, addCands, -1);
-                } else if (mode === 'transfer') {
-                  openTransferSubPopover(row, addBtn, addCands, -1);
-                } else {
-                  openCustomSubPopover(row, addBtn, addCands, -1);
-                }
-              });
-              addWrap.appendChild(addBtn);
-              cellEl.appendChild(addWrap);
-            }
-
-            // When this column has no extra substitutes, keep + σημείωση right-aligned and LAST below +extra αναπληρωτης
-            // (hidden if column is locked due to multi-subs unless a note already exists)
-            if (!hasColExtras && (!isColLocked || hasPrimaryNoteText)) {
-              cellEl.appendChild(primaryNoteWrap);
-            }
-          };
-
-          // 3. Direct «Π» substitute popover dropdown (daily 1-8 schedule, green Π box, no search) + extra sub + discreet right-aligned note button(s)
+          // 3. Direct «Π» substitute popover dropdown (daily 1-8 schedule, green Π box, no search) + discreet right-aligned note button
           const tdSub = document.createElement('td');
           const parousiaCandidates = getEligibleSubstitutes(row, rows, state, coverageStats);
           const parousiaConflict =
@@ -10083,13 +9536,8 @@
           pCaretSpan.textContent = '▾';
 
           parousiaTrigger.append(pLabelSpan, pCaretSpan);
-          if (isParousiaLocked) {
-            parousiaTrigger.disabled = true;
-            parousiaTrigger.title = multiLockTitle;
-          }
           parousiaTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (isParousiaLocked) return;
             openParousiaSubPopover(row, parousiaTrigger, parousiaCandidates);
           });
           tdSub.appendChild(parousiaTrigger);
@@ -10115,16 +9563,9 @@
             openNotePopover(row, subNoteBtn, 'subNote');
           });
           subNoteWrap.appendChild(subNoteBtn);
-          appendExtraControlsForColumn(
-            tdSub,
-            'parousia',
-            subNoteWrap,
-            isParousiaActive,
-            row.subNote,
-            isParousiaLocked
-          );
+          tdSub.appendChild(subNoteWrap);
 
-          // 4. «Με μεταφορά Π» floating popover dropdown + extra sub + discreet right-aligned note button(s)
+          // 4. «Με μεταφορά Π» floating popover dropdown + discreet right-aligned note button
           const tdTransfer = document.createElement('td');
           const transferCandidates = getTransferParousiaCandidates(row, rows, state, coverageStats);
           const matchedTransferCand = isTransferActive
@@ -10166,13 +9607,8 @@
           tCaretSpan.textContent = '▾';
 
           transferTrigger.append(tLabelSpan, tCaretSpan);
-          if (isTransferLocked) {
-            transferTrigger.disabled = true;
-            transferTrigger.title = multiLockTitle;
-          }
           transferTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (isTransferLocked) return;
             openTransferSubPopover(row, transferTrigger, transferCandidates);
           });
           tdTransfer.appendChild(transferTrigger);
@@ -10198,16 +9634,9 @@
             openNotePopover(row, transferNoteBtn, 'transferNote');
           });
           transferNoteWrap.appendChild(transferNoteBtn);
-          appendExtraControlsForColumn(
-            tdTransfer,
-            'transfer',
-            transferNoteWrap,
-            isTransferActive,
-            row.transferNote,
-            isTransferLocked
-          );
+          tdTransfer.appendChild(transferNoteWrap);
 
-          // 5. «Custom Π» — only teachers with a genuine free gap («κενό») at row.period + extra sub + discreet right-aligned note button(s)
+          // 5. «Custom Π» — only teachers with a genuine free gap («κενό») at row.period + discreet right-aligned note button
           const tdCustom = document.createElement('td');
           const customCandidates = getCustomCandidates(row, rows, state, coverageStats);
           const customConflict =
@@ -10239,13 +9668,8 @@
           caretSpan.textContent = '▾';
 
           customTrigger.append(labelSpan, caretSpan);
-          if (isCustomLocked) {
-            customTrigger.disabled = true;
-            customTrigger.title = multiLockTitle;
-          }
           customTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (isCustomLocked) return;
             openCustomSubPopover(row, customTrigger, customCandidates);
           });
           tdCustom.appendChild(customTrigger);
@@ -10271,14 +9695,7 @@
             openNotePopover(row, customNoteBtn, 'customNote');
           });
           customNoteWrap.appendChild(customNoteBtn);
-          appendExtraControlsForColumn(
-            tdCustom,
-            'custom',
-            customNoteWrap,
-            isCustomActive,
-            row.customNote,
-            isCustomLocked
-          );
+          tdCustom.appendChild(customNoteWrap);
 
           // 6. Compact note trigger cell (opens downward-expanding editor with OK button)
           const tdNote = document.createElement('td');
@@ -10311,8 +9728,7 @@
         const curFp = computeDayFingerprint(state.currentDay);
         const savedFp = cloudArchive.savedDayFingerprints[curDate] || '';
         const hasAnyContent =
-          (state.currentDay.absences || []).length > 0 ||
-          rows.some((r) => getRowAllSubstitutes(r).length > 0);
+          (state.currentDay.absences || []).length > 0 || rows.some((r) => r.substituteId);
 
         if (!cloudArchive.authenticated) {
           btnSave.disabled = true;
@@ -10507,7 +9923,6 @@
             activeKeys.has(key) &&
             a &&
             (Boolean(a.substituteId) ||
-              (Array.isArray(a.extraSubstitutes) && a.extraSubstitutes.some((e) => e && e.id)) ||
               Boolean((a.note || '').trim()) ||
               Boolean((a.classNote || '').trim()) ||
               Boolean((a.subNote || '').trim()) ||
@@ -10543,29 +9958,17 @@
             substituteId: '',
             substituteSource: '',
             transferFromPeriod: null,
-            extraSubstitutes: [],
             note: '',
             classNote: '',
             subNote: '',
             transferNote: '',
             customNote: '',
           };
-          const prevExtras = Array.isArray(prev.extraSubstitutes) ? [...prev.extraSubstitutes] : [];
           const subChanged =
             ('substituteId' in patch && patch.substituteId !== prev.substituteId) ||
             ('substituteSource' in patch && patch.substituteSource !== prev.substituteSource);
-          const nextEntry = { ...prev, extraSubstitutes: prevExtras, ...patch };
-          if ('substituteId' in patch && !patch.substituteId && prevExtras.length > 0) {
-            const promoted = prevExtras.shift();
-            nextEntry.substituteId = promoted.id || '';
-            nextEntry.substituteSource = promoted.source || 'parousia';
-            nextEntry.transferFromPeriod =
-              promoted.source === 'transfer' ? promoted.transferFromPeriod || null : null;
-            nextEntry.extraSubstitutes = prevExtras;
-            nextEntry.subNote = promoted.source === 'parousia' ? promoted.note || '' : '';
-            nextEntry.transferNote = promoted.source === 'transfer' ? promoted.note || '' : '';
-            nextEntry.customNote = promoted.source === 'custom' ? promoted.note || '' : '';
-          } else if (subChanged) {
+          const nextEntry = { ...prev, ...patch };
+          if (subChanged) {
             if (!('subNote' in patch)) nextEntry.subNote = '';
             if (!('transferNote' in patch)) nextEntry.transferNote = '';
             if (!('customNote' in patch)) nextEntry.customNote = '';
@@ -10575,79 +9978,6 @@
         });
       }
 
-      function setRowExtraSubstitute(rowKey, extraIndex, entry) {
-        ui.confirmClearDay = false;
-        store.setState((draft) => {
-          const prev = draft.currentDay.assignments[rowKey] || {
-            substituteId: '',
-            substituteSource: '',
-            transferFromPeriod: null,
-            extraSubstitutes: [],
-            note: '',
-            classNote: '',
-            subNote: '',
-            transferNote: '',
-            customNote: '',
-          };
-          const nextEntry = {
-            ...prev,
-            extraSubstitutes: Array.isArray(prev.extraSubstitutes)
-              ? prev.extraSubstitutes.map((e) => ({ ...e }))
-              : [],
-          };
-
-          if (extraIndex === -1) {
-            if (!entry || !entry.id) return draft;
-            if (!nextEntry.substituteId) {
-              nextEntry.substituteId = entry.id;
-              nextEntry.substituteSource = entry.source || 'parousia';
-              nextEntry.transferFromPeriod =
-                entry.source === 'transfer' ? entry.transferFromPeriod || null : null;
-            } else if (nextEntry.extraSubstitutes.length < 2) {
-              nextEntry.extraSubstitutes.push({
-                id: entry.id,
-                source: entry.source || 'parousia',
-                transferFromPeriod:
-                  entry.source === 'transfer' ? entry.transferFromPeriod || null : null,
-                note: '',
-              });
-            }
-          } else if (typeof extraIndex === 'number' && extraIndex >= 0) {
-            if (!entry || !entry.id) {
-              nextEntry.extraSubstitutes.splice(extraIndex, 1);
-            } else if (extraIndex < nextEntry.extraSubstitutes.length) {
-              const prevEx = nextEntry.extraSubstitutes[extraIndex];
-              nextEntry.extraSubstitutes[extraIndex] = {
-                id: entry.id,
-                source: entry.source || 'parousia',
-                transferFromPeriod:
-                  entry.source === 'transfer' ? entry.transferFromPeriod || null : null,
-                note: prevEx && prevEx.id === entry.id ? prevEx.note || '' : '',
-              };
-            }
-          }
-
-          draft.currentDay.assignments[rowKey] = nextEntry;
-          return draft;
-        });
-      }
-
-      function setRowExtraNoteSilent(rowKey, extraIndex, noteValue) {
-        const next = structuredClone(store.getState());
-        const entry = next.currentDay.assignments[rowKey];
-        if (!entry || !Array.isArray(entry.extraSubstitutes) || !entry.extraSubstitutes[extraIndex]) {
-          return;
-        }
-        entry.extraSubstitutes[extraIndex].note = String(noteValue || '');
-        next.updatedAt = new Date().toISOString();
-        store.state = next;
-        store.adapter.write(store.state);
-        const rows = computeSubstitutionRows(store.state.currentDay);
-        renderA4Preview(rows, store.state.currentDay);
-        syncClearTableButton(store.state);
-        syncDaySaveUI(store.state, rows);
-      }
-
       // Keeps typing in note inputs responsive without losing focus by skipping table DOM rebuild
       function setRowAssignmentSilent(rowKey, patch) {
         const next = structuredClone(store.getState());
@@ -10655,7 +9985,6 @@
           substituteId: '',
           substituteSource: '',
           transferFromPeriod: null,
-          extraSubstitutes: [],
           note: '',
           classNote: '',
           subNote: '',
@@ -10714,7 +10043,6 @@
                 substituteId: '',
                 substituteSource: '',
                 transferFromPeriod: null,
-                extraSubstitutes: [],
                 note: '',
                 classNote: '',
                 subNote: '',
@@ -11018,13 +10346,6 @@
             const m = /^d\d+_p\d+_([^_]+)_/.exec(key);
             if (m && !validMap[m[1]]) return true;
             if (a && a.substituteId && !validMap[a.substituteId]) return true;
-            if (
-              a &&
-              Array.isArray(a.extraSubstitutes) &&
-              a.extraSubstitutes.some((ex) => ex && ex.id && !validMap[ex.id])
-            ) {
-              return true;
-            }
             return false;
           }
         );
@@ -11037,37 +10358,15 @@
           for (const [key, a] of Object.entries(draft.currentDay.assignments || {})) {
             const m = /^d\d+_p\d+_([^_]+)_/.exec(key);
             if (m && !validMap[m[1]]) continue;
-            const validExtras = Array.isArray(a?.extraSubstitutes)
-              ? a.extraSubstitutes.filter((ex) => ex && ex.id && validMap[ex.id])
-              : [];
             if (a && a.substituteId && !validMap[a.substituteId]) {
-              if (validExtras.length > 0) {
-                const promoted = validExtras.shift();
-                nextAssignments[key] = {
-                  ...a,
-                  substituteId: promoted.id,
-                  substituteSource: promoted.source || 'parousia',
-                  transferFromPeriod:
-                    promoted.source === 'transfer' ? promoted.transferFromPeriod || null : null,
-                  extraSubstitutes: validExtras,
-                  subNote: promoted.source === 'parousia' ? promoted.note || '' : '',
-                  transferNote: promoted.source === 'transfer' ? promoted.note || '' : '',
-                  customNote: promoted.source === 'custom' ? promoted.note || '' : '',
-                };
-              } else {
-                nextAssignments[key] = {
-                  ...a,
-                  substituteId: '',
-                  substituteSource: '',
-                  transferFromPeriod: null,
-                  extraSubstitutes: [],
-                };
-              }
-            } else {
               nextAssignments[key] = {
                 ...a,
-                extraSubstitutes: validExtras,
+                substituteId: '',
+                substituteSource: '',
+                transferFromPeriod: null,
               };
+            } else {
+              nextAssignments[key] = a;
             }
           }
           draft.currentDay.assignments = nextAssignments;
@@ -12001,21 +11300,18 @@
 
         const assignedList = [];
         for (const r of rows) {
-          const rowSubs = getRowAllSubstitutes(r);
-          rowSubs.forEach((s, idx) => {
-            const subT = timetable.teachersMap[s.id];
-            assignedList.push({
-              period: r.period,
-              classLabel: r.classLabel,
-              absentTeacherId: r.absentTeacherId,
-              absentTeacherName: r.absentTeacherName,
-              teacherId: s.id,
-              teacherName: subT ? subT.short : s.id,
-              source: s.source || 'parousia',
-              transferFromPeriod: s.transferFromPeriod || null,
-              note: (r.note || '').trim(),
-              isExtra: idx > 0,
-            });
+          if (!r.substituteId) continue;
+          const subT = timetable.teachersMap[r.substituteId];
+          assignedList.push({
+            period: r.period,
+            classLabel: r.classLabel,
+            absentTeacherId: r.absentTeacherId,
+            absentTeacherName: r.absentTeacherName,
+            teacherId: r.substituteId,
+            teacherName: subT ? subT.short : r.substituteId,
+            source: r.substituteSource || 'parousia',
+            transferFromPeriod: r.transferFromPeriod || null,
+            note: (r.note || '').trim(),
           });
         }
 
