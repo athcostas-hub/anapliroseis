@@ -4918,10 +4918,12 @@
       ====================================================================== */
       const PAGE_LOAD_TS = Date.now();
       const DEFAULT_XML_URL = './data/timetable.xml';
+      const HISTORICAL_DAILY_URL = './data/historical-daily.json';
       const PDF_PAROUSIA_URL = './data/parousia.pdf';
       const PDF_TEACHERS_URL = './data/teachers.pdf';
       const SCHOOL_LOGO_URL = './data/logo.png';
       const BOOKS_WATERMARK_URL = './data/books-watermark.jpg';
+      let historicalDaily = { days: {}, firstDate: '', lastDate: '', total: 0 };
       const XML_UPLOAD_PASSWORD = '1234';
       const SCHEMA_VERSION = 1;
       const SHEETS_API_URL =
@@ -5459,6 +5461,37 @@
           if (normalizeGreek(t.short) === norm || normalizeGreek(t.name) === norm) return t.id;
         }
         return '';
+      }
+
+      function resolveHistoricalTeacherKey(rawName) {
+        const fromXml = resolveTeacherIdFromName(rawName);
+        if (fromXml) return fromXml;
+        const norm = normalizeGreek(rawName);
+        for (const initName of Object.keys(cloudArchive.initials || {})) {
+          if (normalizeGreek(initName) === norm) {
+            return resolveTeacherIdFromName(initName) || `ext:${initName}`;
+          }
+        }
+        return rawName ? `ext:${rawName}` : '';
+      }
+
+      async function loadHistoricalDaily() {
+        try {
+          const resp = await fetch(`${HISTORICAL_DAILY_URL}?v=${PAGE_LOAD_TS}`, { cache: 'no-store' });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (data && data.days && typeof data.days === 'object') {
+            historicalDaily = {
+              days: data.days,
+              firstDate: data.firstDate || '',
+              lastDate: data.lastDate || '',
+              total: Number(data.total) || 0,
+            };
+            if (timetable) renderAll();
+          }
+        } catch {
+          /* Optional bundled historical daily archive */
+        }
       }
 
       let schoolLogoDataUrl = '';
@@ -6436,7 +6469,9 @@
 
         // 2. Add Saved Days from Google Sheets ("Αποθηκευμένες_Ημέρες")
         // When includeCurrentDay is true, skip the saved copy of curDate so live edits replace it with zero double-counting.
+        const appCoveredDates = new Set();
         for (const dayRec of cloudArchive.days || []) {
+          if (dayRec.date) appCoveredDates.add(dayRec.date);
           if (includeCurrentDay && dayRec.date === curDate) continue;
           const dayMonthKey = dayRec.date && dayRec.date.length >= 7 ? dayRec.date.slice(0, 7) : '';
           const list =
@@ -6465,6 +6500,7 @@
         // 3. Add live current-day assignments (only in live workspace mode)
         const todayCounts = {};
         if (includeCurrentDay && state?.currentDay) {
+          if (curDate) appCoveredDates.add(curDate);
           const activeRows = computeSubstitutionRows(state.currentDay);
           const curMonthKey = curDate && curDate.length >= 7 ? curDate.slice(0, 7) : '';
           const curInWeek = Boolean(weekRange.start && curDate >= weekRange.start && curDate <= weekRange.end);
@@ -6483,6 +6519,28 @@
             else if (row.substituteSource === 'custom') rec.custom += 1;
             else rec.parousia += 1;
             if (!rec.lastDate || curDate > rec.lastDate) rec.lastDate = curDate;
+          }
+        }
+
+        // 4. Enrich weekTotal & lastDate from bundled historical daily archive (Sep–Dec 22)
+        // Never added to yearTotal/monthTotal/byMonth (already accounted for in Google Sheets "Αρχικά_Υπόλοιπα")
+        // and skipped for any date already saved in the app so zero double-counting can ever occur.
+        for (const [iso, dayMap] of Object.entries(historicalDaily?.days || {})) {
+          if (!iso || !dayMap) continue;
+          const inTargetWeek = Boolean(weekRange.start && iso >= weekRange.start && iso <= weekRange.end);
+          const skipForWeek = appCoveredDates.has(iso);
+          for (const [teacherName, rawCnt] of Object.entries(dayMap)) {
+            const cnt = Number(rawCnt) || 0;
+            if (cnt <= 0) continue;
+            const tid = resolveHistoricalTeacherKey(teacherName);
+            const rec = tid ? byTeacher[tid] : null;
+            if (!rec) continue;
+            if (inTargetWeek && !skipForWeek) {
+              rec.weekTotal += cnt;
+            }
+            if (!rec.lastDate || iso > rec.lastDate) {
+              rec.lastDate = iso;
+            }
           }
         }
 
@@ -11697,8 +11755,11 @@
       function getDefaultArchiveWeekStart() {
         const savedDates = (cloudArchive.days || [])
           .map((d) => d.date)
-          .filter((d) => d && /^\d{4}-\d{2}-\d{2}$/.test(d))
-          .sort();
+          .filter((d) => d && /^\d{4}-\d{2}-\d{2}$/.test(d));
+        if (historicalDaily?.lastDate && /^\d{4}-\d{2}-\d{2}$/.test(historicalDaily.lastDate)) {
+          savedDates.push(historicalDaily.lastDate);
+        }
+        savedDates.sort();
         const anchorDate = savedDates.length ? savedDates[savedDates.length - 1] : getTodayISO();
         return getSchoolWeekRange(anchorDate).start;
       }
@@ -11737,8 +11798,10 @@
         });
         const counts = {};
         const details = {};
+        const savedDateSet = new Set();
 
         for (const dayRec of cloudArchive.days || []) {
+          if (dayRec.date) savedDateSet.add(dayRec.date);
           const dIdx = dateToIdx[dayRec.date];
           if (dIdx === undefined) continue;
           const list =
@@ -11762,6 +11825,26 @@
             if (slotDesc) details[tid][dIdx].push(slotDesc);
           }
         }
+
+        // Fill dates from bundled historical archive (Sep–Dec 22) whenever not already saved in app
+        weekDaysMeta.forEach((wd, dIdx) => {
+          if (savedDateSet.has(wd.iso)) return;
+          const dayMap = historicalDaily?.days?.[wd.iso];
+          if (!dayMap) return;
+          for (const [teacherName, rawCnt] of Object.entries(dayMap)) {
+            const cnt = Number(rawCnt) || 0;
+            if (cnt <= 0) continue;
+            const tid = resolveHistoricalTeacherKey(teacherName);
+            if (!tid) continue;
+            if (!counts[tid]) counts[tid] = [0, 0, 0, 0, 0];
+            if (!details[tid]) details[tid] = [[], [], [], [], []];
+            counts[tid][dIdx] += cnt;
+            details[tid][dIdx].push(
+              cnt === 1 ? '1 αναπλήρωση (αρχείο σχολείου)' : `${cnt} αναπληρώσεις (αρχείο σχολείου)`
+            );
+          }
+        });
+
         return { counts, details };
       }
 
@@ -12591,6 +12674,7 @@
       bindCloudAndAuthEvents();
       preloadSchoolLogo();
       preloadBooksWatermark();
+      void loadHistoricalDaily();
 
       const savedAccessCode = getStoredAccessCode();
       const savedLastActivity = getStoredLastActivity();
