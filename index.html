@@ -5025,11 +5025,12 @@
 
       // 2η ΞΕΝΗ ΓΛΩΣΣΑ — αντιστοίχιση ανά (τάξη, εκπαιδευτικό) για όλες τις επιβεβαιωμένες αίθουσες χωρίς σύγκρουση
       const SECOND_LANG_TEACHER_ROOMS = Object.freeze({
-        // Α΄ Γυμνασίου (εξαιρούνται Νικολακοπούλου & Βούρτσης λόγω σύγκρουσης Αίθ. 9)
+        // Α΄ Γυμνασίου (επιβεβαιωμένα Γαλλικά από PDF 2026-2027· εξαιρείται ο Βούρτσης λόγω ασάφειας)
         α: Object.freeze({
           'ΤΙΜΑΓΕΝΗ Α': { room: 'Αίθουσα 10', floor: '2ος όροφος', school: 'Γυμνασίου' },
           'ΑΣΗΜΙΝΙΟΥ Σ': { room: 'Αίθουσα 11', floor: '2ος όροφος', school: 'Γυμνασίου' },
           'ΧΑΤΖΗΣ Δ': { room: 'Αίθουσα 22', floor: '3ος όροφος', school: 'Γυμνασίου' },
+          'ΝΙΚΟΛΑΚΟΠΟΥΛΟΥ Β': { room: 'Αίθουσα 9', floor: '2ος όροφος', school: 'Γυμνασίου' },
           'ΚΑΡΑΝΑΣΟΣ Γ': { room: 'Αίθουσα 17', floor: '2ος όροφος', school: 'Γυμνασίου' },
           'ΠΑΠΑΓΕΩΡΓΙΟΥ Ν': { room: 'Αίθουσα 6', floor: '1ος όροφος', school: 'Γυμνασίου' },
         }),
@@ -5037,7 +5038,7 @@
         β: Object.freeze({
           'ΛΕΟΝΤΗ Ε': { room: 'Αίθουσα 7', floor: '1ος όροφος', school: 'Γυμνασίου' },
           'ΝΙΚΟΛΑΚΟΠΟΥΛΟΥ Β': { room: 'Αίθουσα 2', floor: '1ος όροφος', school: 'Γυμνασίου' },
-          'ΓΑΛΑΤΗ Μ': { room: 'Αίθουσα 6', floor: '1ος όροφος', school: 'Γυμνασίου' },
+          'ΓΑΛΑΤΗ Μ': { room: 'Βοηθ. Αίθουσα 6', floor: '1ος όροφος', school: 'Γυμνασίου' },
           'ΣΚΑΛΙΑΡΑΚΗ Ν': { room: 'Αίθουσα 3', floor: '1ος όροφος', school: 'Γυμνασίου' },
           'ΤΙΜΑΓΕΝΗ Α': { room: 'Αίθουσα 4', floor: '1ος όροφος', school: 'Γυμνασίου' },
           'ΧΑΤΖΗΣ Δ': { room: 'Αίθουσα 5', floor: '1ος όροφος', school: 'Γυμνασίου' },
@@ -5047,7 +5048,7 @@
         // Γ΄ Γυμνασίου (9/9 καθαρές)
         γ: Object.freeze({
           'ΤΙΜΑΓΕΝΗ Α': { room: 'Αίθουσα 13', floor: '2ος όροφος', school: 'Γυμνασίου' },
-          'ΑΣΗΜΙΝΙΟΥ Σ': { room: 'Αίθουσα 6', floor: '1ος όροφος', school: 'Γυμνασίου' },
+          'ΑΣΗΜΙΝΙΟΥ Σ': { room: 'Βοηθ. Αίθουσα 6', floor: '1ος όροφος', school: 'Γυμνασίου' },
           'ΧΑΤΖΗΣ Δ': { room: 'Αίθουσα 15', floor: '2ος όροφος', school: 'Γυμνασίου' },
           'ΣΚΑΛΙΑΡΑΚΗ Ν': { room: 'Αίθουσα 14', floor: '2ος όροφος', school: 'Γυμνασίου' },
           'ΛΕΟΝΤΗ Ε': { room: 'Αίθουσα 18', floor: '3ος όροφος', school: 'Γυμνασίου' },
@@ -5072,13 +5073,13 @@
 
       // Εργαστήρια Πληροφορικής & Ρομποτικής — Γυμνάσιο & Λύκειο (από τις αίθουσες του προγράμματος)
       const LAB_ROOMS = Object.freeze({
-        'ΕΡ.ΠΛ1': { room: 'Εργαστήριο Πληροφορικής 1', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 1 },
-        'ΕΡ.ΠΛ2': { room: 'Εργαστήριο Πληροφορικής 2', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 2 },
-        'ΕΡ.ΠΛ3': { room: 'Εργαστήριο Πληροφορικής 3', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 3 },
-        'ΕΡ.ΠΛ4': { room: 'Εργαστήριο Πληροφορικής 4', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 4 },
-        'ΕΡ.ΠΛ5': { room: 'Εργαστήριο Πληροφορικής 5', floor: '3ος όροφος', school: 'Λυκείου', plNum: 5 },
-        'ΕΡ.ΠΛ6': { room: 'Εργαστήριο Πληροφορικής 6', floor: '3ος όροφος', school: 'Λυκείου', plNum: 6 },
-        'ΡΟΜΠΟΤ 1': { room: 'Εργαστήριο Ρομποτικής', floor: '2ος όροφος', school: 'Λυκείου', plNum: null },
+        'ΕΡ.ΠΛ1': { room: 'Εργαστήριο Πληροφορικής 1', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 1, plLabel: '1' },
+        'ΕΡ.ΠΛ2': { room: 'Εργαστήριο Πληροφορικής 2', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 2, plLabel: '2' },
+        'ΕΡ.ΠΛ3': { room: 'Εργαστήριο Πληροφορικής 3', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 3, plLabel: '3' },
+        'ΕΡ.ΠΛ4': { room: 'Εργαστήριο Πληροφορικής 4', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 4, plLabel: '4' },
+        'ΕΡ.ΠΛ5': { room: 'Εργαστήριο Πληροφορικής ΝΤ', floor: '3ος όροφος', school: 'Λυκείου', plNum: 5, plLabel: 'ΝΤ' },
+        'ΕΡ.ΠΛ6': { room: "Εργαστήριο Πληροφορικής 'Πλατάνιος'", floor: '3ος όροφος', school: 'Λυκείου', plNum: 6, plLabel: "'Πλατάνιος'" },
+        'ΡΟΜΠΟΤ 1': { room: 'Εργαστήριο Ρομποτικής', floor: '2ος όροφος', school: 'Λυκείου', plNum: null, plLabel: '' },
       });
 
       function formatRoomSpec(info) {
@@ -5104,9 +5105,11 @@
           matched.every((m) => m.plNum != null) &&
           matched.every((m) => m.floor === matched[0].floor && m.school === matched[0].school);
         if (allPlSameLoc) {
-          const nums = matched.map((m) => m.plNum).sort((a, b) => a - b);
+          const labels = [...matched]
+            .sort((a, b) => a.plNum - b.plNum)
+            .map((m) => m.plLabel || String(m.plNum));
           return formatRoomSpec({
-            room: `Εργαστήριο Πληροφορικής ${nums.join(' & ')}`,
+            room: `Εργαστήριο Πληροφορικής ${labels.join(' & ')}`,
             floor: matched[0].floor,
             school: matched[0].school,
           });
@@ -5262,6 +5265,22 @@
           Object.prototype.hasOwnProperty.call(GYMNASIO_CLASS_ROOMS, singleCode) ||
           Object.prototype.hasOwnProperty.call(LYKEIO_CLASS_ROOMS, singleCode);
         if (isKnownClass) {
+          // Α΄ Λυκείου (συνδιδασκαλία Εφ. Υπολ.): Ευθυμιάδης -> 'Πλατάνιος', Μαρδάκη & Παππά Χ. -> ΝΤ
+          if (singleCode.startsWith('Α') && absentTeacherShort && Array.isArray(slot.rooms)) {
+            const hasLab56 = slot.rooms.some((r) => {
+              const rk = String(r || '').trim();
+              return rk === 'ΕΡ.ΠΛ5' || rk === 'ΕΡ.ΠΛ6';
+            });
+            if (hasLab56) {
+              const tKey = normalizeGreek(absentTeacherShort).replace(/\.$/, '').trim();
+              if (tKey.startsWith('ΕΥΘΥΜΙΑΔΗΣ')) {
+                return formatRoomSpec(LAB_ROOMS['ΕΡ.ΠΛ6']);
+              }
+              if (tKey.startsWith('ΜΑΡΔΑΚΗ') || tKey === 'ΠΑΠΠΑ Χ') {
+                return formatRoomSpec(LAB_ROOMS['ΕΡ.ΠΛ5']);
+              }
+            }
+          }
           // Εργαστήρια Πληροφορικής & Ρομποτικής (Γυμνάσιο & Λύκειο)
           const labLabel = formatSlotLabRooms(slot.rooms);
           if (labLabel) return labLabel;
