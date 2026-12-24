@@ -5328,44 +5328,78 @@
         return GREEK_MONTH_SHORT[m - 1] || String(m);
       }
 
+      const hasOwn = (obj, key) => Boolean(obj) && Object.prototype.hasOwnProperty.call(obj, key);
+
+      function isValidIsoDate(iso) {
+        if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+        const [y, m, d] = iso.split('-').map(Number);
+        if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        return (
+          dt.getUTCFullYear() === y &&
+          dt.getUTCMonth() === m - 1 &&
+          dt.getUTCDate() === d
+        );
+      }
+
+      const athensDateFormatter = (() => {
+        try {
+          return new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Europe/Athens',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          });
+        } catch {
+          return null;
+        }
+      })();
+
+      function formatDateInAthens(dt) {
+        if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) return '';
+        if (athensDateFormatter) {
+          try {
+            const formatted = athensDateFormatter.format(dt);
+            if (isValidIsoDate(formatted)) return formatted;
+          } catch {
+            /* fall back below */
+          }
+        }
+        const shifted = new Date(dt.getTime() + 2 * 3600 * 1000);
+        return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(
+          shifted.getUTCDate()
+        ).padStart(2, '0')}`;
+      }
+
       function normalizeIsoDate(raw) {
         if (raw == null) return '';
         if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
-          const shifted = new Date(raw.getTime() + 3 * 3600 * 1000);
-          return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(
-            shifted.getUTCDate()
-          ).padStart(2, '0')}`;
+          return formatDateInAthens(raw);
         }
         const s = String(raw).trim();
         if (!s) return '';
-        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return isValidIsoDate(s) ? s : '';
         // Greek DD/MM/YYYY or D.M.YYYY or D-M-YYYY
         const grMatch = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
         if (grMatch) {
-          const dd = grMatch[1].padStart(2, '0');
-          const mm = grMatch[2].padStart(2, '0');
-          return `${grMatch[3]}-${mm}-${dd}`;
+          const candidate = `${grMatch[3]}-${grMatch[2].padStart(2, '0')}-${grMatch[1].padStart(2, '0')}`;
+          return isValidIsoDate(candidate) ? candidate : '';
         }
-        // ISO timestamp (handles Athens UTC+2/+3 midnight serialized as T22:00Z / T21:00Z as well as T00:00Z)
+        // ISO timestamp (handles both Athens EET UTC+2 and EEST UTC+3 accurately year-round)
         if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
           const dt = new Date(s);
           if (!Number.isNaN(dt.getTime())) {
-            const shifted = new Date(dt.getTime() + 3 * 3600 * 1000);
-            return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(
-              shifted.getUTCDate()
-            ).padStart(2, '0')}`;
+            return formatDateInAthens(dt);
           }
-          return s.slice(0, 10);
+          const prefix = s.slice(0, 10);
+          return isValidIsoDate(prefix) ? prefix : '';
         }
         // Fallback JS Date string (e.g. "Wed Dec 23 2026 00:00:00 GMT+0200...")
         const parsed = new Date(s);
         if (!Number.isNaN(parsed.getTime())) {
-          const shifted = new Date(parsed.getTime() + 3 * 3600 * 1000);
-          return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(
-            shifted.getUTCDate()
-          ).padStart(2, '0')}`;
+          return formatDateInAthens(parsed);
         }
-        return s;
+        return '';
       }
 
       function extractSavedDayAssignments(dayRec) {
@@ -5546,27 +5580,59 @@
         return data;
       }
 
+      function isAssignmentEntryEmpty(entry) {
+        if (!entry || typeof entry !== 'object') return true;
+        return !(
+          entry.substituteId ||
+          (entry.note || '').trim() ||
+          (entry.classNote || '').trim() ||
+          (entry.subNote || '').trim() ||
+          (entry.transferNote || '').trim() ||
+          (entry.customNote || '').trim()
+        );
+      }
+
       function computeDayFingerprint(dayState) {
         if (!dayState) return '';
+        const cleanAssignments = {};
+        const rawAssignments = dayState.assignments && typeof dayState.assignments === 'object' ? dayState.assignments : {};
+        for (const key of Object.keys(rawAssignments).sort()) {
+          const entry = rawAssignments[key];
+          if (isAssignmentEntryEmpty(entry)) continue;
+          cleanAssignments[key] = {
+            substituteId: entry.substituteId || '',
+            substituteSource: entry.substituteId ? entry.substituteSource || '' : '',
+            transferFromPeriod:
+              entry.substituteId && entry.substituteSource === 'transfer' && Number.isInteger(entry.transferFromPeriod)
+                ? entry.transferFromPeriod
+                : null,
+            note: (entry.note || '').trim(),
+            classNote: (entry.classNote || '').trim(),
+            subNote: (entry.subNote || '').trim(),
+            transferNote: (entry.transferNote || '').trim(),
+            customNote: (entry.customNote || '').trim(),
+          };
+        }
         return JSON.stringify({
           absences: (dayState.absences || []).map((a) => ({
             teacherId: a.teacherId,
-            mode: a.mode,
-            periods: a.periods,
+            mode: a.mode === 'custom' ? 'custom' : 'all',
+            periods: Array.isArray(a.periods) ? [...new Set(a.periods)].sort((x, y) => x - y) : [],
             note: (a.note || '').trim(),
           })),
-          assignments: dayState.assignments || {},
+          assignments: cleanAssignments,
           footerNote: (dayState.footerNote || '').trim(),
-          footerNoteScope: dayState.footerNoteScope || 'first',
+          footerNoteScope: dayState.footerNoteScope === 'all' ? 'all' : 'first',
         });
       }
 
       function rebuildSavedFingerprints() {
         const map = {};
         for (const d of cloudArchive.days) {
+          const iso = normalizeIsoDate(d.date);
           const snap = d.payload && d.payload.stateSnapshot ? d.payload.stateSnapshot : null;
-          if (snap) {
-            map[d.date] = computeDayFingerprint(snap);
+          if (iso && snap) {
+            map[iso] = computeDayFingerprint(snap);
           }
         }
         cloudArchive.savedDayFingerprints = map;
@@ -5587,10 +5653,10 @@
 
       function resolveTeacherIdFromName(rawName, explicitId = '') {
         if (!timetable) return explicitId || rawName || '';
-        if (explicitId && timetable.teachersMap[explicitId]) return explicitId;
+        if (explicitId && hasOwn(timetable.teachersMap, explicitId)) return explicitId;
         const trimmed = String(rawName || '').trim();
         if (!trimmed) return '';
-        if (timetable.teachersMap[trimmed]) return trimmed;
+        if (hasOwn(timetable.teachersMap, trimmed)) return trimmed;
         for (const t of timetable.teachersList) {
           if (t.short === trimmed || t.name === trimmed) return t.id;
         }
@@ -5868,13 +5934,10 @@
       }
 
       function getWeekdayInfo(isoDate) {
-        if (!isoDate) return { dayIndex: -1, label: '—', isWeekend: true };
+        if (!isValidIsoDate(isoDate)) return { dayIndex: -1, label: '—', isWeekend: true };
         const parts = isoDate.split('-').map(Number);
-        if (parts.length !== 3 || parts.some(Number.isNaN)) {
-          return { dayIndex: -1, label: '—', isWeekend: true };
-        }
-        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-        const jsDay = dt.getDay(); // 0 Sun, 1 Mon .. 5 Fri, 6 Sat
+        const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        const jsDay = dt.getUTCDay(); // 0 Sun, 1 Mon .. 5 Fri, 6 Sat
         const label = ALL_WEEKDAY_NAMES[jsDay] || '—';
         if (jsDay >= 1 && jsDay <= 5) {
           return { dayIndex: jsDay - 1, label, isWeekend: false };
@@ -5903,7 +5966,7 @@
         const base = createDefaultState();
         if (!raw || typeof raw !== 'object') return base;
         const cd = raw.currentDay && typeof raw.currentDay === 'object' ? raw.currentDay : {};
-        const safeDate = typeof cd.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(cd.date)
+        const safeDate = typeof cd.date === 'string' && isValidIsoDate(cd.date)
           ? cd.date
           : base.currentDay.date;
         const safeDayIndex = getWeekdayInfo(safeDate).dayIndex;
@@ -6397,7 +6460,17 @@
          4. HOURS PARSING / FORMATTING & COVERAGE FAIRNESS ENGINE
       ====================================================================== */
       function parseHoursRange(text) {
-        const cleaned = (text || '').replace(/[–—]/g, '-').trim();
+        const raw = String(text || '').trim();
+        if (!raw) return [];
+        const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+        if (/^(ΟΛΟΗΜΕΡ[ΑΗ]|ΟΛΗ\s+ΜΕΡΑ|ΟΛΕΣ)$/.test(norm)) {
+          return [...ALL_PERIODS];
+        }
+        const cleaned = raw
+          .replace(/[–—]/g, '-')
+          .replace(/(\d)\s*[ηΗ](?=$|[\s,;.-])/g, '$1')
+          .replace(/\s*-\s*/g, '-')
+          .trim();
         if (!cleaned) return [];
         const result = new Set();
         const tokens = cleaned.split(/[,;\s]+/).filter(Boolean);
@@ -6576,16 +6649,20 @@
         const targetMonthKey =
           options.monthKey || (curDate && curDate.length >= 7 ? curDate.slice(0, 7) : getCurrentMonthKey());
         const weekRange = getSchoolWeekRange(curDate);
-        const coreKeys = getCoreSchoolYearMonthKeys(curDate);
+        const anchorForCore =
+          options.monthKey && /^\d{4}-\d{2}$/.test(options.monthKey)
+            ? `${options.monthKey}-01`
+            : curDate;
+        const coreKeys = getCoreSchoolYearMonthKeys(anchorForCore);
 
         const byTeacher = {};
         const ensureRec = (tid, fallbackName = '') => {
           if (!tid) return null;
-          if (!byTeacher[tid]) {
-            const t = timetable?.teachersMap?.[tid];
+          if (!hasOwn(byTeacher, tid)) {
+            const t = hasOwn(timetable?.teachersMap, tid) ? timetable.teachersMap[tid] : null;
             const byMonth = {};
             for (const mk of coreKeys) byMonth[mk] = 0;
-            if (targetMonthKey && !Object.prototype.hasOwnProperty.call(byMonth, targetMonthKey)) {
+            if (targetMonthKey && !hasOwn(byMonth, targetMonthKey)) {
               byMonth[targetMonthKey] = 0;
             }
             byTeacher[tid] = {
@@ -6711,7 +6788,7 @@
             const cnt = Number(rawCnt) || 0;
             if (cnt <= 0) continue;
             const tid = resolveHistoricalTeacherKey(teacherName);
-            const rec = tid ? byTeacher[tid] : null;
+            const rec = tid && hasOwn(byTeacher, tid) ? byTeacher[tid] : null;
             if (!rec) continue;
             if (inTargetWeek && !skipForWeek) {
               rec.weekTotal += cnt;
@@ -6727,10 +6804,10 @@
           rec.monthTotal = rec.initialMonth + rec.appMonth;
         }
 
-        const total = (tid) => byTeacher[tid]?.yearTotal || 0;
-        const monthTotal = (tid) => byTeacher[tid]?.monthTotal || 0;
-        const weekTotal = (tid) => byTeacher[tid]?.weekTotal || 0;
-        const today = (tid) => todayCounts[tid] || 0;
+        const total = (tid) => (hasOwn(byTeacher, tid) ? byTeacher[tid].yearTotal : 0);
+        const monthTotal = (tid) => (hasOwn(byTeacher, tid) ? byTeacher[tid].monthTotal : 0);
+        const weekTotal = (tid) => (hasOwn(byTeacher, tid) ? byTeacher[tid].weekTotal : 0);
+        const today = (tid) => (hasOwn(todayCounts, tid) ? todayCounts[tid] : 0);
         return {
           todayCounts,
           byTeacher,
@@ -6803,6 +6880,7 @@
             id: tid,
             name: t.name,
             short: t.short,
+            searchKey: t.searchKey,
             count: coverageStats.total(tid),
             monthCount: coverageStats.monthTotal(tid),
             weekCount: coverageStats.weekTotal(tid),
@@ -8746,14 +8824,31 @@
       }
 
       async function exportWordDoc(rows, dayState) {
-        await Promise.all([
-          schoolLogoReadyPromise || preloadSchoolLogo(),
-          booksWatermarkReadyPromise || preloadBooksWatermark(),
-        ]);
-        const blob = buildWordDocxBlob(rows, dayState);
-        const safeDate = dayState.date || getTodayISO();
-        triggerDownload(blob, `Anapliroseis_${safeDate}.docx`);
-        showToast(`Εξήχθη το έγγραφο Anapliroseis_${safeDate}.docx`, 'success');
+        const btnDoc = document.getElementById('btn-export-doc-inline');
+        const origHtml = btnDoc ? btnDoc.innerHTML : '';
+        if (btnDoc) {
+          btnDoc.disabled = true;
+          btnDoc.textContent = 'Δημιουργία…';
+        }
+        try {
+          await Promise.all([
+            schoolLogoReadyPromise || preloadSchoolLogo(),
+            booksWatermarkReadyPromise || preloadBooksWatermark(),
+          ]);
+          const blob = buildWordDocxBlob(rows, dayState);
+          const safeDate = dayState.date || getTodayISO();
+          triggerDownload(blob, `Anapliroseis_${safeDate}.docx`);
+          showToast(`Εξήχθη το έγγραφο Anapliroseis_${safeDate}.docx`, 'success');
+        } catch (err) {
+          console.error('DOCX export error:', err);
+          showToast('Αποτυχία δημιουργίας εγγράφου Word. Δοκιμάστε ξανά.', 'error');
+        } finally {
+          if (btnDoc) {
+            const curRows = computeSubstitutionRows(store.getState().currentDay);
+            btnDoc.disabled = !timetable || curRows.length === 0;
+            btnDoc.innerHTML = origHtml;
+          }
+        }
       }
 
       async function exportPdfDoc(rows, dayState) {
@@ -8896,6 +8991,7 @@
 
       function showToast(message, type = 'info') {
         const stack = document.getElementById('toast-stack');
+        if (!stack) return;
         const el = document.createElement('div');
         el.className = `toast ${type}`;
         el.textContent = message;
@@ -9722,9 +9818,9 @@
 
       function renderSubstitutionsTable(rows, state, coverageStats) {
         const container = document.getElementById('substitutions-table-container');
+        if (!container) return;
         const metaEl = document.getElementById('table-summary-meta');
         const btnAuto = document.getElementById('btn-auto-assign');
-        const btnClear = document.getElementById('btn-clear-day');
 
         const covered = rows.filter((r) => Boolean(r.substituteId)).length;
         if (metaEl) {
@@ -9733,7 +9829,7 @@
             : '0 μαθήματα';
         }
 
-        btnAuto.disabled = rows.length === 0 || covered === rows.length;
+        if (btnAuto) btnAuto.disabled = rows.length === 0 || covered === rows.length;
         syncClearTableButton(state);
 
         if (!rows.length) {
@@ -10134,8 +10230,8 @@
         if (navArc) navArc.classList.toggle('active', cloudArchive.activeView === 'archive');
 
         if (!timetable) {
-          loaderView.classList.remove('hidden');
-          subView.classList.add('hidden');
+          if (loaderView) loaderView.classList.remove('hidden');
+          if (subView) subView.classList.add('hidden');
           if (archiveView) archiveView.classList.add('hidden');
           if (btnExportDoc) btnExportDoc.disabled = true;
           if (btnExportPdf) btnExportPdf.disabled = true;
@@ -10143,9 +10239,9 @@
           return;
         }
 
-        loaderView.classList.add('hidden');
+        if (loaderView) loaderView.classList.add('hidden');
         const showArchive = cloudArchive.activeView === 'archive';
-        subView.classList.toggle('hidden', showArchive);
+        if (subView) subView.classList.toggle('hidden', showArchive);
         if (archiveView) archiveView.classList.toggle('hidden', !showArchive);
 
         const state = store.getState();
@@ -10158,7 +10254,7 @@
 
         // Sync date field + automatic weekday display
         const dateInput = document.getElementById('input-date');
-        if (dateInput.value !== state.currentDay.date) {
+        if (dateInput && dateInput.value !== state.currentDay.date) {
           dateInput.value = state.currentDay.date;
         }
         const wdInfo = getWeekdayInfo(state.currentDay.date);
@@ -10227,9 +10323,9 @@
         store.setState((draft) => {
           draft.currentDay.absences = draft.currentDay.absences.filter((a) => a.teacherId !== teacherId);
           const nextAssignments = {};
-          const teacherToken = `_${teacherId}_`;
           for (const [key, val] of Object.entries(draft.currentDay.assignments || {})) {
-            if (!key.includes(teacherToken)) {
+            const m = /^d\d+_p\d+_([^_]+)_/.exec(key);
+            if (!m || m[1] !== teacherId) {
               nextAssignments[key] = val;
             }
           }
@@ -10326,7 +10422,11 @@
             if (!('transferNote' in patch)) nextEntry.transferNote = '';
             if (!('customNote' in patch)) nextEntry.customNote = '';
           }
-          draft.currentDay.assignments[rowKey] = nextEntry;
+          if (isAssignmentEntryEmpty(nextEntry)) {
+            delete draft.currentDay.assignments[rowKey];
+          } else {
+            draft.currentDay.assignments[rowKey] = nextEntry;
+          }
           return draft;
         });
       }
@@ -10377,12 +10477,12 @@
 
         store.setState((draft) => {
           const rows = computeSubstitutionRows(draft.currentDay);
+          let hadLiveSubs = rows.some((r) => Boolean(r.substituteId));
+          let liveStats = computeCoverageStats(draft, { includeCurrentDay: true });
+
           for (const row of rows) {
             if (row.substituteId) continue;
-            // Recompute live counts (year + month + today) and busy set after each assignment for true fairness
-            const liveRows = computeSubstitutionRows(draft.currentDay);
-            const liveStats = computeCoverageStats(draft, { includeCurrentDay: true });
-            const candidates = getEligibleSubstitutes(row, liveRows, draft, liveStats);
+            const candidates = getEligibleSubstitutes(row, rows, draft, liveStats);
             if (candidates.length > 0) {
               // Fair criteria: 1) fewest annual -> 2) fewest current month -> 3) fewest current week -> 4) alphabetical
               candidates.sort((a, b) => {
@@ -10408,7 +10508,27 @@
                 substituteSource: 'parousia',
                 transferFromPeriod: null,
               };
+              row.substituteId = chosen.id;
+              row.substituteSource = 'parousia';
+              row.transferFromPeriod = null;
               assignedCount += 1;
+
+              // If transitioning from 0 live subs to >=1 on a historical archive date, recompute once so archive overlap rule matches exactly
+              if (!hadLiveSubs) {
+                hadLiveSubs = true;
+                liveStats = computeCoverageStats(draft, { includeCurrentDay: true });
+              } else {
+                liveStats.todayCounts[chosen.id] = (liveStats.todayCounts[chosen.id] || 0) + 1;
+                if (hasOwn(liveStats.byTeacher, chosen.id)) {
+                  const rec = liveStats.byTeacher[chosen.id];
+                  rec.todayCount += 1;
+                  rec.appYear += 1;
+                  rec.appMonth += 1;
+                  rec.yearTotal += 1;
+                  rec.monthTotal += 1;
+                  rec.weekTotal += 1;
+                }
+              }
             } else {
               remainingUncovered += 1;
             }
@@ -10451,9 +10571,9 @@
         const btnCustom = document.getElementById('btn-mode-custom');
         const customWrap = document.getElementById('custom-hours-wrap');
 
-        btnAll.classList.toggle('active', ui.addMode === 'all');
-        btnCustom.classList.toggle('active', ui.addMode === 'custom');
-        customWrap.classList.toggle('hidden', ui.addMode !== 'custom');
+        if (btnAll) btnAll.classList.toggle('active', ui.addMode === 'all');
+        if (btnCustom) btnCustom.classList.toggle('active', ui.addMode === 'custom');
+        if (customWrap) customWrap.classList.toggle('hidden', ui.addMode !== 'custom');
 
         renderPeriodButtons('period-toggles', ui.addPeriods, (p) => {
           if (ui.addPeriods.includes(p)) {
@@ -10474,11 +10594,13 @@
         ui.modalMode = abs.mode;
         ui.modalPeriods = abs.mode === 'all' ? [...ALL_PERIODS] : [...abs.periods];
 
-        document.getElementById('modal-teacher-name').textContent = `Στοιχεία απουσίας · ${teacher.name}`;
+        const titleEl = document.getElementById('modal-teacher-name');
+        if (titleEl) titleEl.textContent = `Στοιχεία απουσίας · ${teacher.name}`;
         const noteEl = document.getElementById('modal-absent-note');
         if (noteEl) noteEl.value = abs.note || '';
         syncModalUI();
-        document.getElementById('edit-hours-modal').classList.remove('hidden');
+        const modalEl = document.getElementById('edit-hours-modal');
+        if (modalEl) modalEl.classList.remove('hidden');
         if (focusNote && noteEl) {
           noteEl.focus();
           noteEl.select();
@@ -10490,9 +10612,9 @@
         const btnCustom = document.getElementById('modal-mode-custom');
         const wrap = document.getElementById('modal-custom-wrap');
 
-        btnAll.classList.toggle('active', ui.modalMode === 'all');
-        btnCustom.classList.toggle('active', ui.modalMode === 'custom');
-        wrap.classList.toggle('hidden', ui.modalMode !== 'custom');
+        if (btnAll) btnAll.classList.toggle('active', ui.modalMode === 'all');
+        if (btnCustom) btnCustom.classList.toggle('active', ui.modalMode === 'custom');
+        if (wrap) wrap.classList.toggle('hidden', ui.modalMode !== 'custom');
 
         renderPeriodButtons('modal-period-toggles', ui.modalPeriods, (p) => {
           if (ui.modalPeriods.includes(p)) {
@@ -10506,7 +10628,8 @@
 
       function closeEditHoursModal() {
         ui.editingAbsenceTeacherId = null;
-        document.getElementById('edit-hours-modal').classList.add('hidden');
+        const modalEl = document.getElementById('edit-hours-modal');
+        if (modalEl) modalEl.classList.add('hidden');
       }
 
       function saveEditHoursModal() {
@@ -10519,6 +10642,7 @@
         const tid = ui.editingAbsenceTeacherId;
         const noteEl = document.getElementById('modal-absent-note');
         const note = noteEl ? noteEl.value.trim() : '';
+        const allowedPeriods = new Set(periods);
         store.setState((draft) => {
           const target = draft.currentDay.absences.find((a) => a.teacherId === tid);
           if (target) {
@@ -10526,6 +10650,16 @@
             target.periods = periods;
             target.note = note;
           }
+          // Prune orphaned assignments for periods that are no longer part of this teacher's absence
+          const nextAssignments = {};
+          for (const [key, val] of Object.entries(draft.currentDay.assignments || {})) {
+            const m = /^d\d+_p(\d+)_([^_]+)_/.exec(key);
+            if (m && m[2] === tid && !allowedPeriods.has(Number(m[1]))) {
+              continue;
+            }
+            nextAssignments[key] = val;
+          }
+          draft.currentDay.assignments = nextAssignments;
           return draft;
         });
         closeEditHoursModal();
@@ -11572,6 +11706,18 @@
             draft.currentDay.footerNote = '';
             draft.currentDay.footerNoteScope = 'first';
             cloudArchive.loadedDateWasSaved = false;
+          } else {
+            // Prune stale assignments from a different weekday so ghost d{prevDay}_* keys never leak into the new day
+            const nextAssignments = {};
+            const expectedPrefix = wd.dayIndex >= 0 ? `d${wd.dayIndex}_` : '';
+            if (expectedPrefix) {
+              for (const [key, val] of Object.entries(draft.currentDay.assignments || {})) {
+                if (key.startsWith(expectedPrefix)) {
+                  nextAssignments[key] = val;
+                }
+              }
+            }
+            draft.currentDay.assignments = nextAssignments;
           }
           return draft;
         });
@@ -11654,6 +11800,14 @@
           .map((a) => `${a.period}η: ${a.classLabel} → ${a.teacherName}`)
           .join(' | ');
 
+        const activeKeySet = new Set(rows.map((r) => r.rowKey));
+        const cleanSnapshotAssignments = {};
+        for (const [key, val] of Object.entries(cd.assignments || {})) {
+          if (activeKeySet.has(key) && !isAssignmentEntryEmpty(val)) {
+            cleanSnapshotAssignments[key] = val;
+          }
+        }
+
         const dayData = {
           date: cd.date,
           dayLabel: wd.label,
@@ -11662,7 +11816,7 @@
           assignments: assignedList,
           stateSnapshot: {
             absences: cd.absences,
-            assignments: cd.assignments,
+            assignments: cleanSnapshotAssignments,
             footerNote: cd.footerNote,
             footerNoteScope: cd.footerNoteScope,
           },
@@ -11766,7 +11920,7 @@
           cloudArchive.archiveMonthKey = getCurrentMonthKey();
         }
         sel.innerHTML = keys
-          .map((mk) => `<option value="${mk}">${escapeHtml(formatGreekMonthLabel(mk))}</option>`)
+          .map((mk) => `<option value="${escapeHtml(mk)}">${escapeHtml(formatGreekMonthLabel(mk))}</option>`)
           .join('');
         sel.value = cloudArchive.archiveMonthKey;
       }
@@ -11809,8 +11963,8 @@
         if (elMonthLbl) elMonthLbl.textContent = `Αναπληρώσεις · ${formatGreekMonthLabel(monthKey)}`;
         if (elMonth) elMonth.textContent = String(totalMonthAll);
         if (elMonthSub) {
-          const monthDaysCount = cloudArchive.days.filter(
-            (d) => d.date && d.date.startsWith(monthKey)
+          const monthDaysCount = cloudArchive.days.filter((d) =>
+            normalizeIsoDate(d.date).startsWith(monthKey)
           ).length;
           if (monthDaysCount > 0) {
             elMonthSub.textContent = `${monthDaysCount} αποθηκευμένες ημέρες τον μήνα`;
@@ -11920,7 +12074,7 @@
               <button
                 type="button"
                 class="archive-chart-col${isActive ? ' is-active' : ''}${isZero ? ' is-zero' : ''}"
-                data-month-key="${p.mk}"
+                data-month-key="${escapeHtml(p.mk)}"
                 title="${escapeHtml(titleText)}"
                 aria-label="${escapeHtml(titleText)}"
                 aria-pressed="${isActive ? 'true' : 'false'}"
@@ -11975,9 +12129,9 @@
 
       function getDefaultArchiveWeekStart() {
         const savedDates = (cloudArchive.days || [])
-          .map((d) => d.date)
-          .filter((d) => d && /^\d{4}-\d{2}-\d{2}$/.test(d));
-        if (historicalDaily?.lastDate && /^\d{4}-\d{2}-\d{2}$/.test(historicalDaily.lastDate)) {
+          .map((d) => normalizeIsoDate(d.date))
+          .filter((d) => isValidIsoDate(d));
+        if (historicalDaily?.lastDate && isValidIsoDate(historicalDaily.lastDate)) {
           savedDates.push(historicalDaily.lastDate);
         }
         savedDates.sort();
@@ -12130,7 +12284,7 @@
           .map(
             (mk) => `
               <th rowspan="2" class="month-col${mk === monthKey ? ' month-col-active' : ''}">
-                <button type="button" class="month-col-btn" data-month-key="${mk}" title="${escapeHtml(formatGreekMonthLabel(mk))}">
+                <button type="button" class="month-col-btn" data-month-key="${escapeHtml(mk)}" title="${escapeHtml(formatGreekMonthLabel(mk))}">
                   ${escapeHtml(formatGreekMonthShort(mk))}
                 </button>
               </th>
@@ -12323,13 +12477,16 @@
         const tbody = table.querySelector('tbody');
 
         for (const d of list) {
+          const safeCount = Number.isFinite(Number(d.count))
+            ? Number(d.count)
+            : extractSavedDayAssignments(d).length;
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td>
               <strong class="mono">${escapeHtml(formatGreekDate(d.date))}</strong>
               <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(d.dayLabel || getWeekdayInfo(d.date).label)}</div>
             </td>
-            <td style="text-align:center;"><span class="year-badge">${d.count}</span></td>
+            <td style="text-align:center;"><span class="year-badge">${safeCount}</span></td>
             <td style="font-size:13px; color:var(--text-secondary);">${escapeHtml(d.absSummary || '—')}</td>
             <td style="font-size:12.5px; color:var(--text-secondary);">
               <strong>${escapeHtml(d.updatedBy || '—')}</strong>
@@ -12375,7 +12532,11 @@
           return a.name.localeCompare(b.name, 'el');
         });
 
-        const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csvEsc = (v) => {
+          let str = String(v ?? '');
+          if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
+          return `"${str.replace(/"/g, '""')}"`;
+        };
         const headers = [
           'Εκπαιδευτικός',
           'Σύνολο Έτους',
@@ -12409,7 +12570,8 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Αρχειο_Αναπληρωσεων_${cols[0]}_${cols[cols.length - 1]}.csv`;
+        const rangeTag = cols.length ? `${cols[0]}_${cols[cols.length - 1]}` : getCurrentMonthKey();
+        a.download = `Αρχειο_Αναπληρωσεων_${rangeTag}.csv`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -12427,7 +12589,7 @@
 
         const keys = getCoreSchoolYearMonthKeys();
         monthSel.innerHTML = keys
-          .map((mk) => `<option value="${mk}">${escapeHtml(formatGreekMonthLabel(mk))}</option>`)
+          .map((mk) => `<option value="${escapeHtml(mk)}">${escapeHtml(formatGreekMonthLabel(mk))}</option>`)
           .join('');
         const preferredMk = cloudArchive.archiveMonthKey || getCurrentMonthKey();
         cloudArchive.initialsMonthKey = keys.includes(preferredMk) ? preferredMk : keys[0];
@@ -12442,8 +12604,8 @@
         }
         for (const [rawName, info] of Object.entries(cloudArchive.initials || {})) {
           const tid = resolveTeacherIdFromName(rawName);
-          const key = tid && timetable.teachersMap[tid] ? timetable.teachersMap[tid].short : rawName;
-          if (!draft[key]) {
+          const key = tid && hasOwn(timetable.teachersMap, tid) ? timetable.teachersMap[tid].short : rawName;
+          if (!hasOwn(draft, key)) {
             const months = {};
             for (const mk of keys) months[mk] = 0;
             draft[key] = { months };
@@ -12451,12 +12613,22 @@
           let sumMonths = 0;
           for (const mk of keys) {
             const val = getInitialMonthValue(info, mk, keys);
-            draft[key].months[mk] = val;
+            draft[key].months[mk] = (draft[key].months[mk] || 0) + val;
             sumMonths += val;
+          }
+          // Preserve any extra non-core months already present in info.note
+          if (info && typeof info === 'object') {
+            const extraBreakdown = parseInitialMonthlyBreakdown(info.note);
+            for (const [bMk, bVal] of Object.entries(extraBreakdown)) {
+              if (!keys.includes(bMk) && bVal > 0) {
+                draft[key].months[bMk] = (draft[key].months[bMk] || 0) + bVal;
+                sumMonths += bVal;
+              }
+            }
           }
           const rawYear = typeof info === 'number' ? Number(info) || 0 : Number(info?.year) || 0;
           if (sumMonths === 0 && rawYear > 0) {
-            draft[key].months[keys[0]] = rawYear;
+            draft[key].months[keys[0]] = (draft[key].months[keys[0]] || 0) + rawYear;
           }
         }
         cloudArchive.initialsDraft = draft;
@@ -12766,7 +12938,7 @@
           }
           fitBrandTitleWidth();
           syncStickyOffsets();
-          if (!isSilentAuto) {
+          if (!isSilentAuto && cloudArchive.user?.name) {
             showToast(`Καλώς ήρθατε, ${cloudArchive.user.name}.`, 'success');
           }
         } catch (err) {
