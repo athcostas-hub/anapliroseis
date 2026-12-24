@@ -5073,12 +5073,12 @@
 
       // Εργαστήρια Πληροφορικής & Ρομποτικής — Γυμνάσιο & Λύκειο (από τις αίθουσες του προγράμματος)
       const LAB_ROOMS = Object.freeze({
-        'ΕΡ.ΠΛ1': { room: 'Εργαστήριο Πληροφορικής 1', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 1, plLabel: '1' },
-        'ΕΡ.ΠΛ2': { room: 'Εργαστήριο Πληροφορικής 2', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 2, plLabel: '2' },
-        'ΕΡ.ΠΛ3': { room: 'Εργαστήριο Πληροφορικής 3', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 3, plLabel: '3' },
-        'ΕΡ.ΠΛ4': { room: 'Εργαστήριο Πληροφορικής 4', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 4, plLabel: '4' },
-        'ΕΡ.ΠΛ5': { room: 'Εργαστήριο Πληροφορικής ΝΤ', floor: '3ος όροφος', school: 'Λυκείου', plNum: 5, plLabel: 'ΝΤ' },
-        'ΕΡ.ΠΛ6': { room: "Εργαστήριο Πληροφορικής 'Πλατάνιος'", floor: '3ος όροφος', school: 'Λυκείου', plNum: 6, plLabel: "'Πλατάνιος'" },
+        'ΕΡ.ΠΛ1': { room: 'Εργ. Πληροφορικής 1', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 1, plLabel: '1' },
+        'ΕΡ.ΠΛ2': { room: 'Εργ. Πληροφορικής 2', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 2, plLabel: '2' },
+        'ΕΡ.ΠΛ3': { room: 'Εργ. Πληροφορικής 3', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 3, plLabel: '3' },
+        'ΕΡ.ΠΛ4': { room: 'Εργ. Πληροφορικής 4', floor: 'Δίπλα στο βιβλιοπωλείο', school: '', plNum: 4, plLabel: '4' },
+        'ΕΡ.ΠΛ5': { room: 'Εργ. Πληροφορικής ΝΤ', floor: '3ος όροφος', school: 'Λυκείου', plNum: 5, plLabel: 'ΝΤ' },
+        'ΕΡ.ΠΛ6': { room: "Εργ. Πληροφορικής 'Πλατάνιος'", floor: '3ος όροφος', school: 'Λυκείου', plNum: 6, plLabel: "'Πλατάνιος'" },
         'ΡΟΜΠΟΤ 1': { room: 'Εργαστήριο Ρομποτικής', floor: '2ος όροφος', school: 'Λυκείου', plNum: null, plLabel: '' },
       });
 
@@ -5109,7 +5109,7 @@
             .sort((a, b) => a.plNum - b.plNum)
             .map((m) => m.plLabel || String(m.plNum));
           return formatRoomSpec({
-            room: `Εργαστήριο Πληροφορικής ${labels.join(' & ')}`,
+            room: `Εργ. Πληροφορικής ${labels.join(' & ')}`,
             floor: matched[0].floor,
             school: matched[0].school,
           });
@@ -7145,6 +7145,10 @@
           r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
             ? `<div style="font-size:11.5px; font-weight:600; color:#DC2626; margin-top:2px; line-height:1.2;">(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)</div>`
             : '';
+        const subCustomNote =
+          r.substituteId && r.substituteSource === 'custom'
+            ? `<div style="font-size:11.5px; font-weight:600; color:#DC2626; margin-top:2px; line-height:1.2;">(Έκτακτη αναπλήρωση)</div>`
+            : '';
         const subNoteText = getActiveSubNoteText(r);
         const subNoteHtml = subNoteText
           ? `<div style="font-size:12.5px; font-weight:600; color:#1D4ED8; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(subNoteText)}</div>`
@@ -7158,7 +7162,7 @@
           <tr style="background:${pCol.wordBg};">
             <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:1px solid #D5E0EE; border-left:none; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 5px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; box-sizing:border-box;"><div>${r.period}η</div>${periodTimeHtml}</td>
             <td style="width:${widths.cls}; color:#0F172A; border:1px solid #D5E0EE; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(r.classLabel)}${classRoomHtml}${classNoteHtml}</td>
-            <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #D5E0EE; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(subName)}${subTransferNote}${subNoteHtml}</td>
+            <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #D5E0EE; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(subName)}${subTransferNote}${subCustomNote}${subNoteHtml}</td>
             <td style="width:${widths.note}; background:${pCol.wordBg}; border:1px solid #D5E0EE; border-right:none; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:left; font-size:14.5px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${noteHtml}</td>
           </tr>
         `;
@@ -7431,6 +7435,10 @@
                     r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
                       ? `<div class="a4-transfer-note">(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)</div>`
                       : '';
+                  const subCustomNote =
+                    r.substituteId && r.substituteSource === 'custom'
+                      ? `<div class="a4-transfer-note">(Έκτακτη αναπλήρωση)</div>`
+                      : '';
                   const subNoteText = getActiveSubNoteText(r);
                   const subNoteHtml = subNoteText
                     ? `<div class="a4-class-note">${escapeHtml(subNoteText)}</div>`
@@ -7447,7 +7455,7 @@
                     <tr class="${isNewGroup ? 'period-group-start' : ''}" style="background:${pCol.wordBg};">
                       <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; font-weight:700; text-align:center; padding-left:4px; padding-right:4px;"><div>${r.period}η</div>${periodTimeHtml}</td>
                       <td style="width:${widths.cls}; font-weight:700; color:#0F172A; text-align:center;">${escapeHtml(r.classLabel)}${classRoomHtml}${classNoteHtml}</td>
-                      <td style="width:${widths.sub}; font-weight:${r.substituteId ? '700' : '400'}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; text-align:center;">${escapeHtml(subName)}${subTransferNote}${subNoteHtml}</td>
+                      <td style="width:${widths.sub}; font-weight:${r.substituteId ? '700' : '400'}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; text-align:center;">${escapeHtml(subName)}${subTransferNote}${subCustomNote}${subNoteHtml}</td>
                       <td style="width:${widths.note}; background:${pCol.wordBg}; text-align:left;">${noteHtml}</td>
                     </tr>
                   `;
@@ -7613,6 +7621,10 @@
                   r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
                     ? `<div style="font-size:9.5pt; font-weight:bold; color:#DC2626; margin-top:2pt; line-height:1.2;">(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)</div>`
                     : '';
+                const subCustomNote =
+                  r.substituteId && r.substituteSource === 'custom'
+                    ? `<div style="font-size:9.5pt; font-weight:bold; color:#DC2626; margin-top:2pt; line-height:1.2;">(Έκτακτη αναπλήρωση)</div>`
+                    : '';
                 const subNoteText = getActiveSubNoteText(r);
                 const subNoteHtml = subNoteText
                   ? `<div style="font-size:10.5pt; font-weight:bold; color:#1D4ED8; margin-top:2pt; line-height:1.25;">${escapeHtml(subNoteText).replace(/\n/g, '<br/>')}</div>`
@@ -7635,7 +7647,7 @@
                       ${escapeHtml(r.classLabel)}${classRoomHtml}${classNoteHtml}
                     </td>
                     <td style="width:${wCm.sub}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:${r.substituteId ? 'bold' : 'normal'}; font-size:12.5pt; vertical-align:middle;">
-                      ${escapeHtml(subName)}${subTransferNote}${subNoteHtml}
+                      ${escapeHtml(subName)}${subTransferNote}${subCustomNote}${subNoteHtml}
                     </td>
                     <td style="width:${wCm.note}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:left; font-size:12pt; vertical-align:middle;">
                       ${noteCell}
@@ -8518,6 +8530,7 @@
               const hasTransferLine = Boolean(
                 r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
               );
+              const hasCustomLine = Boolean(r.substituteId && r.substituteSource === 'custom');
               const subNoteText = getActiveSubNoteText(r);
               const roomDisplayText = (r.roomDisplay || '').trim();
               const roomLines = roomDisplayText
@@ -8532,7 +8545,8 @@
                 1 +
                 roomLines.reduce((sum, part) => sum + (part.length > 26 ? 1.35 : 0.8), 0) +
                 (classNoteText ? 0.9 : 0);
-              const subLines = 1 + (hasTransferLine ? 0.85 : 0) + (subNoteText ? 0.9 : 0);
+              const subLines =
+                1 + (hasTransferLine ? 0.85 : 0) + (hasCustomLine ? 0.85 : 0) + (subNoteText ? 0.9 : 0);
               const noteLines = noteText ? Math.max(1, Math.ceil(noteText.length / noteCharsPerLine)) : 1;
               const maxLines = Math.max(periodLines, clsLines, subLines, noteLines);
               estTableHeightPt += Math.max(27, Math.round(maxLines * 15 + 14));
@@ -8610,6 +8624,18 @@
                 subParas.push(
                   docxParagraphXml(
                     docxRunXml(`(μεταφορά Π από την ${r.transferFromPeriod}η ώρα)`, {
+                      bold: true,
+                      color: '#DC2626',
+                      sizePt: 9.5,
+                    }),
+                    { align: 'center', spaceBefore: 35 }
+                  )
+                );
+              }
+              if (hasCustomLine) {
+                subParas.push(
+                  docxParagraphXml(
+                    docxRunXml('(Έκτακτη αναπλήρωση)', {
                       bold: true,
                       color: '#DC2626',
                       sizePt: 9.5,
