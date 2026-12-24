@@ -5328,15 +5328,115 @@
         return GREEK_MONTH_SHORT[m - 1] || String(m);
       }
 
+      function normalizeIsoDate(raw) {
+        if (raw == null) return '';
+        if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+          const shifted = new Date(raw.getTime() + 3 * 3600 * 1000);
+          return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(
+            shifted.getUTCDate()
+          ).padStart(2, '0')}`;
+        }
+        const s = String(raw).trim();
+        if (!s) return '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        // Greek DD/MM/YYYY or D.M.YYYY or D-M-YYYY
+        const grMatch = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+        if (grMatch) {
+          const dd = grMatch[1].padStart(2, '0');
+          const mm = grMatch[2].padStart(2, '0');
+          return `${grMatch[3]}-${mm}-${dd}`;
+        }
+        // ISO timestamp (handles Athens UTC+2/+3 midnight serialized as T22:00Z / T21:00Z as well as T00:00Z)
+        if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+          const dt = new Date(s);
+          if (!Number.isNaN(dt.getTime())) {
+            const shifted = new Date(dt.getTime() + 3 * 3600 * 1000);
+            return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(
+              shifted.getUTCDate()
+            ).padStart(2, '0')}`;
+          }
+          return s.slice(0, 10);
+        }
+        // Fallback JS Date string (e.g. "Wed Dec 23 2026 00:00:00 GMT+0200...")
+        const parsed = new Date(s);
+        if (!Number.isNaN(parsed.getTime())) {
+          const shifted = new Date(parsed.getTime() + 3 * 3600 * 1000);
+          return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(
+            shifted.getUTCDate()
+          ).padStart(2, '0')}`;
+        }
+        return s;
+      }
+
+      function extractSavedDayAssignments(dayRec) {
+        if (!dayRec || typeof dayRec !== 'object') return [];
+        let payload = dayRec.payload;
+        if (typeof payload === 'string') {
+          try {
+            payload = JSON.parse(payload);
+          } catch {
+            payload = null;
+          }
+        }
+        if (payload && Array.isArray(payload.assignments)) {
+          return payload.assignments;
+        }
+        if (Array.isArray(dayRec.assignments)) {
+          return dayRec.assignments;
+        }
+        const snapAssign = payload?.stateSnapshot?.assignments;
+        if (snapAssign && typeof snapAssign === 'object') {
+          const derived = [];
+          for (const entry of Object.values(snapAssign)) {
+            if (entry && entry.substituteId) {
+              derived.push({
+                teacherId: entry.substituteId,
+                teacherName: '',
+                source: entry.substituteSource || 'parousia',
+              });
+            }
+          }
+          return derived;
+        }
+        return [];
+      }
+
+      function normalizeCloudDayRecord(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const iso = normalizeIsoDate(raw.date);
+        let payload = raw.payload;
+        if (typeof payload === 'string') {
+          try {
+            payload = JSON.parse(payload);
+          } catch {
+            payload = {};
+          }
+        }
+        if (!payload || typeof payload !== 'object') payload = {};
+        return {
+          ...raw,
+          date: iso || String(raw.date || '').trim(),
+          payload,
+        };
+      }
+
       function getCurrentMonthKey() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       }
 
-      function getCoreSchoolYearMonthKeys() {
-        const now = new Date();
-        const curY = now.getFullYear();
-        const curM = now.getMonth() + 1;
+      function getCoreSchoolYearMonthKeys(anchorIso = '') {
+        let curY;
+        let curM;
+        const normIso = normalizeIsoDate(anchorIso);
+        if (normIso && /^\d{4}-\d{2}-\d{2}$/.test(normIso)) {
+          curY = Number(normIso.slice(0, 4));
+          curM = Number(normIso.slice(5, 7));
+        } else {
+          const now = new Date();
+          curY = now.getFullYear();
+          curM = now.getMonth() + 1;
+        }
         const startY = curM >= 9 ? curY : curY - 1;
         return [
           `${startY}-09`,
@@ -5356,7 +5456,8 @@
         const set = new Set(getCoreSchoolYearMonthKeys());
         set.add(getCurrentMonthKey());
         for (const d of cloudArchive.days) {
-          if (d.date && d.date.length >= 7) set.add(d.date.slice(0, 7));
+          const iso = normalizeIsoDate(d.date);
+          if (iso && iso.length >= 7) set.add(iso.slice(0, 7));
         }
         return [...set].sort();
       }
@@ -5402,8 +5503,17 @@
         }
         const initMonth = Number(info.month) || 0;
         const initMk = String(info.monthKey || '').trim();
-        if (initMonth > 0 && (!initMk || initMk === targetMonthKey)) {
-          return initMonth;
+        if (initMonth > 0) {
+          if (!initMk || initMk === targetMonthKey) return initMonth;
+          if (
+            Array.isArray(coreKeys) &&
+            coreKeys.includes(targetMonthKey) &&
+            !coreKeys.includes(initMk) &&
+            initMk.length >= 7 &&
+            initMk.slice(4) === targetMonthKey.slice(4)
+          ) {
+            return initMonth;
+          }
         }
         return 0;
       }
@@ -5463,7 +5573,16 @@
       }
 
       function getSavedDayRecord(dateStr) {
-        return cloudArchive.days.find((d) => d.date === dateStr) || null;
+        const target = normalizeIsoDate(dateStr);
+        if (!target) return null;
+        return cloudArchive.days.find((d) => normalizeIsoDate(d.date) === target) || null;
+      }
+
+      function normalizeTeacherLookup(str) {
+        return normalizeGreek(str)
+          .replace(/[.,;:()\-_/]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
       }
 
       function resolveTeacherIdFromName(rawName, explicitId = '') {
@@ -5475,9 +5594,40 @@
         for (const t of timetable.teachersList) {
           if (t.short === trimmed || t.name === trimmed) return t.id;
         }
-        const norm = normalizeGreek(trimmed);
+        const norm = normalizeTeacherLookup(trimmed);
+        if (!norm) return '';
         for (const t of timetable.teachersList) {
-          if (normalizeGreek(t.short) === norm || normalizeGreek(t.name) === norm) return t.id;
+          if (normalizeTeacherLookup(t.short) === norm || normalizeTeacherLookup(t.name) === norm) {
+            return t.id;
+          }
+        }
+        // Match surname + first initial (handles missing trailing dots, formal/diminutive first names, minor typos)
+        const parts = norm.split(' ').filter(Boolean);
+        if (parts.length >= 2) {
+          const surname = parts[0];
+          const firstInitial = parts[1].charAt(0);
+          const pairMatches = timetable.teachersList.filter((t) => {
+            const tParts = normalizeTeacherLookup(t.short || t.name).split(' ').filter(Boolean);
+            return tParts.length >= 2 && tParts[0] === surname && tParts[1].charAt(0) === firstInitial;
+          });
+          if (pairMatches.length === 1) return pairMatches[0].id;
+
+          // Also try reversed order (Firstname Surname)
+          const revSurname = parts[parts.length - 1];
+          const revInitial = parts[0].charAt(0);
+          const revMatches = timetable.teachersList.filter((t) => {
+            const tParts = normalizeTeacherLookup(t.short || t.name).split(' ').filter(Boolean);
+            return tParts.length >= 2 && tParts[0] === revSurname && tParts[1].charAt(0) === revInitial;
+          });
+          if (revMatches.length === 1) return revMatches[0].id;
+        }
+        // Unique exact surname match (only when strictly 1 teacher in school has that surname)
+        if (parts.length >= 1) {
+          const surnameMatches = timetable.teachersList.filter((t) => {
+            const tParts = normalizeTeacherLookup(t.short || t.name).split(' ').filter(Boolean);
+            return tParts.length >= 1 && tParts[0] === parts[0];
+          });
+          if (surnameMatches.length === 1) return surnameMatches[0].id;
         }
         return '';
       }
@@ -5485,14 +5635,16 @@
       function resolveHistoricalTeacherKey(rawName) {
         const fromXml = resolveTeacherIdFromName(rawName);
         if (fromXml) return fromXml;
-        const norm = normalizeGreek(rawName);
+        const norm = normalizeTeacherLookup(rawName);
         for (const initName of Object.keys(cloudArchive.initials || {})) {
-          if (normalizeGreek(initName) === norm) {
+          if (normalizeTeacherLookup(initName) === norm) {
             return resolveTeacherIdFromName(initName) || `ext:${initName}`;
           }
         }
         return rawName ? `ext:${rawName}` : '';
       }
+
+      let historicalDailyReadyPromise = null;
 
       async function loadHistoricalDaily() {
         try {
@@ -5502,8 +5654,8 @@
           if (data && data.days && typeof data.days === 'object') {
             historicalDaily = {
               days: data.days,
-              firstDate: data.firstDate || '',
-              lastDate: data.lastDate || '',
+              firstDate: normalizeIsoDate(data.firstDate) || '',
+              lastDate: normalizeIsoDate(data.lastDate) || '',
               total: Number(data.total) || 0,
             };
             if (timetable) renderAll();
@@ -6420,11 +6572,11 @@
 
       function computeCoverageStats(state, options = {}) {
         const includeCurrentDay = options.includeCurrentDay !== false;
-        const curDate = state?.currentDay?.date || getTodayISO();
+        const curDate = normalizeIsoDate(state?.currentDay?.date) || getTodayISO();
         const targetMonthKey =
           options.monthKey || (curDate && curDate.length >= 7 ? curDate.slice(0, 7) : getCurrentMonthKey());
         const weekRange = getSchoolWeekRange(curDate);
-        const coreKeys = getCoreSchoolYearMonthKeys();
+        const coreKeys = getCoreSchoolYearMonthKeys(curDate);
 
         const byTeacher = {};
         const ensureRec = (tid, fallbackName = '') => {
@@ -6469,7 +6621,11 @@
           const tid = resolveTeacherIdFromName(rawName) || `ext:${rawName}`;
           const rec = ensureRec(tid, rawName);
           if (!rec) continue;
-          const initYear = typeof info === 'number' ? Number(info) || 0 : Number(info?.year) || 0;
+          const rawInitYear = typeof info === 'number' ? Number(info) || 0 : Number(info?.year) || 0;
+          const breakdown =
+            info && typeof info === 'object' ? parseInitialMonthlyBreakdown(info.note) : {};
+          const breakdownSum = Object.values(breakdown).reduce((s, v) => s + (Number(v) || 0), 0);
+          const initYear = rawInitYear > 0 ? Math.max(rawInitYear, breakdownSum) : breakdownSum;
           rec.initialYear += initYear;
           rec.initialMonth += getInitialMonthValue(info, targetMonthKey, coreKeys);
           for (const mk of coreKeys) {
@@ -6490,13 +6646,11 @@
         // When includeCurrentDay is true, skip the saved copy of curDate so live edits replace it with zero double-counting.
         const appCoveredDates = new Set();
         for (const dayRec of cloudArchive.days || []) {
-          if (dayRec.date) appCoveredDates.add(dayRec.date);
-          if (includeCurrentDay && dayRec.date === curDate) continue;
-          const dayMonthKey = dayRec.date && dayRec.date.length >= 7 ? dayRec.date.slice(0, 7) : '';
-          const list =
-            dayRec.payload && Array.isArray(dayRec.payload.assignments)
-              ? dayRec.payload.assignments
-              : [];
+          const dayIso = normalizeIsoDate(dayRec.date);
+          const list = extractSavedDayAssignments(dayRec);
+          if (dayIso && list.length > 0) appCoveredDates.add(dayIso);
+          if (includeCurrentDay && dayIso === curDate) continue;
+          const dayMonthKey = dayIso && dayIso.length >= 7 ? dayIso.slice(0, 7) : '';
           for (const a of list) {
             const tid =
               resolveTeacherIdFromName(a.teacherName, a.teacherId) ||
@@ -6505,26 +6659,27 @@
             if (!rec) continue;
             rec.appYear += 1;
             if (dayMonthKey === targetMonthKey) rec.appMonth += 1;
-            if (weekRange.start && dayRec.date >= weekRange.start && dayRec.date <= weekRange.end) {
+            if (weekRange.start && dayIso >= weekRange.start && dayIso <= weekRange.end) {
               rec.weekTotal += 1;
             }
             if (dayMonthKey) rec.byMonth[dayMonthKey] = (rec.byMonth[dayMonthKey] || 0) + 1;
             if (a.source === 'transfer') rec.transfer += 1;
             else if (a.source === 'custom') rec.custom += 1;
             else rec.parousia += 1;
-            if (!rec.lastDate || dayRec.date > rec.lastDate) rec.lastDate = dayRec.date;
+            if (dayIso && (!rec.lastDate || dayIso > rec.lastDate)) rec.lastDate = dayIso;
           }
         }
 
         // 3. Add live current-day assignments (only in live workspace mode)
         const todayCounts = {};
         if (includeCurrentDay && state?.currentDay) {
-          if (curDate) appCoveredDates.add(curDate);
           const activeRows = computeSubstitutionRows(state.currentDay);
           const curMonthKey = curDate && curDate.length >= 7 ? curDate.slice(0, 7) : '';
           const curInWeek = Boolean(weekRange.start && curDate >= weekRange.start && curDate <= weekRange.end);
+          let hasLiveSubs = false;
           for (const row of activeRows) {
             if (!row.substituteId) continue;
+            hasLiveSubs = true;
             const tid = row.substituteId;
             todayCounts[tid] = (todayCounts[tid] || 0) + 1;
             const rec = ensureRec(tid);
@@ -6539,12 +6694,16 @@
             else rec.parousia += 1;
             if (!rec.lastDate || curDate > rec.lastDate) rec.lastDate = curDate;
           }
+          // Only mark curDate as covered by live workspace when live assignments exist
+          // (so merely viewing an unsaved historical date does not erase its weekly archive count)
+          if (curDate && hasLiveSubs) appCoveredDates.add(curDate);
         }
 
         // 4. Enrich weekTotal & lastDate from bundled historical daily archive (Sep–Dec 22)
         // Never added to yearTotal/monthTotal/byMonth (already accounted for in Google Sheets "Αρχικά_Υπόλοιπα")
         // and skipped for any date already saved in the app so zero double-counting can ever occur.
-        for (const [iso, dayMap] of Object.entries(historicalDaily?.days || {})) {
+        for (const [rawIso, dayMap] of Object.entries(historicalDaily?.days || {})) {
+          const iso = normalizeIsoDate(rawIso);
           if (!iso || !dayMap) continue;
           const inTargetWeek = Boolean(weekRange.start && iso >= weekRange.start && iso <= weekRange.end);
           const skipForWeek = appCoveredDates.has(iso);
@@ -9247,15 +9406,19 @@
             const yrChip = document.createElement('span');
             yrChip.className = 'cand-count-chip is-year';
             yrChip.textContent = `Αναπληρώσεις έτους: ${cand.count ?? 0}`;
-            yrChip.title = 'Σύνολο αναπληρώσεων έτους';
+            yrChip.title = 'Σύνολο αναπληρώσεων σχολικού έτους';
             const moChip = document.createElement('span');
             moChip.className = 'cand-count-chip';
             moChip.textContent = `Αναπληρώσεις μήνα: ${cand.monthCount ?? 0}`;
-            moChip.title = 'Σύνολο αναπληρώσεων τρέχοντος μήνα';
+            moChip.title = ctx.monthLabel
+              ? `Σύνολο αναπληρώσεων μήνα (${ctx.monthLabel})`
+              : 'Σύνολο αναπληρώσεων τρέχοντος μήνα';
             const wkChip = document.createElement('span');
             wkChip.className = 'cand-count-chip';
             wkChip.textContent = `Εβδομάδα: ${cand.weekCount ?? 0}`;
-            wkChip.title = 'Σύνολο αναπληρώσεων τρέχουσας εβδομάδας (Δευτέρα–Παρασκευή)';
+            wkChip.title = ctx.weekLabel
+              ? `Σύνολο αναπληρώσεων εβδομάδας (${ctx.weekLabel}, Δευτέρα–Παρασκευή)`
+              : 'Σύνολο αναπληρώσεων τρέχουσας εβδομάδας (Δευτέρα–Παρασκευή)';
             countsWrap.append(yrChip, moChip, wkChip);
             if ((cand.todayCount || 0) > 0) {
               const tdChip = document.createElement('span');
@@ -9361,7 +9524,26 @@
         }
       }
 
-      function openParousiaSubPopover(row, triggerEl, candidates) {
+      function getLivePopoverContextData(row, mode) {
+        const liveState = store.getState();
+        const liveRows = computeSubstitutionRows(liveState.currentDay);
+        const liveRow = liveRows.find((r) => r.rowKey === row.rowKey) || row;
+        const liveStats = computeCoverageStats(liveState, { includeCurrentDay: true });
+        const candidates =
+          mode === 'parousia'
+            ? getEligibleSubstitutes(liveRow, liveRows, liveState, liveStats)
+            : mode === 'transfer'
+            ? getTransferParousiaCandidates(liveRow, liveRows, liveState, liveStats)
+            : getCustomCandidates(liveRow, liveRows, liveState, liveStats);
+        const dayIndex = getWeekdayInfo(liveState.currentDay.date).dayIndex;
+        const monthLabel = liveStats.monthKey ? formatGreekMonthLabel(liveStats.monthKey) : '';
+        const weekLabel = liveStats.weekRange?.start
+          ? formatWeekRangeLabel(getWeekDaysMeta(liveStats.weekRange.start))
+          : '';
+        return { liveRow, candidates, dayIndex, monthLabel, weekLabel };
+      }
+
+      function openParousiaSubPopover(row, triggerEl) {
         const pop = document.getElementById('custom-sub-popover');
         if (!pop) return;
 
@@ -9376,28 +9558,33 @@
           return;
         }
 
-        const selectedId = row.substituteSource === 'parousia' ? row.substituteId : '';
-        const dayIndex = getWeekdayInfo(store.getState().currentDay.date).dayIndex;
+        const { liveRow, candidates, dayIndex, monthLabel, weekLabel } = getLivePopoverContextData(
+          row,
+          'parousia'
+        );
+        const selectedId = liveRow.substituteSource === 'parousia' ? liveRow.substituteId : '';
 
         ui.customPopover = {
           mode: 'parousia',
-          rowKey: row.rowKey,
-          targetPeriod: row.period,
+          rowKey: liveRow.rowKey,
+          targetPeriod: liveRow.period,
           dayIndex,
           triggerEl,
           candidates,
           selectedId,
           selectedFromPeriod: null,
+          monthLabel,
+          weekLabel,
           query: '',
         };
 
         pop.classList.add('transfer-mode');
-        pop.setAttribute('aria-label', `Διαθέσιμοι με Π (${row.period}η ώρα)`);
+        pop.setAttribute('aria-label', `Διαθέσιμοι με Π (${liveRow.period}η ώρα)`);
         pop.innerHTML = `
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
-              <span class="custom-dd-legend-item is-p-label"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού (${row.period}η ώρα)</span>
-              <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι</span>
+              <span class="custom-dd-legend-item is-p-label"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού (${liveRow.period}η ώρα)</span>
+              <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι${weekLabel ? ` · Εβδ. ${escapeHtml(weekLabel)}` : ''}</span>
             </div>
           </div>
           <div id="custom-dd-list" class="custom-dd-list"></div>
@@ -9414,7 +9601,7 @@
         }
       }
 
-      function openTransferSubPopover(row, triggerEl, candidates) {
+      function openTransferSubPopover(row, triggerEl) {
         const pop = document.getElementById('custom-sub-popover');
         if (!pop) return;
 
@@ -9429,20 +9616,25 @@
           return;
         }
 
-        const selectedId = row.substituteSource === 'transfer' ? row.substituteId : '';
+        const { liveRow, candidates, dayIndex, monthLabel, weekLabel } = getLivePopoverContextData(
+          row,
+          'transfer'
+        );
+        const selectedId = liveRow.substituteSource === 'transfer' ? liveRow.substituteId : '';
         const selectedFromPeriod =
-          row.substituteSource === 'transfer' ? row.transferFromPeriod : null;
-        const dayIndex = getWeekdayInfo(store.getState().currentDay.date).dayIndex;
+          liveRow.substituteSource === 'transfer' ? liveRow.transferFromPeriod : null;
 
         ui.customPopover = {
           mode: 'transfer',
-          rowKey: row.rowKey,
-          targetPeriod: row.period,
+          rowKey: liveRow.rowKey,
+          targetPeriod: liveRow.period,
           dayIndex,
           triggerEl,
           candidates,
           selectedId,
           selectedFromPeriod,
+          monthLabel,
+          weekLabel,
           query: '',
         };
 
@@ -9452,7 +9644,8 @@
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
               <span class="custom-dd-legend-item is-p-label"><span class="transfer-legend-swatch is-p"></span>Π εκπαιδευτικού</span>
-              <span class="custom-dd-legend-item is-target-label"><span class="transfer-legend-swatch is-target"></span>Μεταφορά στην ${row.period}η ώρα</span>
+              <span class="custom-dd-legend-item is-target-label"><span class="transfer-legend-swatch is-target"></span>Μεταφορά στην ${liveRow.period}η ώρα</span>
+              ${weekLabel ? `<span style="font-size:12px; color:var(--text-muted);">Εβδ. ${escapeHtml(weekLabel)}</span>` : ''}
             </div>
           </div>
           <div id="custom-dd-list" class="custom-dd-list"></div>
@@ -9469,7 +9662,7 @@
         }
       }
 
-      function openCustomSubPopover(row, triggerEl, candidates) {
+      function openCustomSubPopover(row, triggerEl) {
         const pop = document.getElementById('custom-sub-popover');
         if (!pop) return;
 
@@ -9485,27 +9678,32 @@
           return;
         }
 
-        const selectedId = row.substituteSource === 'custom' ? row.substituteId : '';
-        const dayIndex = getWeekdayInfo(store.getState().currentDay.date).dayIndex;
+        const { liveRow, candidates, dayIndex, monthLabel, weekLabel } = getLivePopoverContextData(
+          row,
+          'custom'
+        );
+        const selectedId = liveRow.substituteSource === 'custom' ? liveRow.substituteId : '';
         ui.customPopover = {
           mode: 'custom',
-          rowKey: row.rowKey,
-          targetPeriod: row.period,
+          rowKey: liveRow.rowKey,
+          targetPeriod: liveRow.period,
           dayIndex,
           triggerEl,
           candidates,
           selectedId,
           selectedFromPeriod: null,
+          monthLabel,
+          weekLabel,
           query: '',
         };
 
         pop.classList.add('transfer-mode');
-        pop.setAttribute('aria-label', `Εκπαιδευτικοί με κενό (${row.period}η ώρα)`);
+        pop.setAttribute('aria-label', `Εκπαιδευτικοί με κενό (${liveRow.period}η ώρα)`);
         pop.innerHTML = `
           <div class="custom-dd-head">
             <div class="custom-dd-legend">
-              <span class="custom-dd-legend-item is-custom-label"><span class="transfer-legend-swatch is-custom"></span>Κενό την ${row.period}η ώρα</span>
-              <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι</span>
+              <span class="custom-dd-legend-item is-custom-label"><span class="transfer-legend-swatch is-custom"></span>Κενό την ${liveRow.period}η ώρα</span>
+              <span style="font-size:12px; color:var(--text-muted);">${candidates.length} διαθέσιμοι${weekLabel ? ` · Εβδ. ${escapeHtml(weekLabel)}` : ''}</span>
             </div>
           </div>
           <div id="custom-dd-list" class="custom-dd-list"></div>
@@ -9693,7 +9891,7 @@
           parousiaTrigger.append(pLabelSpan, pCaretSpan);
           parousiaTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            openParousiaSubPopover(row, parousiaTrigger, parousiaCandidates);
+            openParousiaSubPopover(row, parousiaTrigger);
           });
           tdSub.appendChild(parousiaTrigger);
 
@@ -9764,7 +9962,7 @@
           transferTrigger.append(tLabelSpan, tCaretSpan);
           transferTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            openTransferSubPopover(row, transferTrigger, transferCandidates);
+            openTransferSubPopover(row, transferTrigger);
           });
           tdTransfer.appendChild(transferTrigger);
 
@@ -9825,7 +10023,7 @@
           customTrigger.append(labelSpan, caretSpan);
           customTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            openCustomSubPopover(row, customTrigger, customCandidates);
+            openCustomSubPopover(row, customTrigger);
           });
           tdCustom.appendChild(customTrigger);
 
@@ -11392,7 +11590,11 @@
 
       function applyCloudPayload(data) {
         if (data.user) cloudArchive.user = data.user;
-        if (Array.isArray(data.days)) cloudArchive.days = data.days;
+        if (Array.isArray(data.days)) {
+          cloudArchive.days = data.days
+            .map((d) => normalizeCloudDayRecord(d))
+            .filter(Boolean);
+        }
         if (data.initials && typeof data.initials === 'object') cloudArchive.initials = data.initials;
         if (data.serverTime) cloudArchive.lastSync = data.serverTime;
         rebuildSavedFingerprints();
@@ -11820,13 +12022,11 @@
         const savedDateSet = new Set();
 
         for (const dayRec of cloudArchive.days || []) {
-          if (dayRec.date) savedDateSet.add(dayRec.date);
-          const dIdx = dateToIdx[dayRec.date];
+          const dayIso = normalizeIsoDate(dayRec.date);
+          const list = extractSavedDayAssignments(dayRec);
+          if (dayIso && list.length > 0) savedDateSet.add(dayIso);
+          const dIdx = dateToIdx[dayIso];
           if (dIdx === undefined) continue;
-          const list =
-            dayRec.payload && Array.isArray(dayRec.payload.assignments)
-              ? dayRec.payload.assignments
-              : [];
           for (const a of list) {
             const tid =
               resolveTeacherIdFromName(a.teacherName, a.teacherId) ||
@@ -12551,9 +12751,12 @@
           const gate = document.getElementById('auth-gate');
           if (gate) gate.classList.add('hidden');
 
-          // Ensure timetable is loaded, then auto-load today's saved day if it exists
-          if (!timetable) {
-            await loadDefaultTimetable();
+          // Ensure timetable and historical daily archive are loaded before initial render
+          const bootLoads = [];
+          if (!timetable) bootLoads.push(loadDefaultTimetable());
+          if (historicalDailyReadyPromise) bootLoads.push(historicalDailyReadyPromise);
+          if (bootLoads.length) {
+            await Promise.all(bootLoads);
           }
           const curDate = store.getState().currentDay.date;
           if (getSavedDayRecord(curDate)) {
@@ -12693,7 +12896,7 @@
       bindCloudAndAuthEvents();
       preloadSchoolLogo();
       preloadBooksWatermark();
-      void loadHistoricalDaily();
+      historicalDailyReadyPromise = loadHistoricalDaily();
 
       const savedAccessCode = getStoredAccessCode();
       const savedLastActivity = getStoredLastActivity();
