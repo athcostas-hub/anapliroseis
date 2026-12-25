@@ -4786,23 +4786,33 @@
         }
 
         /* Transform 6-column table into Vertical Hour Cards (zero DOM changes!) */
+        .table-panel,
+        .table-panel > .table-wrap {
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+        }
+
         .table-panel > .table-wrap {
           overflow: visible;
           padding: 0;
         }
 
-        table.subs-table colgroup,
-        table.subs-table thead {
+        table.data-table.subs-table colgroup,
+        table.data-table.subs-table thead {
           display: none;
         }
 
-        table.subs-table,
-        table.subs-table tbody {
+        table.data-table.subs-table,
+        table.data-table.subs-table tbody {
           display: block;
           width: 100%;
+          min-width: 0 !important;
+          max-width: 100%;
+          table-layout: auto;
         }
 
-        table.subs-table tbody tr {
+        table.data-table.subs-table tbody tr {
           display: grid;
           grid-template-columns: 44px minmax(0, 1fr) auto;
           grid-template-areas:
@@ -4811,25 +4821,31 @@
             'transfer transfer transfer'
             'custom custom custom';
           gap: 8px 10px;
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
           padding: 12px;
           margin-bottom: 10px;
           border: 1px solid var(--border-strong);
           border-radius: 14px;
           background: var(--bg-surface);
           box-shadow: 0 4px 14px rgba(2, 6, 23, 0.16);
+          box-sizing: border-box;
         }
 
-        table.subs-table tbody tr:hover {
+        table.data-table.subs-table tbody tr:hover {
           background: var(--bg-surface);
         }
 
-        table.subs-table tbody td {
+        table.data-table.subs-table tbody td {
           display: block;
           padding: 0;
           border: none !important;
           min-width: 0;
+          max-width: 100%;
           width: 100%;
           text-align: left;
+          box-sizing: border-box;
         }
 
         table.subs-table tbody td:nth-child(1) {
