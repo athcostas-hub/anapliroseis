@@ -3389,28 +3389,71 @@
 
       /* Substitutions Table Header Layout & Action Buttons */
       .table-panel > .section-header {
+        display: flex;
+        flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
+        padding: 7px 14px;
+        flex-wrap: nowrap;
       }
 
-      .table-panel > .section-header .section-title-group {
+      .table-header-left {
+        display: flex;
         flex-direction: column;
         align-items: flex-start;
+        justify-content: center;
         gap: 3px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .table-header-left .section-title {
+        font-size: 13.5px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
+      .table-header-left .section-meta {
+        font-size: 12px;
+        line-height: 1.2;
+      }
+
+      .table-header-divider {
+        width: 1px;
+        align-self: stretch;
+        background: var(--border-subtle);
+        opacity: 0.9;
+        margin: 2px 0;
+        flex-shrink: 0;
       }
 
       .table-header-right {
         display: inline-flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 6px;
-        margin-left: auto;
-        max-width: 100%;
+        justify-content: center;
+        gap: 4px;
+        flex-shrink: 0;
       }
 
       .table-header-right .section-actions {
+        display: inline-flex;
+        align-items: center;
         justify-content: flex-end;
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+
+      .table-header-right .section-actions .btn-sm {
+        font-size: 11px;
+        padding: 4px 7px;
+        border-radius: 6px;
+        line-height: 1.25;
+        white-space: nowrap;
       }
 
       .btn-auto-assign {
@@ -3426,6 +3469,28 @@
         color: #ffffff;
       }
 
+      .btn-super-auto {
+        background: #6d28d9;
+        border: 1px solid #8b5cf6;
+        color: #ffffff;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .btn-super-auto svg {
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+      }
+
+      .btn-super-auto:hover:not(:disabled) {
+        background: #5b21b6;
+        border-color: #a78bfa;
+        color: #ffffff;
+      }
+
       .btn-save-day {
         background: #059669;
         border: 1px solid #10b981;
@@ -3433,12 +3498,12 @@
         font-weight: 700;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 4px;
       }
 
       .btn-save-day svg {
-        width: 14px;
-        height: 14px;
+        width: 12px;
+        height: 12px;
         flex-shrink: 0;
       }
 
@@ -3459,10 +3524,11 @@
         gap: 5px;
         width: 100%;
         text-align: center;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 6px;
+        line-height: 1.25;
+        padding: 2px 8px;
+        border-radius: 5px;
         white-space: nowrap;
       }
 
@@ -4518,15 +4584,22 @@
 
             <div class="panel table-panel">
               <div class="section-header">
-                <div class="section-title-group">
+                <div class="table-header-left">
                   <h2 class="section-title">Πίνακας Αναπληρώσεων (1η–8η ώρα)</h2>
                   <span class="section-meta" id="table-summary-meta">0 μαθήματα</span>
                 </div>
+                <span class="table-header-divider" aria-hidden="true"></span>
                 <div class="table-header-right">
                   <span class="day-sync-badge hidden" id="day-sync-badge"></span>
                   <div class="section-actions">
                     <button type="button" class="btn btn-sm btn-auto-assign" id="btn-auto-assign" disabled title="Δίκαιη αυτόματη ανάθεση βάσει έτους, μήνα & εβδομάδας">
                       Αυτόματη δίκαιη ανάθεση
+                    </button>
+                    <button type="button" class="btn btn-sm btn-super-auto" id="btn-super-auto-assign" disabled title="Ενεργοποιείται μόνο όταν δεν επαρκούν τα κανονικά «Π» για όλες τις ώρες">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                      </svg>
+                      <span>Υπεραυτόματο με μεταφορά Π</span>
                     </button>
                     <button type="button" class="btn btn-sm btn-save-day" id="btn-save-day" disabled title="Αποθήκευση της ημέρας στο αρχείο Google Sheets">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4534,7 +4607,7 @@
                         <polyline points="17 21 17 13 7 13 7 21"></polyline>
                         <polyline points="7 3 7 8 15 8"></polyline>
                       </svg>
-                      <span id="btn-save-day-label">Αποθήκευση ημέρας</span>
+                      <span id="btn-save-day-label">Αποθήκευση</span>
                     </button>
                     <button type="button" class="btn btn-sm btn-danger" id="btn-clear-day" disabled>
                       Διαγραφή όλων
@@ -6773,7 +6846,9 @@
           }
           // Only mark curDate as covered by live workspace when live assignments exist
           // (so merely viewing an unsaved historical date does not erase its weekly archive count)
-          if (curDate && hasLiveSubs) appCoveredDates.add(curDate);
+          if (curDate && (hasLiveSubs || options.excludeCurrentDayHistorical)) {
+            appCoveredDates.add(curDate);
+          }
         }
 
         // 4. Enrich weekTotal & lastDate from bundled historical daily archive (Sep–Dec 22)
@@ -6926,11 +7001,12 @@
           const occupiedSet = timetable.occupiedByTeacherDay[tid]?.[dayIndex];
           if (occupiedSet && occupiedSet.has(row.period)) continue;
 
-          // Keep Π periods on this day that are different from row.period, not absent, and not already used
+          // Keep Π periods on this day that are different from row.period, not absent, no regular lesson conflict, and not already used
           const availableP = dayParousia.filter(
             (pOther) =>
               pOther !== row.period &&
               !isTeacherAbsentAtPeriod(absences, tid, pOther) &&
+              !timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(pOther) &&
               !usedParousia.get(tid)?.has(pOther)
           );
           if (!availableP.length) continue;
@@ -8885,39 +8961,40 @@
           btnPdf.textContent = 'Δημιουργία…';
         }
 
-        await Promise.all([
-          schoolLogoReadyPromise || preloadSchoolLogo(),
-          booksWatermarkReadyPromise || preloadBooksWatermark(),
-        ]);
-        if (document.fonts && document.fonts.ready) {
-          try {
-            await document.fonts.ready;
-          } catch {
-            // Continue if fonts API is unavailable
-          }
-        }
-
-        const safeDate = dayState.date || getTodayISO();
-        const widths = getWordTableColWidths(rows);
-        const {
-          pageChunks,
-          fullHeaderHtml,
-          contHeaderHtml,
-          theadHtml,
-          pdfPageNoteHtml,
-          footerNoteText,
-          footerNoteScope,
-          A4_PX_W,
-          A4_PX_H,
-          PAD_V,
-          PAD_H,
-        } = paginateA4Rows(rows, dayState, widths);
-
-        const host = document.createElement('div');
-        host.style.cssText = `position:fixed; left:-12000px; top:0; width:${A4_PX_W}px; background:#FFFFFF; color:#0F172A; font-family:Calibri, "Plus Jakarta Sans", Arial, sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; z-index:-1;`;
-        document.body.appendChild(host);
-
+        let host = null;
         try {
+          await Promise.all([
+            schoolLogoReadyPromise || preloadSchoolLogo(),
+            booksWatermarkReadyPromise || preloadBooksWatermark(),
+          ]);
+          if (document.fonts && document.fonts.ready) {
+            try {
+              await document.fonts.ready;
+            } catch {
+              // Continue if fonts API is unavailable
+            }
+          }
+
+          const safeDate = dayState.date || getTodayISO();
+          const widths = getWordTableColWidths(rows);
+          const {
+            pageChunks,
+            fullHeaderHtml,
+            contHeaderHtml,
+            theadHtml,
+            pdfPageNoteHtml,
+            footerNoteText,
+            footerNoteScope,
+            A4_PX_W,
+            A4_PX_H,
+            PAD_V,
+            PAD_H,
+          } = paginateA4Rows(rows, dayState, widths);
+
+          host = document.createElement('div');
+          host.style.cssText = `position:fixed; left:-12000px; top:0; width:${A4_PX_W}px; background:#FFFFFF; color:#0F172A; font-family:Calibri, "Plus Jakarta Sans", Arial, sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; z-index:-1;`;
+          document.body.appendChild(host);
+
           const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
           const totalPages = pageChunks.length;
 
@@ -8993,7 +9070,7 @@
           console.error('PDF export error:', err);
           showToast('Αποτυχία δημιουργίας PDF. Δοκιμάστε ξανά.', 'error');
         } finally {
-          host.remove();
+          if (host) host.remove();
           if (btnPdf) {
             const curRows = computeSubstitutionRows(store.getState().currentDay);
             btnPdf.disabled = !timetable || curRows.length === 0;
@@ -9847,6 +9924,7 @@
         if (!container) return;
         const metaEl = document.getElementById('table-summary-meta');
         const btnAuto = document.getElementById('btn-auto-assign');
+        const btnSuperAuto = document.getElementById('btn-super-auto-assign');
 
         const covered = rows.filter((r) => Boolean(r.substituteId)).length;
         if (metaEl) {
@@ -9856,6 +9934,13 @@
         }
 
         if (btnAuto) btnAuto.disabled = rows.length === 0 || covered === rows.length;
+        if (btnSuperAuto) {
+          const canSuper = needsSuperAutoTransfer(rows, state);
+          btnSuperAuto.disabled = !canSuper;
+          btnSuperAuto.title = canSuper
+            ? 'Συνδυαστική επίλυση με ανακατανομή 1ης στήλης και μεταφορές Π (μόνο εσωτερικά κενά, max 1/ημέρα)'
+            : 'Ενεργοποιείται μόνο όταν δεν επαρκούν τα κανονικά «Π» για όλες τις ώρες';
+        }
         syncClearTableButton(state);
 
         if (!rows.length) {
@@ -10218,8 +10303,8 @@
         const saveLabelText = cloudArchive.saving
           ? 'Αποθήκευση…'
           : savedRec
-          ? 'Ενημέρωση ημέρας'
-          : 'Αποθήκευση ημέρας';
+          ? 'Ενημέρωση'
+          : 'Αποθήκευση';
         if (btnSaveLabel) {
           btnSaveLabel.textContent = saveLabelText;
         } else {
@@ -10304,6 +10389,45 @@
       /* ======================================================================
          8. ACTIONS & MUTATIONS
       ====================================================================== */
+      // Clears any substitute assignment where absentTid is now absent at the covered period
+      // or at the source Π period of a transfer, preventing an absent teacher from staying assigned.
+      function pruneConflictingSubAssignmentsForTeacher(draft, absentTid) {
+        let clearedCount = 0;
+        const absences = draft.currentDay.absences || [];
+        const nextAssignments = {};
+        for (const [key, val] of Object.entries(draft.currentDay.assignments || {})) {
+          if (val && val.substituteId === absentTid) {
+            const m = /^d\d+_p(\d+)_/.exec(key);
+            const rowPeriod = m ? Number(m[1]) : null;
+            const absentAtRow =
+              rowPeriod !== null && isTeacherAbsentAtPeriod(absences, absentTid, rowPeriod);
+            const absentAtTransferSrc =
+              val.substituteSource === 'transfer' &&
+              Number.isInteger(val.transferFromPeriod) &&
+              isTeacherAbsentAtPeriod(absences, absentTid, val.transferFromPeriod);
+            if (absentAtRow || absentAtTransferSrc) {
+              clearedCount += 1;
+              const cleaned = {
+                ...val,
+                substituteId: '',
+                substituteSource: '',
+                transferFromPeriod: null,
+                subNote: '',
+                transferNote: '',
+                customNote: '',
+              };
+              if (!isAssignmentEntryEmpty(cleaned)) {
+                nextAssignments[key] = cleaned;
+              }
+              continue;
+            }
+          }
+          nextAssignments[key] = val;
+        }
+        draft.currentDay.assignments = nextAssignments;
+        return clearedCount;
+      }
+
       function addAbsentTeacher() {
         const sel = document.getElementById('select-absent-teacher');
         const noteInput = document.getElementById('input-absent-note');
@@ -10325,6 +10449,7 @@
         const note = noteInput ? noteInput.value.trim() : '';
 
         ui.confirmClearDay = false;
+        let clearedConflicts = 0;
         store.setState((draft) => {
           if (draft.currentDay.absences.some((a) => a.teacherId === teacherId)) return draft;
           draft.currentDay.absences.push({
@@ -10333,8 +10458,19 @@
             periods,
             note,
           });
+          clearedConflicts = pruneConflictingSubAssignmentsForTeacher(draft, teacherId);
           return draft;
         });
+
+        if (clearedConflicts > 0) {
+          const tName = timetable?.teachersMap[teacherId]?.short || teacherId;
+          showToast(
+            `Αφαιρέθηκε αυτόματα ο/η ${tName} από ${clearedConflicts} ${
+              clearedConflicts === 1 ? 'αναπλήρωση' : 'αναπληρώσεις'
+            } λόγω της απουσίας.`,
+            'info'
+          );
+        }
 
         if (noteInput) noteInput.value = '';
         sel.value = '';
@@ -10470,7 +10606,12 @@
           transferNote: '',
           customNote: '',
         };
-        next.currentDay.assignments[rowKey] = { ...prev, ...patch };
+        const nextEntry = { ...prev, ...patch };
+        if (isAssignmentEntryEmpty(nextEntry)) {
+          delete next.currentDay.assignments[rowKey];
+        } else {
+          next.currentDay.assignments[rowKey] = nextEntry;
+        }
         next.updatedAt = new Date().toISOString();
         store.state = next;
         store.adapter.write(store.state);
@@ -10504,7 +10645,10 @@
         store.setState((draft) => {
           const rows = computeSubstitutionRows(draft.currentDay);
           let hadLiveSubs = rows.some((r) => Boolean(r.substituteId));
-          let liveStats = computeCoverageStats(draft, { includeCurrentDay: true });
+          let liveStats = computeCoverageStats(draft, {
+            includeCurrentDay: true,
+            excludeCurrentDayHistorical: true,
+          });
 
           for (const row of rows) {
             if (row.substituteId) continue;
@@ -10574,6 +10718,462 @@
           );
         } else {
           showToast('Δεν βρέθηκαν επιπλέον διαθέσιμοι εκπαιδευτικοί με «Π».', 'info');
+        }
+      }
+
+      // Strict internal gap check: teacher is completely free at targetPeriod AND has at least one
+      // non-absent scheduled school activity (lesson, Γ, Δ, ΣΔ, ΣΝΔΡ, Π, etc.) strictly BEFORE and strictly AFTER targetPeriod.
+      function isStrictInternalGap(teacherId, dayIndex, targetPeriod, absences = []) {
+        if (!timetable || dayIndex < 0) return false;
+        const occ = timetable.occupiedByTeacherDay[teacherId]?.[dayIndex];
+        if (!occ || occ.size < 2 || occ.has(targetPeriod)) return false;
+        let hasBefore = false;
+        let hasAfter = false;
+        for (const p of occ) {
+          if (absences && absences.length && isTeacherAbsentAtPeriod(absences, teacherId, p)) {
+            continue;
+          }
+          if (p < targetPeriod) hasBefore = true;
+          else if (p > targetPeriod) hasAfter = true;
+          if (hasBefore && hasAfter) return true;
+        }
+        return false;
+      }
+
+      // Determines whether regular direct-Π substitutes are insufficient for the day's flexible rows
+      // (empty rows + currently assigned direct-Π rows), while respecting locked manual transfer/custom rows.
+      function needsSuperAutoTransfer(rows, state) {
+        if (!timetable || !Array.isArray(rows) || !rows.length) return false;
+        const coveredCount = rows.filter((r) => Boolean(r.substituteId)).length;
+        if (coveredCount === rows.length) return false;
+
+        const dayIndex = getWeekdayInfo(state?.currentDay?.date).dayIndex;
+        if (dayIndex < 0) return false;
+        const absences = state?.currentDay?.absences || [];
+
+        const lockedBusyByPeriod = new Map(); // period -> Set<tid>
+        const lockedUsedP = new Map(); // tid -> Set<period>
+        const flexRowsByPeriod = new Map(); // period -> Array<row>
+
+        for (const r of rows) {
+          const isLocked = Boolean(
+            r.substituteId && (r.substituteSource === 'transfer' || r.substituteSource === 'custom')
+          );
+          if (isLocked) {
+            if (!lockedBusyByPeriod.has(r.period)) lockedBusyByPeriod.set(r.period, new Set());
+            lockedBusyByPeriod.get(r.period).add(r.substituteId);
+            if (r.substituteSource === 'transfer' && r.transferFromPeriod) {
+              if (!lockedUsedP.has(r.substituteId)) lockedUsedP.set(r.substituteId, new Set());
+              lockedUsedP.get(r.substituteId).add(r.transferFromPeriod);
+            }
+          } else {
+            if (!flexRowsByPeriod.has(r.period)) flexRowsByPeriod.set(r.period, []);
+            flexRowsByPeriod.get(r.period).push(r);
+          }
+        }
+
+        for (const [period, pRows] of flexRowsByPeriod.entries()) {
+          const parousiaTeachers = timetable.parousiaByDayPeriod[dayIndex]?.[period] || [];
+          const lockedBusy = lockedBusyByPeriod.get(period);
+          const absentSetInPeriod = new Set(pRows.map((r) => r.absentTeacherId));
+          let validDirectCount = 0;
+          for (const tid of parousiaTeachers) {
+            if (isTeacherAbsentAtPeriod(absences, tid, period)) continue;
+            if (timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(period)) continue;
+            if (lockedBusy && lockedBusy.has(tid)) continue;
+            if (lockedUsedP.get(tid)?.has(period)) continue;
+            // Even if tid is absent for one specific row's teacherId, isTeacherAbsentAtPeriod already filtered them out
+            if (absentSetInPeriod.has(tid)) continue;
+            validDirectCount += 1;
+          }
+          if (pRows.length > validDirectCount) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // Exact Min-Cost Max-Flow solver (Successive Shortest Augmenting Path via SPFA with BigInt costs).
+      // Guarantees maximum coverage first, minimum transfers second, and exact lexicographic fairness third.
+      function solveMinCostMaxFlow(nodeCount, source, sink, adj) {
+        let totalFlow = 0;
+        let totalCost = 0n;
+
+        while (true) {
+          const dist = new Array(nodeCount).fill(null);
+          const inQueue = new Uint8Array(nodeCount);
+          const parentNode = new Int32Array(nodeCount).fill(-1);
+          const parentEdge = new Int32Array(nodeCount).fill(-1);
+          const queue = [source];
+          let qHead = 0;
+          dist[source] = 0n;
+          inQueue[source] = 1;
+
+          while (qHead < queue.length) {
+            const u = queue[qHead++];
+            inQueue[u] = 0;
+            const edges = adj[u];
+            const du = dist[u];
+            for (let i = 0; i < edges.length; i++) {
+              const e = edges[i];
+              if (e.cap <= 0) continue;
+              const nd = du + e.cost;
+              if (dist[e.to] === null || nd < dist[e.to]) {
+                dist[e.to] = nd;
+                parentNode[e.to] = u;
+                parentEdge[e.to] = i;
+                if (!inQueue[e.to]) {
+                  queue.push(e.to);
+                  inQueue[e.to] = 1;
+                }
+              }
+            }
+          }
+
+          if (dist[sink] === null) break;
+
+          // Push 1 unit (all capacities are 1)
+          let push = Number.MAX_SAFE_INTEGER;
+          for (let v = sink; v !== source; v = parentNode[v]) {
+            const u = parentNode[v];
+            const e = adj[u][parentEdge[v]];
+            if (e.cap < push) push = e.cap;
+          }
+          for (let v = sink; v !== source; v = parentNode[v]) {
+            const u = parentNode[v];
+            const eIdx = parentEdge[v];
+            const e = adj[u][eIdx];
+            e.cap -= push;
+            adj[v][e.rev].cap += push;
+          }
+          totalFlow += push;
+          totalCost += BigInt(push) * dist[sink];
+        }
+
+        return { totalFlow, totalCost };
+      }
+
+      // Solves optimal assignment for flexible rows (empty + direct-Π rows), respecting locked transfer/custom rows.
+      // allowTransfers=false gives the exact optimal direct-Π baseline; allowTransfers=true enables combinatorial swaps & transfers.
+      function solveSuperAutoAssignments(draft, allowTransfers) {
+        if (!timetable) return { covered: 0, transfers: 0, plan: new Map(), flexRows: [] };
+        const dayIndex = getWeekdayInfo(draft.currentDay.date).dayIndex;
+        if (dayIndex < 0) return { covered: 0, transfers: 0, plan: new Map(), flexRows: [] };
+
+        const rows = computeSubstitutionRows(draft.currentDay);
+        const absences = draft.currentDay.absences || [];
+
+        const lockedBusyByPeriod = new Map(); // period -> Set<tid>
+        const lockedUsedP = new Map(); // tid -> Set<period>
+        const lockedTodayCount = new Map(); // tid -> number
+        const flexRows = [];
+
+        for (const r of rows) {
+          const isLocked = Boolean(
+            r.substituteId && (r.substituteSource === 'transfer' || r.substituteSource === 'custom')
+          );
+          if (isLocked) {
+            if (!lockedBusyByPeriod.has(r.period)) lockedBusyByPeriod.set(r.period, new Set());
+            lockedBusyByPeriod.get(r.period).add(r.substituteId);
+            lockedTodayCount.set(r.substituteId, (lockedTodayCount.get(r.substituteId) || 0) + 1);
+            if (r.substituteSource === 'transfer' && r.transferFromPeriod) {
+              if (!lockedUsedP.has(r.substituteId)) lockedUsedP.set(r.substituteId, new Set());
+              lockedUsedP.get(r.substituteId).add(r.transferFromPeriod);
+            }
+          } else {
+            flexRows.push(r);
+          }
+        }
+
+        if (!flexRows.length) {
+          return { covered: 0, transfers: 0, plan: new Map(), flexRows };
+        }
+
+        // Compute baseline fairness stats excluding flexRows (keeping locked rows + archive + historical)
+        const baseDraft = structuredClone(draft);
+        for (const fr of flexRows) {
+          if (baseDraft.currentDay.assignments[fr.rowKey]) {
+            baseDraft.currentDay.assignments[fr.rowKey] = {
+              ...baseDraft.currentDay.assignments[fr.rowKey],
+              substituteId: '',
+              substituteSource: '',
+              transferFromPeriod: null,
+            };
+          }
+        }
+        const baseStats = computeCoverageStats(baseDraft, {
+          includeCurrentDay: true,
+          excludeCurrentDayHistorical: true,
+        });
+
+        // Deterministic alphabetical rank for tie-breaking
+        const sortedTeachers = [...timetable.teachersList].sort((a, b) =>
+          a.name.localeCompare(b.name, 'el')
+        );
+        const alphaRankByTid = new Map();
+        sortedTeachers.forEach((t, idx) => alphaRankByTid.set(t.id, idx));
+
+        // Strict non-overlapping BigInt lexicographic weights (overflow-free for up to 200+ rows):
+        // 1) max coverage (Max-Flow) -> 2) min transfers -> 3) min sum(year) -> 4) min sum(year^2) (balanced load)
+        // -> 5) min sum(month) -> 6) min sum(week) -> 7) deterministic alphabetical order
+        const TRANSFER_PENALTY = 10n ** 31n;
+        const W_YEAR = 10n ** 25n;
+        const W_YEAR_SQ = 10n ** 16n;
+        const W_MONTH = 10n ** 11n;
+        const W_WEEK = 10n ** 6n;
+        const getFairnessCost = (tid) => {
+          const y = BigInt(Math.min(999, Math.max(0, baseStats.total(tid))));
+          const m = BigInt(Math.min(99, Math.max(0, baseStats.monthTotal(tid))));
+          const w = BigInt(Math.min(99, Math.max(0, baseStats.weekTotal(tid))));
+          const alpha = BigInt(alphaRankByTid.get(tid) || 0);
+          return y * W_YEAR + y * y * W_YEAR_SQ + m * W_MONTH + w * W_WEEK + alpha;
+        };
+
+        // Build flow network:
+        // Source(0) -> TeacherSlot nodes -> FlexRow nodes -> Sink
+        // Because every teacher with transfer eligibility has cap 1 from Source, they can take at most 1 sub/day
+        // (either 1 direct Π or 1 transfer Π — never both and never 2 transfers).
+        const candidateSlots = [];
+        for (const t of sortedTeachers) {
+          const tid = t.id;
+          const dayParousia = timetable.parousiaByTeacherDay[tid]?.[dayIndex] || [];
+          if (!dayParousia.length) continue;
+
+          const availP = dayParousia.filter(
+            (p) =>
+              !isTeacherAbsentAtPeriod(absences, tid, p) &&
+              !timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(p) &&
+              !lockedUsedP.get(tid)?.has(p)
+          );
+          if (!availP.length) continue;
+
+          const hasLockedToday = (lockedTodayCount.get(tid) || 0) > 0;
+          const canTransferToday = allowTransfers && !hasLockedToday;
+
+          if (availP.length === 1 || canTransferToday) {
+            // Single teacher capacity node (cap = 1) ensures max 1 sub/day whenever transfer is possible
+            candidateSlots.push({ tid, availP, canTransfer: canTransferToday });
+          } else {
+            // Direct-only teacher with multiple Π on the same day (future-proofing)
+            for (const p of availP) {
+              candidateSlots.push({ tid, availP: [p], canTransfer: false });
+            }
+          }
+        }
+
+        const source = 0;
+        const slotStart = 1;
+        const rowStart = slotStart + candidateSlots.length;
+        const sink = rowStart + flexRows.length;
+        const nodeCount = sink + 1;
+        const adj = Array.from({ length: nodeCount }, () => []);
+
+        const addEdge = (u, v, cap, cost, meta = null) => {
+          const fwd = { to: v, rev: adj[v].length, cap, cost, meta };
+          const bwd = { to: u, rev: adj[u].length, cap: 0, cost: -cost, meta: null };
+          adj[u].push(fwd);
+          adj[v].push(bwd);
+        };
+
+        for (let sIdx = 0; sIdx < candidateSlots.length; sIdx++) {
+          const slot = candidateSlots[sIdx];
+          const u = slotStart + sIdx;
+          addEdge(source, u, 1, 0n);
+
+          const tid = slot.tid;
+          const fCost = getFairnessCost(tid);
+
+          for (let rIdx = 0; rIdx < flexRows.length; rIdx++) {
+            const row = flexRows[rIdx];
+            if (tid === row.absentTeacherId) continue;
+            if (isTeacherAbsentAtPeriod(absences, tid, row.period)) continue;
+            if (lockedBusyByPeriod.get(row.period)?.has(tid)) continue;
+
+            const v = rowStart + rIdx;
+
+            // 1. Direct Π edge (if teacher has an available Π at row.period)
+            if (
+              slot.availP.includes(row.period) &&
+              !timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(row.period)
+            ) {
+              addEdge(u, v, 1, fCost, {
+                rowKey: row.rowKey,
+                tid,
+                source: 'parousia',
+                transferFromPeriod: null,
+              });
+              continue;
+            }
+
+            // 2. Transfer Π edge (strict internal gap excluding absent periods + available Π at another period)
+            if (slot.canTransfer && isStrictInternalGap(tid, dayIndex, row.period, absences)) {
+              // Pick the closest available Π period (if more than one existed)
+              let bestFromP = null;
+              let bestDist = 99;
+              for (const pOther of slot.availP) {
+                if (pOther === row.period) continue;
+                const d = Math.abs(pOther - row.period);
+                if (d < bestDist) {
+                  bestDist = d;
+                  bestFromP = pOther;
+                }
+              }
+              if (bestFromP !== null) {
+                addEdge(u, v, 1, TRANSFER_PENALTY + fCost, {
+                  rowKey: row.rowKey,
+                  tid,
+                  source: 'transfer',
+                  transferFromPeriod: bestFromP,
+                });
+              }
+            }
+          }
+        }
+
+        for (let rIdx = 0; rIdx < flexRows.length; rIdx++) {
+          addEdge(rowStart + rIdx, sink, 1, 0n);
+        }
+
+        solveMinCostMaxFlow(nodeCount, source, sink, adj);
+
+        // Extract matched assignments
+        const plan = new Map(); // rowKey -> { substituteId, substituteSource, transferFromPeriod }
+        let transfers = 0;
+        for (let sIdx = 0; sIdx < candidateSlots.length; sIdx++) {
+          const u = slotStart + sIdx;
+          for (const e of adj[u]) {
+            if (e.meta && e.cap === 0) {
+              plan.set(e.meta.rowKey, {
+                substituteId: e.meta.tid,
+                substituteSource: e.meta.source,
+                transferFromPeriod: e.meta.transferFromPeriod,
+              });
+              if (e.meta.source === 'transfer') transfers += 1;
+            }
+          }
+        }
+
+        return { covered: plan.size, transfers, plan, flexRows };
+      }
+
+      function superAutoAssignSubstitutes() {
+        const curState = store.getState();
+        const curRows = computeSubstitutionRows(curState.currentDay);
+        if (!needsSuperAutoTransfer(curRows, curState)) {
+          showToast('Επαρκούν τα κανονικά «Π» — χρησιμοποιήστε την Αυτόματη δίκαιη ανάθεση.', 'info');
+          return;
+        }
+
+        let outcome = null;
+
+        store.setState((draft) => {
+          const directBaseline = solveSuperAutoAssignments(draft, false);
+          const superSolution = solveSuperAutoAssignments(draft, true);
+          const currentCoveredFlex = directBaseline.flexRows.filter((r) => Boolean(r.substituteId)).length;
+
+          // Only apply transfers if Super-Auto strictly covers MORE rows than regular direct-Π!
+          const improvedOverDirect = superSolution.covered > directBaseline.covered;
+          if (!improvedOverDirect) {
+            if (currentCoveredFlex >= directBaseline.covered) {
+              // Regular direct-Π already maximized in the table — leave completely untouched
+              outcome = {
+                mode: 'no_improvement_untouched',
+                covered: currentCoveredFlex,
+                totalFlex: directBaseline.flexRows.length,
+                uncovered: directBaseline.flexRows.length - currentCoveredFlex,
+                transfers: 0,
+              };
+              return draft;
+            }
+            // User clicked Super-Auto before regular Auto-Assign and transfers couldn't improve coverage:
+            // fall back cleanly to the regular direct-Π optimal assignment (0 transfers).
+            applyFlexPlanToDraft(draft, directBaseline.flexRows, directBaseline.plan);
+            outcome = {
+              mode: 'fallback_direct',
+              covered: directBaseline.covered,
+              totalFlex: directBaseline.flexRows.length,
+              uncovered: directBaseline.flexRows.length - directBaseline.covered,
+              transfers: 0,
+            };
+            return draft;
+          }
+
+          applyFlexPlanToDraft(draft, superSolution.flexRows, superSolution.plan);
+          const extraCovered = superSolution.covered - directBaseline.covered;
+          outcome = {
+            mode: 'super_applied',
+            covered: superSolution.covered,
+            totalFlex: superSolution.flexRows.length,
+            uncovered: superSolution.flexRows.length - superSolution.covered,
+            transfers: superSolution.transfers,
+            extraCovered,
+          };
+          return draft;
+        });
+
+        if (!outcome) return;
+        if (outcome.mode === 'super_applied') {
+          const tWord = outcome.transfers === 1 ? 'μεταφορά Π' : 'μεταφορές Π';
+          if (outcome.uncovered > 0) {
+            showToast(
+              `Υπεραυτόματη ανάθεση: καλύφθηκαν +${outcome.extraCovered} επιπλέον ώρες (${outcome.transfers} ${tWord}). Απομένουν ${outcome.uncovered} ώρες για Custom Π.`,
+              'success'
+            );
+          } else {
+            showToast(
+              `Υπεραυτόματη ανάθεση: βγήκε πλήρως το πρόγραμμα με ${outcome.transfers} ${tWord} και βέλτιστη δικαιοσύνη!`,
+              'success'
+            );
+          }
+        } else if (outcome.mode === 'fallback_direct') {
+          showToast(
+            `Ανατέθηκαν ${outcome.covered} κανονικά «Π». Δεν βρέθηκε έγκυρη μεταφορά Π (εσωτερικό κενό) για τις υπόλοιπες ${outcome.uncovered} ώρες — έτοιμες για Custom Π.`,
+            'info'
+          );
+        } else {
+          showToast(
+            `Δεν βρέθηκε έγκυρος συνδυασμός με μεταφορά Π (εσωτερικό κενό) για τις υπόλοιπες ${outcome.uncovered} ώρες — παραμένουν έτοιμες για Custom Π.`,
+            'info'
+          );
+        }
+      }
+
+      function applyFlexPlanToDraft(draft, flexRows, plan) {
+        for (const row of flexRows) {
+          const prev = draft.currentDay.assignments[row.rowKey] || {
+            substituteId: '',
+            substituteSource: '',
+            transferFromPeriod: null,
+            note: '',
+            classNote: '',
+            subNote: '',
+            transferNote: '',
+            customNote: '',
+          };
+          const chosen = plan.get(row.rowKey);
+          const nextSubId = chosen ? chosen.substituteId : '';
+          const nextSource = chosen ? chosen.substituteSource : '';
+          const nextFromP = chosen ? chosen.transferFromPeriod : null;
+          const subChanged =
+            prev.substituteId !== nextSubId ||
+            prev.substituteSource !== nextSource ||
+            (prev.transferFromPeriod ?? null) !== (nextFromP ?? null);
+          const nextEntry = {
+            ...prev,
+            substituteId: nextSubId,
+            substituteSource: nextSource,
+            transferFromPeriod: nextFromP,
+          };
+          if (subChanged) {
+            nextEntry.subNote = '';
+            nextEntry.transferNote = '';
+            nextEntry.customNote = '';
+          }
+          if (isAssignmentEntryEmpty(nextEntry)) {
+            delete draft.currentDay.assignments[row.rowKey];
+          } else {
+            draft.currentDay.assignments[row.rowKey] = nextEntry;
+          }
         }
       }
 
@@ -10669,6 +11269,7 @@
         const noteEl = document.getElementById('modal-absent-note');
         const note = noteEl ? noteEl.value.trim() : '';
         const allowedPeriods = new Set(periods);
+        let clearedConflicts = 0;
         store.setState((draft) => {
           const target = draft.currentDay.absences.find((a) => a.teacherId === tid);
           if (target) {
@@ -10686,9 +11287,19 @@
             nextAssignments[key] = val;
           }
           draft.currentDay.assignments = nextAssignments;
+          clearedConflicts = pruneConflictingSubAssignmentsForTeacher(draft, tid);
           return draft;
         });
         closeEditHoursModal();
+        if (clearedConflicts > 0) {
+          const tName = timetable?.teachersMap[tid]?.short || tid;
+          showToast(
+            `Αφαιρέθηκε αυτόματα ο/η ${tName} από ${clearedConflicts} ${
+              clearedConflicts === 1 ? 'αναπλήρωση' : 'αναπληρώσεις'
+            } λόγω αλλαγής ωρών απουσίας.`,
+            'info'
+          );
+        }
       }
 
       /* ======================================================================
@@ -11516,6 +12127,10 @@
 
         // Table toolbar actions
         document.getElementById('btn-auto-assign').addEventListener('click', autoAssignSubstitutes);
+        const btnSuperAuto = document.getElementById('btn-super-auto-assign');
+        if (btnSuperAuto) {
+          btnSuperAuto.addEventListener('click', superAutoAssignSubstitutes);
+        }
         document.getElementById('btn-clear-day').addEventListener('click', openClearTableModal);
         document.getElementById('btn-clear-table-close').addEventListener('click', closeClearTableModal);
         document.getElementById('btn-clear-table-cancel').addEventListener('click', closeClearTableModal);
@@ -11541,6 +12156,7 @@
         });
         document.getElementById('modal-mode-custom').addEventListener('click', () => {
           ui.modalMode = 'custom';
+          if (ui.modalPeriods.length === 8) ui.modalPeriods = [];
           syncModalUI();
         });
         document.getElementById('edit-hours-modal').addEventListener('click', (e) => {
@@ -11711,6 +12327,7 @@
       }
 
       function switchToDate(dateStr, announce = true) {
+        if (!isValidIsoDate(dateStr)) return;
         const wd = getWeekdayInfo(dateStr);
         const savedRec = getSavedDayRecord(dateStr);
         const snap = savedRec && savedRec.payload && savedRec.payload.stateSnapshot
@@ -11853,6 +12470,11 @@
         try {
           const data = await sheetsApiRequest('saveDay', { dayData });
           applyCloudPayload(data);
+          // Sync live assignments to cleaned snapshot keys so fingerprint matches saved record with zero false-dirty badge
+          if (store.state?.currentDay?.date === cd.date) {
+            store.state.currentDay.assignments = structuredClone(cleanSnapshotAssignments);
+            store.adapter.write(store.state);
+          }
           cloudArchive.loadedDateWasSaved = true;
           showToast(
             `Αποθηκεύτηκε η ημέρα ${formatGreekDate(cd.date)} στο Google Sheet (${assignedList.length} αναπληρώσεις).`,
