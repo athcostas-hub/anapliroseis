@@ -7291,19 +7291,36 @@
           ? cd.date
           : base.currentDay.date;
         const safeDayIndex = getWeekdayInfo(safeDate).dayIndex;
-        const sanitizeAbsences = (list) =>
-          Array.isArray(list)
-            ? list
-                .filter((a) => a && typeof a.teacherId === 'string')
-                .map((a) => ({
-                  teacherId: a.teacherId,
-                  mode: a.mode === 'custom' ? 'custom' : 'all',
-                  periods: Array.isArray(a.periods)
-                    ? [...new Set(a.periods.map(Number).filter((p) => p >= 1 && p <= 8))].sort((x, y) => x - y)
-                    : [...ALL_PERIODS],
-                  note: typeof a.note === 'string' ? a.note : '',
-                }))
-            : [];
+        const sanitizeAbsences = (list) => {
+          if (!Array.isArray(list)) return [];
+          const byTid = new Map();
+          for (const a of list) {
+            if (!a || typeof a.teacherId !== 'string') continue;
+            const tid = a.teacherId.trim();
+            if (!tid) continue;
+            const mode = a.mode === 'custom' ? 'custom' : 'all';
+            const periods = Array.isArray(a.periods)
+              ? [...new Set(a.periods.map(Number).filter((p) => p >= 1 && p <= 8))].sort((x, y) => x - y)
+              : [...ALL_PERIODS];
+            const note = typeof a.note === 'string' ? a.note : '';
+            if (!byTid.has(tid)) {
+              byTid.set(tid, { teacherId: tid, mode, periods, note });
+            } else {
+              const prev = byTid.get(tid);
+              const mergedAll = prev.mode === 'all' || mode === 'all';
+              const mergedPeriods = mergedAll
+                ? [...ALL_PERIODS]
+                : [...new Set([...prev.periods, ...periods])].sort((x, y) => x - y);
+              byTid.set(tid, {
+                teacherId: tid,
+                mode: mergedAll || mergedPeriods.length === 8 ? 'all' : 'custom',
+                periods: mergedPeriods,
+                note: prev.note || note,
+              });
+            }
+          }
+          return [...byTid.values()];
+        };
 
         const safeAbsences = sanitizeAbsences(cd.absences);
         const safeAssignments = {};
@@ -7311,18 +7328,20 @@
           for (const [k, v] of Object.entries(cd.assignments)) {
             if (v && typeof v === 'object') {
               const subId = typeof v.substituteId === 'string' ? v.substituteId : '';
-              const validSrc =
-                v.substituteSource === 'parousia' ||
-                v.substituteSource === 'transfer' ||
-                v.substituteSource === 'custom'
-                  ? v.substituteSource
-                  : '';
+              const isEndo = isEndokladikaSub(subId);
+              const validSrc = isEndo
+                ? 'parousia'
+                : v.substituteSource === 'parousia' ||
+                  v.substituteSource === 'transfer' ||
+                  v.substituteSource === 'custom'
+                ? v.substituteSource
+                : '';
               const tfp = Number(v.transferFromPeriod);
               safeAssignments[k] = {
                 substituteId: subId,
                 substituteSource: subId ? validSrc : '',
                 transferFromPeriod:
-                  subId && validSrc === 'transfer' && Number.isInteger(tfp) && tfp >= 1 && tfp <= 8
+                  subId && !isEndo && validSrc === 'transfer' && Number.isInteger(tfp) && tfp >= 1 && tfp <= 8
                     ? tfp
                     : null,
                 note: typeof v.note === 'string' ? v.note : '',
@@ -8150,10 +8169,13 @@
       }
 
       function isTeacherAbsentAtPeriod(absences, teacherId, period) {
-        const found = absences.find((a) => a.teacherId === teacherId);
-        if (!found) return false;
-        if (found.mode === 'all') return true;
-        return found.periods.includes(period);
+        if (!Array.isArray(absences) || !teacherId) return false;
+        return absences.some(
+          (a) =>
+            a &&
+            a.teacherId === teacherId &&
+            (a.mode === 'all' || (Array.isArray(a.periods) && a.periods.includes(period)))
+        );
       }
 
       function getBusyTeachersInPeriod(allRows, row) {
@@ -10808,7 +10830,7 @@
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'custom-dd-item clear-opt';
-        clearBtn.textContent = '— Καμία επιλογή —';
+        clearBtn.textContent = '— ΚΑΜΙΑ ΕΠΙΛΟΓΗ —';
         clearBtn.addEventListener('click', () => {
           setRowAssignment(ctx.rowKey, {
             substituteId: '',
@@ -10827,7 +10849,7 @@
             ctx.selectedId === ENDOKLADIKA_SUB_ID ? ' selected' : ''
           }`;
           endoBtn.title = ENDOKLADIKA_MENU_LABEL;
-          endoBtn.innerHTML = `<span class="endokladika-main">${escapeHtml(ENDOKLADIKA_DOC_LABEL)}</span><span class="endokladika-hint">${escapeHtml(ENDOKLADIKA_MENU_HINT)}</span>`;
+          endoBtn.innerHTML = `<span class="endokladika-main">ΑΝΑΠΛΗΡΩΣΗ ΕΝΔΟΚΛΑΔΙΚΑ</span><span class="endokladika-hint">${escapeHtml(ENDOKLADIKA_MENU_HINT)}</span>`;
           endoBtn.addEventListener('click', () => {
             assignEndokladikaAndRebalancePeriod(ctx.rowKey);
             closeCustomSubPopover();
