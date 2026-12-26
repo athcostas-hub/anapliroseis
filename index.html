@@ -1666,6 +1666,29 @@
         padding-bottom: 8px;
       }
 
+      .custom-dd-item.endokladika-opt {
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border-subtle);
+        border-radius: 5px;
+        margin-bottom: 4px;
+        padding: 8px 10px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 5px;
+        text-align: left;
+      }
+
+      .custom-dd-item.endokladika-opt .endokladika-main {
+        font-weight: 700;
+      }
+
+      .custom-dd-item.endokladika-opt .endokladika-hint {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
       .custom-dd-item.plain-item {
         color: var(--text-primary);
       }
@@ -6612,6 +6635,33 @@
         return '';
       }
 
+      const ENDOKLADIKA_SUB_ID = '__ENDOKLADIKA__';
+      const ENDOKLADIKA_DOC_LABEL = 'Αναπλήρωση ενδοκλαδικά';
+      const ENDOKLADIKA_MENU_HINT = "(δε προσμετρά σαν Αναπλήρωση 'Π')";
+      const ENDOKLADIKA_MENU_LABEL = `${ENDOKLADIKA_DOC_LABEL} ${ENDOKLADIKA_MENU_HINT}`;
+
+      function isEndokladikaSub(subId) {
+        return subId === ENDOKLADIKA_SUB_ID;
+      }
+
+      function isNonCountingAssignment(entryOrTeacherId, teacherName = '') {
+        const id =
+          typeof entryOrTeacherId === 'object' && entryOrTeacherId
+            ? entryOrTeacherId.substituteId || entryOrTeacherId.teacherId || ''
+            : entryOrTeacherId || '';
+        const name =
+          typeof entryOrTeacherId === 'object' && entryOrTeacherId
+            ? entryOrTeacherId.teacherName || ''
+            : teacherName || '';
+        return id === ENDOKLADIKA_SUB_ID || String(name).trim() === ENDOKLADIKA_DOC_LABEL;
+      }
+
+      function getSubstituteDocLabel(substituteId) {
+        if (!substituteId) return '—';
+        if (isEndokladikaSub(substituteId)) return ENDOKLADIKA_DOC_LABEL;
+        return timetable?.teachersMap[substituteId]?.short || substituteId;
+      }
+
       function extractSavedDayAssignments(dayRec) {
         if (!dayRec || typeof dayRec !== 'object') return [];
         let payload = dayRec.payload;
@@ -6623,16 +6673,16 @@
           }
         }
         if (payload && Array.isArray(payload.assignments)) {
-          return payload.assignments;
+          return payload.assignments.filter((a) => !isNonCountingAssignment(a));
         }
         if (Array.isArray(dayRec.assignments)) {
-          return dayRec.assignments;
+          return dayRec.assignments.filter((a) => !isNonCountingAssignment(a));
         }
         const snapAssign = payload?.stateSnapshot?.assignments;
         if (snapAssign && typeof snapAssign === 'object') {
           const derived = [];
           for (const entry of Object.values(snapAssign)) {
-            if (entry && entry.substituteId) {
+            if (entry && entry.substituteId && !isEndokladikaSub(entry.substituteId)) {
               derived.push({
                 teacherId: entry.substituteId,
                 teacherName: '',
@@ -7787,8 +7837,12 @@
                 ? assigned.transferFromPeriod
                 : null;
               if (subId && !subSource) {
-                const isDirectP = (timetable.parousiaByDayPeriod[dayIndex]?.[p] || []).includes(subId);
-                subSource = isDirectP ? 'parousia' : 'custom';
+                if (isEndokladikaSub(subId)) {
+                  subSource = 'parousia';
+                } else {
+                  const isDirectP = (timetable.parousiaByDayPeriod[dayIndex]?.[p] || []).includes(subId);
+                  subSource = isDirectP ? 'parousia' : 'custom';
+                }
               }
               rows.push({
                 rowKey,
@@ -7939,6 +7993,7 @@
           if (includeCurrentDay && dayIso === curDate) continue;
           const dayMonthKey = dayIso && dayIso.length >= 7 ? dayIso.slice(0, 7) : '';
           for (const a of list) {
+            if (isNonCountingAssignment(a)) continue;
             const tid =
               resolveTeacherIdFromName(a.teacherName, a.teacherId) ||
               (a.teacherName ? `ext:${a.teacherName}` : '');
@@ -7965,7 +8020,7 @@
           const curInWeek = Boolean(weekRange.start && curDate >= weekRange.start && curDate <= weekRange.end);
           let hasLiveSubs = false;
           for (const row of activeRows) {
-            if (!row.substituteId) continue;
+            if (!row.substituteId || isEndokladikaSub(row.substituteId)) continue;
             hasLiveSubs = true;
             const tid = row.substituteId;
             todayCounts[tid] = (todayCounts[tid] || 0) + 1;
@@ -8043,7 +8098,12 @@
       function getBusyTeachersInPeriod(allRows, row) {
         const busy = new Set();
         for (const r of allRows) {
-          if (r.rowKey !== row.rowKey && r.period === row.period && r.substituteId) {
+          if (
+            r.rowKey !== row.rowKey &&
+            r.period === row.period &&
+            r.substituteId &&
+            !isEndokladikaSub(r.substituteId)
+          ) {
             busy.add(r.substituteId);
           }
         }
@@ -8059,7 +8119,7 @@
           used.get(tid).add(p);
         };
         for (const r of allRows) {
-          if (r.rowKey === excludeRowKey || !r.substituteId) continue;
+          if (r.rowKey === excludeRowKey || !r.substituteId || isEndokladikaSub(r.substituteId)) continue;
           if (r.substituteSource === 'parousia') {
             add(r.substituteId, r.period);
           } else if (r.substituteSource === 'transfer' && r.transferFromPeriod) {
@@ -8336,9 +8396,7 @@
         const periodTimeHtml = periodTimeText
           ? `<div style="font-size:11px; font-weight:500; opacity:0.78; margin-top:2px; line-height:1.15; white-space:nowrap;">${escapeHtml(periodTimeText)}</div>`
           : '';
-        const subName = r.substituteId
-          ? timetable?.teachersMap[r.substituteId]?.short || r.substituteId
-          : '—';
+        const subName = getSubstituteDocLabel(r.substituteId);
         const roomDisplayText = (r.roomDisplay || '').trim();
         const roomLinesHtml = roomDisplayText
           ? roomDisplayText
@@ -8626,9 +8684,7 @@
                   };
                   const isNewGroup =
                     localPos > 0 && rows[idxs[localPos - 1]].period !== r.period;
-                  const subName = r.substituteId
-                    ? timetable?.teachersMap[r.substituteId]?.short || r.substituteId
-                    : '—';
+                  const subName = getSubstituteDocLabel(r.substituteId);
                   const roomDisplayText = (r.roomDisplay || '').trim();
                   const roomLinesHtml = roomDisplayText
                     ? roomDisplayText
@@ -8812,9 +8868,7 @@
                 };
                 const isNewGroup = localPos > 0 && rows[idxs[localPos - 1]].period !== r.period;
                 const topBorder = isNewGroup ? '1.5pt solid #8EA4BE' : '0.75pt solid #CBD5E1';
-                const subName = r.substituteId
-                  ? timetable?.teachersMap[r.substituteId]?.short || r.substituteId
-                  : '—';
+                const subName = getSubstituteDocLabel(r.substituteId);
                 const roomDisplayText = (r.roomDisplay || '').trim();
                 const roomLinesHtml = roomDisplayText
                   ? roomDisplayText
@@ -9737,9 +9791,7 @@
               const stdSpec = { pt: 0.75, color: '#CBD5E1' };
               const bottomSpec = isLastRow ? { none: true } : stdSpec;
 
-              const subName = r.substituteId
-                ? timetable?.teachersMap[r.substituteId]?.short || r.substituteId
-                : '—';
+              const subName = getSubstituteDocLabel(r.substituteId);
               const hasTransferLine = Boolean(
                 r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
               );
@@ -10706,6 +10758,26 @@
         });
         listEl.appendChild(clearBtn);
 
+        // Special non-counting intra-department substitution option (1st column only, before first teacher)
+        if (ctx.mode === 'parousia') {
+          const endoBtn = document.createElement('button');
+          endoBtn.type = 'button';
+          endoBtn.className = `custom-dd-item endokladika-opt${
+            ctx.selectedId === ENDOKLADIKA_SUB_ID ? ' selected' : ''
+          }`;
+          endoBtn.title = ENDOKLADIKA_MENU_LABEL;
+          endoBtn.innerHTML = `<span class="endokladika-main">${escapeHtml(ENDOKLADIKA_DOC_LABEL)}</span><span class="endokladika-hint">${escapeHtml(ENDOKLADIKA_MENU_HINT)}</span>`;
+          endoBtn.addEventListener('click', () => {
+            setRowAssignment(ctx.rowKey, {
+              substituteId: ENDOKLADIKA_SUB_ID,
+              substituteSource: 'parousia',
+              transferFromPeriod: null,
+            });
+            closeCustomSubPopover();
+          });
+          listEl.appendChild(endoBtn);
+        }
+
         if (!filtered.length) {
           const empty = document.createElement('div');
           empty.className = 'custom-dd-empty';
@@ -11219,9 +11291,10 @@
           // 3. Direct «Π» substitute popover dropdown (daily 1-8 schedule, green Π box, no search) + discreet right-aligned note button
           const tdSub = document.createElement('td');
           const parousiaCandidates = getEligibleSubstitutes(row, rows, state, coverageStats);
+          const isEndokladika = isParousiaActive && isEndokladikaSub(row.substituteId);
           const parousiaConflict =
-            isParousiaActive && !parousiaCandidates.some((c) => c.id === row.substituteId);
-          const parousiaTeacher = isParousiaActive ? timetable.teachersMap[row.substituteId] : null;
+            isParousiaActive && !isEndokladika && !parousiaCandidates.some((c) => c.id === row.substituteId);
+          const parousiaTeacher = isParousiaActive && !isEndokladika ? timetable.teachersMap[row.substituteId] : null;
 
           const parousiaTrigger = document.createElement('button');
           parousiaTrigger.type = 'button';
@@ -11242,7 +11315,10 @@
 
           const pLabelSpan = document.createElement('span');
           pLabelSpan.className = 'custom-dd-trigger-label';
-          if (isParousiaActive) {
+          if (isEndokladika) {
+            pLabelSpan.textContent = ENDOKLADIKA_DOC_LABEL;
+            parousiaTrigger.title = ENDOKLADIKA_MENU_LABEL;
+          } else if (isParousiaActive) {
             const pName = parousiaTeacher ? parousiaTeacher.short : row.substituteId;
             pLabelSpan.textContent = parousiaConflict ? `⚠ ${pName}` : pName;
             if (parousiaTeacher) {
@@ -11807,7 +11883,7 @@
 
         store.setState((draft) => {
           const rows = computeSubstitutionRows(draft.currentDay);
-          let hadLiveSubs = rows.some((r) => Boolean(r.substituteId));
+          let hadLiveSubs = rows.some((r) => Boolean(r.substituteId) && !isEndokladikaSub(r.substituteId));
           let liveStats = computeCoverageStats(draft, {
             includeCurrentDay: true,
             excludeCurrentDayHistorical: true,
@@ -11919,6 +11995,7 @@
         const flexRowsByPeriod = new Map(); // period -> Array<row>
 
         for (const r of rows) {
+          if (isEndokladikaSub(r.substituteId)) continue;
           const isLocked = Boolean(
             r.substituteId && (r.substituteSource === 'transfer' || r.substituteSource === 'custom')
           );
@@ -12032,6 +12109,7 @@
         const flexRows = [];
 
         for (const r of rows) {
+          if (isEndokladikaSub(r.substituteId)) continue;
           const isLocked = Boolean(
             r.substituteId && (r.substituteSource === 'transfer' || r.substituteSource === 'custom')
           );
@@ -13631,7 +13709,7 @@
 
         const assignedList = [];
         for (const r of rows) {
-          if (!r.substituteId) continue;
+          if (!r.substituteId || isEndokladikaSub(r.substituteId)) continue;
           const subT = timetable.teachersMap[r.substituteId];
           assignedList.push({
             period: r.period,
