@@ -10768,11 +10768,7 @@
           endoBtn.title = ENDOKLADIKA_MENU_LABEL;
           endoBtn.innerHTML = `<span class="endokladika-main">${escapeHtml(ENDOKLADIKA_DOC_LABEL)}</span><span class="endokladika-hint">${escapeHtml(ENDOKLADIKA_MENU_HINT)}</span>`;
           endoBtn.addEventListener('click', () => {
-            setRowAssignment(ctx.rowKey, {
-              substituteId: ENDOKLADIKA_SUB_ID,
-              substituteSource: 'parousia',
-              transferFromPeriod: null,
-            });
+            assignEndokladikaAndRebalancePeriod(ctx.rowKey);
             closeCustomSubPopover();
           });
           listEl.appendChild(endoBtn);
@@ -11830,6 +11826,139 @@
           }
           return draft;
         });
+      }
+
+      // Assigns «Αναπλήρωση ενδοκλαδικά» to targetRowKey and, if a real substitute was freed up,
+      // fairly rebalances the remaining direct-Π substitutes of the SAME period with minimal churn.
+      function assignEndokladikaAndRebalancePeriod(targetRowKey) {
+        ui.confirmClearDay = false;
+        const changes = [];
+        let rebalancedPeriod = null;
+
+        store.setState((draft) => {
+          const prevTarget = draft.currentDay.assignments[targetRowKey] || {
+            substituteId: '',
+            substituteSource: '',
+            transferFromPeriod: null,
+            note: '',
+            classNote: '',
+            subNote: '',
+            transferNote: '',
+            customNote: '',
+          };
+          const prevSubId = prevTarget.substituteId || '';
+          const subChanged =
+            prevSubId !== ENDOKLADIKA_SUB_ID || prevTarget.substituteSource !== 'parousia';
+          const nextTarget = {
+            ...prevTarget,
+            substituteId: ENDOKLADIKA_SUB_ID,
+            substituteSource: 'parousia',
+            transferFromPeriod: null,
+          };
+          if (subChanged) {
+            nextTarget.subNote = '';
+            nextTarget.transferNote = '';
+            nextTarget.customNote = '';
+          }
+          draft.currentDay.assignments[targetRowKey] = nextTarget;
+
+          // Only rebalance peer direct-Π substitutes of the same period when a real teacher was replaced
+          if (!prevSubId || isEndokladikaSub(prevSubId)) return draft;
+
+          const allRows = computeSubstitutionRows(draft.currentDay);
+          const targetRow = allRows.find((r) => r.rowKey === targetRowKey);
+          if (!targetRow) return draft;
+          rebalancedPeriod = targetRow.period;
+
+          const peerRows = allRows.filter(
+            (r) =>
+              r.rowKey !== targetRowKey &&
+              r.period === targetRow.period &&
+              r.substituteId &&
+              !isEndokladikaSub(r.substituteId) &&
+              r.substituteSource === 'parousia'
+          );
+          if (!peerRows.length) return draft;
+
+          // Compute exact baseline fairness stats with only peerRows cleared (preserving all other periods & locked rows)
+          const baseDraft = structuredClone(draft);
+          for (const pr of peerRows) {
+            if (baseDraft.currentDay.assignments[pr.rowKey]) {
+              baseDraft.currentDay.assignments[pr.rowKey] = {
+                ...baseDraft.currentDay.assignments[pr.rowKey],
+                substituteId: '',
+                substituteSource: '',
+                transferFromPeriod: null,
+              };
+            }
+          }
+          const baseRows = computeSubstitutionRows(baseDraft.currentDay);
+          const baseStats = computeCoverageStats(baseDraft, {
+            includeCurrentDay: true,
+            excludeCurrentDayHistorical: true,
+          });
+          const probeRow = baseRows.find((r) => r.rowKey === peerRows[0].rowKey);
+          if (!probeRow) return draft;
+
+          // Pool is sorted strictly fairly: 1) fewest annual -> 2) month -> 3) week -> 4) alphabetical
+          const pool = getEligibleSubstitutes(probeRow, baseRows, baseDraft, baseStats);
+          if (!pool.length) return draft;
+
+          const topK = pool.slice(0, peerRows.length);
+          const topKSet = new Set(topK.map((c) => c.id));
+
+          // Minimal churn: keep peer rows whose teacher is already in the fairest top-K set
+          const keptTeacherIds = new Set();
+          const rowsToReplace = [];
+          for (const pr of peerRows) {
+            if (topKSet.has(pr.substituteId) && !keptTeacherIds.has(pr.substituteId)) {
+              keptTeacherIds.add(pr.substituteId);
+            } else {
+              rowsToReplace.push(pr);
+            }
+          }
+
+          const replacementTeachers = topK.filter((c) => !keptTeacherIds.has(c.id));
+          for (let i = 0; i < rowsToReplace.length && i < replacementTeachers.length; i++) {
+            const pr = rowsToReplace[i];
+            const nextCand = replacementTeachers[i];
+            const prevRowEntry = draft.currentDay.assignments[pr.rowKey] || {
+              substituteId: '',
+              substituteSource: '',
+              transferFromPeriod: null,
+              note: '',
+              classNote: '',
+              subNote: '',
+              transferNote: '',
+              customNote: '',
+            };
+            const oldShort = timetable?.teachersMap[pr.substituteId]?.short || pr.substituteId;
+            draft.currentDay.assignments[pr.rowKey] = {
+              ...prevRowEntry,
+              substituteId: nextCand.id,
+              substituteSource: 'parousia',
+              transferFromPeriod: null,
+              subNote: '',
+              transferNote: '',
+              customNote: '',
+            };
+            changes.push({
+              classLabel: pr.classLabel,
+              oldShort,
+              newShort: nextCand.short,
+            });
+          }
+
+          return draft;
+        });
+
+        if (changes.length > 0 && rebalancedPeriod != null) {
+          const summary = changes.map((c) => `${c.classLabel} → ${c.newShort}`).join(', ');
+          showToast(
+            `Δίκαιη ενημέρωση ${rebalancedPeriod}ης ώρας: ${summary}.`,
+            'info'
+          );
+        }
       }
 
       // Keeps typing in note inputs responsive without losing focus by skipping table DOM rebuild
