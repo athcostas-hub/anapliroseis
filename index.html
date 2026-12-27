@@ -6507,6 +6507,11 @@
         const subGroupNames = Array.isArray(slot.subGroupNames) ? slot.subGroupNames : [];
         const subjectNorm = normalizeGreek(slot.subjectName || '');
 
+        // 0. Φυσική Αγωγή -> χωρίς αίθουσα, εμφανίζει «Φυσική Αγωγή» κάτω από την τάξη
+        if (subjectNorm.includes('ΦΥΣΙΚΗ ΑΓΩΓΗ')) {
+          return 'Φυσική Αγωγή';
+        }
+
         // 1. 2η Ξένη Γλώσσα -> αντιστοίχιση ανά (τάξη, εκπαιδευτικό)
         if (subjectNorm.includes('2Η ΞΕΝΗ') && absentTeacherShort && classShorts && classShorts.length) {
           const grades = new Set(classShorts.map((c) => String(c || '').trim().charAt(0)).filter(Boolean));
@@ -11461,7 +11466,8 @@
 
           const showSubjLine =
             row.subjectName &&
-            normalizeGreek(row.subjectName) !== normalizeGreek(row.classLabel);
+            normalizeGreek(row.subjectName) !== normalizeGreek(row.classLabel) &&
+            normalizeGreek(row.subjectName) !== normalizeGreek(row.roomDisplay || '');
           const classCellNodes = [classPrimary];
           if (row.roomDisplay) {
             const classRoomEl = document.createElement('div');
