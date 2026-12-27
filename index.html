@@ -2289,6 +2289,14 @@
         line-height: 1.2;
       }
 
+      .a4-endo-subject {
+        font-size: clamp(10.5px, 0.84vw, 12px);
+        font-weight: 600;
+        color: #334155;
+        margin-top: 2px;
+        line-height: 1.25;
+      }
+
       .a4-note-text {
         color: #1d4ed8;
         font-weight: 500;
@@ -6697,7 +6705,7 @@
       }
 
       const ENDOKLADIKA_SUB_ID = '__ENDOKLADIKA__';
-      const ENDOKLADIKA_DOC_LABEL = 'Αναπλήρωση ενδοκλαδικά';
+      const ENDOKLADIKA_DOC_LABEL = 'ΑΝΑΠΛΗΡΩΣΗ ΕΝΔΟΚΛΑΔΙΚΑ';
       const ENDOKLADIKA_MENU_HINT = "(δε προσμετρά σαν Αναπλήρωση 'Π')";
       const ENDOKLADIKA_MENU_LABEL = `${ENDOKLADIKA_DOC_LABEL} ${ENDOKLADIKA_MENU_HINT}`;
 
@@ -6714,7 +6722,10 @@
           typeof entryOrTeacherId === 'object' && entryOrTeacherId
             ? entryOrTeacherId.teacherName || ''
             : teacherName || '';
-        return id === ENDOKLADIKA_SUB_ID || String(name).trim() === ENDOKLADIKA_DOC_LABEL;
+        return (
+          id === ENDOKLADIKA_SUB_ID ||
+          normalizeGreek(name) === normalizeGreek(ENDOKLADIKA_DOC_LABEL)
+        );
       }
 
       function getSubstituteDocLabel(substituteId) {
@@ -7972,6 +7983,79 @@
         return (row.subNote || row.transferNote || row.customNote || '').trim();
       }
 
+      const SUBJECT_LOWER_ACCENTED_MAP = {
+        'ΦΥΣΙΚΗ': 'φυσική',
+        'ΜΑΘΗΜΑΤΙΚΑ': 'μαθηματικά',
+        'ΑΡΧΑΙΑ ΕΛΛΗΝΙΚΑ': 'αρχαία ελληνικά',
+        'ΝΕΟΕΛΛΗΝΙΚΗ ΓΛΩΣΣΑ': 'νεοελληνική γλώσσα',
+        'ΕΚΘΕΣΗ': 'έκθεση',
+        'ΝΕΑ ΕΛΛΗΝΙΚΑ': 'νέα ελληνικά',
+        'ΘΡΗΣΚΕΥΤΙΚΑ': 'θρησκευτικά',
+        'ΚΑΛΛΙΤΕΧΝΙΚΑ': 'καλλιτεχνικά',
+        'ΙΣΤΟΡΙΑ': 'ιστορία',
+        'ΒΙΟΛΟΓΙΑ': 'βιολογία',
+        'ΓΕΩΓΡΑΦΙΑ': 'γεωγραφία',
+        'ΚΟΙΝΩΝΙΚΗ ΠΟΛΙΤΙΚΗ ΑΓΩΓΗ': 'κοινωνική πολιτική αγωγή',
+        'ΠΛΗΡΟΦΟΡΙΚΗ': 'πληροφορική',
+        'ΠΛΗΡΟΦΟΡΙΚΗ ΠΡΟΣ.': 'πληροφορική προσ.',
+        'ΤΕΧΝΟΛΟΓΙΑ': 'τεχνολογία',
+        'ΕΙΣ. ΣΤΟΥΣ ΥΠΟΛΟΓΙΣΤΕΣ': 'εισ. στους υπολογιστές',
+        'ΑΛΓΕΒΡΑ': 'άλγεβρα',
+        'ΓΕΩΜΕΤΡΙΑ': 'γεωμετρία',
+        'ΦΙΛΟΣΟΦΙΑ': 'φιλοσοφία',
+        'ΧΗΜΕΙΑ': 'χημεία',
+        'ΜΑΘΗΜΑΤΙΚΑ ΠΡΟΣ.': 'μαθηματικά προσ.',
+        'ΦΥΣΙΚΗ ΠΡΟΣ.': 'φυσική προσ.',
+        'ΧΗΜΕΙΑ ΠΡΟΣ.': 'χημεία προσ.',
+        'ΑΡΧΑΙΑ ΠΡΟΣ.': 'αρχαία προσ.',
+        'ΛΑΤΙΝΙΚΑ ΠΡΟΣ.': 'λατινικά προσ.',
+        'ΙΣΤΟΡΙΑ ΠΡΟΣ.': 'ιστορία προσ.',
+        'ΒΙΟΛΟΓΙΑ ΠΡΟΣ.': 'βιολογία προσ.',
+        'ΟΙΚΟΝΟΜΙΑ': 'οικονομία',
+        'ΕΦΑΡΜΟΓΕΣ ΥΠΟΛΟΛΟΓΙΣΤΩΝ': 'εφαρμογές υπολογιστών',
+        'ΕΦΑΡΜΟΓΕΣ ΥΠΟΛΟΓΙΣΤΩΝ': 'εφαρμογές υπολογιστών',
+        'ΠΟΛΙΤΙΚΗ ΠΑΙΔΕΙΑ': 'πολιτική παιδεία',
+        'ΟΙΚΙΑΚΗ ΟΙΚΟΝΟΜΙΑ': 'οικιακή οικονομία',
+        'ΜΟΥΣΙΚΗ': 'μουσική',
+        'ΑΓΓΛΙΚΑ': 'αγγλικά',
+        '2Η ΞΕΝΗ ΓΛΩΣΣΑ': '2η ξένη γλώσσα',
+        'ΦΥΣΙΚΗ ΑΓΩΓΗ': 'φυσική αγωγή',
+        'ΕΠΙΛΟΓΗ': 'επιλογή',
+        'ΕΜΒΑΘΥΝΣΗ': 'εμβάθυνση',
+        'ΔΗΜΟΤΙΚΟ': 'δημοτικό',
+        'ΔΡΑΣΤΗΡΙΟΤΗΤΑ': 'δραστηριότητα',
+        'ΚΛΑΔΟΣ': 'κλάδος',
+        'ΜΟΡΦΩΤΙΚΕΣ': 'μορφωτικές',
+        'ΣΥΝΕΔΡΙΑΣΗ ΔΗΜΟΤΙΚΟΥ': 'συνεδρίαση δημοτικού',
+        'ΟΜΙΛΟΣ Α': 'όμιλος α',
+        'ΟΜΙΛΟΣ Β': 'όμιλος β',
+        'ΕΥΕΛΙΚΤΗ ΖΩΝΗ': 'ευέλικτη ζώνη',
+        'ΟΙΚΟΝΟΜΙΚΑ': 'οικονομικά',
+        'ΣΥΝΕΔΡΙΑΣΗ': 'συνεδρίαση',
+        'ΟΜΙΛΟΣ ΕΠΙΧΕΙΡΗΜΑΤΙΚΟΤΗΤΑ': 'όμιλος επιχειρηματικότητα',
+        'ΣΥΜΒΟΥΛΟΙ': 'σύμβουλοι',
+        'Ι.Β.': 'Ι.Β.',
+        'Σ.Ε.Π.': 'Σ.Ε.Π.',
+      };
+
+      function toGreekTitleCaseWords(text) {
+        return String(text || '')
+          .split(' ')
+          .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+          .join(' ');
+      }
+
+      function getEndokladikaSubjectText(row) {
+        if (!row || !isEndokladikaSub(row.substituteId)) return '';
+        const cleaned = String(row.subjectName || '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!cleaned) return '';
+        const key = normalizeGreek(cleaned).toUpperCase();
+        const base = SUBJECT_LOWER_ACCENTED_MAP[key] || cleaned.toLocaleLowerCase('el-GR');
+        return toGreekTitleCaseWords(base);
+      }
+
       function getSchoolWeekRange(isoDate) {
         if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return { start: '', end: '' };
         const [y, m, d] = isoDate.split('-').map(Number);
@@ -8503,6 +8587,10 @@
           r.substituteId && r.substituteSource === 'custom'
             ? `<div style="font-size:11.5px; font-weight:600; color:#DC2626; margin-top:2px; line-height:1.2;">(Έκτακτη αναπλήρωση)</div>`
             : '';
+        const endoSubjectText = getEndokladikaSubjectText(r);
+        const endoSubjectHtml = endoSubjectText
+          ? `<div style="font-size:12px; font-weight:600; color:#334155; margin-top:2px; line-height:1.25;">${escapeHtml(endoSubjectText)}</div>`
+          : '';
         const subNoteText = getActiveSubNoteText(r);
         const subNoteHtml = subNoteText
           ? `<div style="font-size:12.5px; font-weight:600; color:#1D4ED8; margin-top:2px; line-height:1.25; white-space:pre-line;">${escapeHtml(subNoteText)}</div>`
@@ -8516,7 +8604,7 @@
           <tr style="background:${pCol.wordBg};">
             <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; border:1px solid #D5E0EE; border-left:none; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 5px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; box-sizing:border-box;"><div>${r.period}η</div>${periodTimeHtml}</td>
             <td style="width:${widths.cls}; color:#0F172A; border:1px solid #D5E0EE; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:center; font-weight:700; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(r.classLabel)}${classRoomHtml}${classNoteHtml}</td>
-            <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #D5E0EE; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(subName)}${subTransferNote}${subCustomNote}${subNoteHtml}</td>
+            <td style="width:${widths.sub}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:1px solid #D5E0EE; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:center; font-weight:${r.substituteId ? '700' : '400'}; font-size:15px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${escapeHtml(subName)}${endoSubjectHtml}${subTransferNote}${subCustomNote}${subNoteHtml}</td>
             <td style="width:${widths.note}; background:${pCol.wordBg}; border:1px solid #D5E0EE; border-right:none; border-top:${topBorder}; border-bottom:${bottomBorder}; padding:8px 9px; text-align:left; font-size:14.5px; vertical-align:middle; overflow-wrap:break-word; word-break:break-word; box-sizing:border-box;">${noteHtml}</td>
           </tr>
         `;
@@ -8791,6 +8879,10 @@
                     r.substituteId && r.substituteSource === 'custom'
                       ? `<div class="a4-transfer-note">(Έκτακτη αναπλήρωση)</div>`
                       : '';
+                  const endoSubjectText = getEndokladikaSubjectText(r);
+                  const endoSubjectHtml = endoSubjectText
+                    ? `<div class="a4-endo-subject">${escapeHtml(endoSubjectText)}</div>`
+                    : '';
                   const subNoteText = getActiveSubNoteText(r);
                   const subNoteHtml = subNoteText
                     ? `<div class="a4-class-note">${escapeHtml(subNoteText)}</div>`
@@ -8807,7 +8899,7 @@
                     <tr class="${isNewGroup ? 'period-group-start' : ''}" style="background:${pCol.wordBg};">
                       <td style="width:${widths.period}; background:${pCol.wordPeriodBg}; color:${pCol.wordPeriodText}; font-weight:700; text-align:center; padding-left:4px; padding-right:4px;"><div>${r.period}η</div>${periodTimeHtml}</td>
                       <td style="width:${widths.cls}; font-weight:700; color:#0F172A; text-align:center;">${escapeHtml(r.classLabel)}${classRoomHtml}${classNoteHtml}</td>
-                      <td style="width:${widths.sub}; font-weight:${r.substituteId ? '700' : '400'}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; text-align:center;">${escapeHtml(subName)}${subTransferNote}${subCustomNote}${subNoteHtml}</td>
+                      <td style="width:${widths.sub}; font-weight:${r.substituteId ? '700' : '400'}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; text-align:center;">${escapeHtml(subName)}${endoSubjectHtml}${subTransferNote}${subCustomNote}${subNoteHtml}</td>
                       <td style="width:${widths.note}; background:${pCol.wordBg}; text-align:left;">${noteHtml}</td>
                     </tr>
                   `;
@@ -8975,6 +9067,10 @@
                   r.substituteId && r.substituteSource === 'custom'
                     ? `<div style="font-size:9.5pt; font-weight:bold; color:#DC2626; margin-top:2pt; line-height:1.2;">(Έκτακτη αναπλήρωση)</div>`
                     : '';
+                const endoSubjectText = getEndokladikaSubjectText(r);
+                const endoSubjectHtml = endoSubjectText
+                  ? `<div style="font-size:10pt; font-weight:bold; color:#334155; margin-top:2pt; line-height:1.25;">${escapeHtml(endoSubjectText)}</div>`
+                  : '';
                 const subNoteText = getActiveSubNoteText(r);
                 const subNoteHtml = subNoteText
                   ? `<div style="font-size:10.5pt; font-weight:bold; color:#1D4ED8; margin-top:2pt; line-height:1.25;">${escapeHtml(subNoteText).replace(/\n/g, '<br/>')}</div>`
@@ -8997,7 +9093,7 @@
                       ${escapeHtml(r.classLabel)}${classRoomHtml}${classNoteHtml}
                     </td>
                     <td style="width:${wCm.sub}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; color:${r.substituteId ? '#0F172A' : '#94A3B8'}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:center; font-weight:${r.substituteId ? 'bold' : 'normal'}; font-size:12.5pt; vertical-align:middle;">
-                      ${escapeHtml(subName)}${subTransferNote}${subCustomNote}${subNoteHtml}
+                      ${escapeHtml(subName)}${endoSubjectHtml}${subTransferNote}${subCustomNote}${subNoteHtml}
                     </td>
                     <td style="width:${wCm.note}; background-color:${pCol.wordBg}; mso-shading:${pCol.wordBg}; border:0.75pt solid #CBD5E1; border-top:${topBorder}; padding:6.5pt 7pt; text-align:left; font-size:12pt; vertical-align:middle;">
                       ${noteCell}
@@ -9879,6 +9975,7 @@
                 r.substituteId && r.substituteSource === 'transfer' && r.transferFromPeriod
               );
               const hasCustomLine = Boolean(r.substituteId && r.substituteSource === 'custom');
+              const endoSubjectText = getEndokladikaSubjectText(r);
               const subNoteText = getActiveSubNoteText(r);
               const roomDisplayText = (r.roomDisplay || '').trim();
               const roomLines = roomDisplayText
@@ -9894,7 +9991,11 @@
                 roomLines.reduce((sum, part) => sum + (part.length > 26 ? 1.35 : 0.8), 0) +
                 (classNoteText ? 0.9 : 0);
               const subLines =
-                1 + (hasTransferLine ? 0.85 : 0) + (hasCustomLine ? 0.85 : 0) + (subNoteText ? 0.9 : 0);
+                1 +
+                (endoSubjectText ? 0.85 : 0) +
+                (hasTransferLine ? 0.85 : 0) +
+                (hasCustomLine ? 0.85 : 0) +
+                (subNoteText ? 0.9 : 0);
               const noteLines = noteText ? Math.max(1, Math.ceil(noteText.length / noteCharsPerLine)) : 1;
               const maxLines = Math.max(periodLines, clsLines, subLines, noteLines);
               estTableHeightPt += Math.max(27, Math.round(maxLines * 15 + 14));
@@ -9968,6 +10069,18 @@
                   { align: 'center' }
                 ),
               ];
+              if (endoSubjectText) {
+                subParas.push(
+                  docxParagraphXml(
+                    docxRunXml(endoSubjectText, {
+                      bold: true,
+                      color: '#334155',
+                      sizePt: 10,
+                    }),
+                    { align: 'center', spaceBefore: 30 }
+                  )
+                );
+              }
               if (hasTransferLine) {
                 subParas.push(
                   docxParagraphXml(
