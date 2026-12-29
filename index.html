@@ -2,7 +2,7 @@
 <html lang="el">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-visual" />
     <title>Αναπληρώσεις — Εκπαιδευτήρια Γείτονα</title>
     <meta
       name="description"
@@ -4420,11 +4420,14 @@
       ====================================================================== */
       .mobile-bottom-nav,
       .mobile-sheet-backdrop,
-      .mobile-dd-close-btn {
+      .mobile-dd-close-btn,
+      .mobile-note-box,
+      .mobile-note-input,
+      .mobile-note-actions {
         display: none;
       }
 
-      @media (max-width: 680px) and (orientation: portrait) {
+      @media (max-width: 600px), (max-width: 680px) and (orientation: portrait) {
         :root {
           --ui-scale: 1 !important;
         }
@@ -4566,18 +4569,58 @@
 
         .absent-adder {
           display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          grid-template-columns: repeat(12, minmax(0, 1fr));
           gap: 10px 8px;
           align-items: end;
         }
 
-        .absent-adder > .field:first-child,
-        .absent-adder > .teacher-picker-field,
-        .absent-adder > .absent-hours-field,
-        .absent-adder > .absent-note-field {
-          grid-column: 1 / -1;
+        .absent-adder > .field:first-child {
+          grid-column: 1 / span 4;
+          grid-row: 1;
+          position: relative;
           width: 100%;
           min-width: 0;
+        }
+
+        .absent-adder > .teacher-picker-field {
+          grid-column: 5 / span 8;
+          grid-row: 1;
+          width: 100%;
+          min-width: 0;
+        }
+
+        .absent-adder > .absent-hours-field {
+          grid-column: 1 / span 7;
+          grid-row: 2;
+          width: 100%;
+          min-width: 0;
+        }
+
+        .absent-adder > .absent-note-field {
+          grid-column: 8 / span 5;
+          grid-row: 2;
+          width: 100%;
+          min-width: 0;
+        }
+
+        .absent-adder > .absent-note-field.is-note-editing {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          z-index: 6;
+          padding: 8px;
+          gap: 8px;
+          border-radius: 12px;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-strong);
+          box-shadow: 0 10px 26px rgba(2, 6, 23, 0.35);
+        }
+
+        html[data-theme-mode="light"] .absent-adder > .absent-note-field.is-note-editing {
+          box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+        }
+
+        .absent-adder:has(.absent-note-field.is-note-editing) > .absent-hours-field {
+          visibility: hidden;
         }
 
         .absent-adder .field {
@@ -4585,49 +4628,128 @@
         }
 
         .absent-adder .field-label {
-          font-size: 12px;
+          font-size: 11.5px;
           font-weight: 600;
+          line-height: 1.3;
           margin-bottom: 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .absent-adder > .field:first-child .field-label {
+          padding-right: 40px;
         }
 
         .absent-adder .date-combo {
           display: flex;
           align-items: stretch;
           width: 100%;
-          min-height: 44px;
-          height: 44px;
+          min-height: 42px;
+          height: 42px;
           border-radius: 10px;
           overflow: hidden;
         }
 
         .absent-adder .date-combo-input {
           flex: 1 1 auto;
-          width: auto;
+          width: 100%;
           min-width: 0;
           height: 100%;
           min-height: 0;
-          font-size: 16px;
-          padding: 0 10px;
+          font-size: 12px;
+          padding: 0 4px;
         }
 
         .absent-adder .date-weekday {
-          flex: 0 0 auto;
-          min-width: 96px;
-          padding: 0 12px;
-          font-size: 13.5px;
+          position: absolute;
+          top: 0;
+          right: 0;
+          min-width: 0;
+          height: auto;
+          padding: 0;
+          font-size: 10px;
+          font-weight: 700;
+          line-height: 1.3;
+          background: transparent !important;
+          border: none !important;
+          border-left: none !important;
+          color: var(--accent);
           display: inline-flex;
           align-items: center;
-          justify-content: center;
+          justify-content: flex-end;
+          pointer-events: none;
         }
 
-        .absent-adder .select,
+        .absent-adder .date-weekday.weekend {
+          color: var(--danger);
+        }
+
+        .absent-adder .select {
+          min-height: 42px;
+          height: 42px;
+          font-size: 14px;
+          width: 100%;
+          border-radius: 10px;
+          padding: 0 8px;
+        }
+
         .absent-adder .input {
-          min-height: 44px;
-          height: 44px;
+          min-height: 42px;
+          height: 42px;
           font-size: 16px;
           width: 100%;
           border-radius: 10px;
+          padding: 0 8px;
+        }
+
+        .absent-adder .absent-note-field .input {
+          border-radius: 999px;
+          border: 1px dashed var(--border-strong);
+          background: rgba(255, 255, 255, 0.05);
+          text-align: center;
+          transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        html[data-theme-mode="light"] .absent-adder .absent-note-field .input {
+          background: rgba(15, 23, 42, 0.03);
+        }
+
+        .absent-adder .absent-note-field .input::placeholder {
+          font-size: 11.5px;
+          color: var(--text-muted);
+        }
+
+        .absent-adder .absent-note-field .input.has-note {
+          border-style: solid;
+          border-radius: 10px;
+          border-color: var(--border-strong);
+          background: var(--bg-surface-2);
+          color: var(--text-primary);
+          font-weight: 600;
+          text-align: left;
+          font-size: 13px;
+        }
+
+        .absent-adder .absent-note-field.is-note-editing .input {
+          width: 100%;
+          height: 40px;
+          min-height: 40px;
           padding: 0 12px;
+          border-style: solid;
+          border-radius: 10px;
+          border-color: var(--accent);
+          background: var(--bg-input);
+          color: var(--text-primary);
+          font-size: 16px;
+          font-weight: 500;
+          text-align: left;
+          outline: none;
+          box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .absent-adder .absent-note-field.is-note-editing .mobile-note-actions {
+          display: flex;
         }
 
         .absent-adder .hours-controls {
@@ -4638,9 +4760,9 @@
         .absent-adder .mode-toggle {
           display: grid;
           grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-          gap: 4px;
+          gap: 3px;
           width: 100%;
-          height: 44px;
+          height: 42px;
           padding: 3px;
           border-radius: 10px;
           align-items: stretch;
@@ -4653,28 +4775,41 @@
           width: 100%;
           height: 100%;
           min-height: 0;
-          padding: 0 10px;
+          padding: 0 4px;
           border-radius: 7px;
-          font-size: 13.5px;
+          font-size: 11.5px;
           font-weight: 600;
           text-align: center;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .absent-adder #btn-add-absent {
+          grid-column: 1 / span 6;
+          grid-row: 3;
+        }
+
+        .absent-adder #btn-clear-all-absents {
+          grid-column: 7 / span 6;
+          grid-row: 3;
         }
 
         .absent-adder #btn-add-absent,
         .absent-adder #btn-clear-all-absents {
           width: 100%;
           min-width: 0;
-          min-height: 44px;
-          height: 44px;
-          border-radius: 10px;
-          font-size: 14px;
+          min-height: 36px;
+          height: 36px;
+          border-radius: 9px;
+          font-size: 13.5px;
           font-weight: 700;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           gap: 6px;
-          padding: 0 12px;
-          margin-top: 2px;
+          padding: 0 10px;
+          margin-top: 0;
           white-space: nowrap;
         }
 
@@ -4884,23 +5019,28 @@
 
         table.data-table.subs-table tbody tr {
           display: grid;
-          grid-template-columns: 44px minmax(0, 1fr) auto;
+          grid-template-columns: 46px minmax(0, 1fr);
           grid-template-areas:
-            'period cls note'
-            'sub sub sub'
-            'transfer transfer transfer'
-            'custom custom custom';
-          gap: 8px 10px;
+            'period cls'
+            'sub sub'
+            'transfer transfer'
+            'custom custom'
+            'note note';
+          gap: 6px 8px;
           width: 100%;
           max-width: 100%;
           min-width: 0;
-          padding: 12px;
+          padding: 10px 11px;
           margin-bottom: 10px;
           border: 1px solid var(--border-strong);
           border-radius: 14px;
           background: var(--bg-surface);
           box-shadow: 0 4px 14px rgba(2, 6, 23, 0.16);
           box-sizing: border-box;
+        }
+
+        table.data-table.subs-table tbody tr:has(td:nth-child(2).is-note-editing) > td:nth-child(1) {
+          visibility: hidden;
         }
 
         table.data-table.subs-table tbody tr:hover {
@@ -4918,69 +5058,162 @@
           box-sizing: border-box;
         }
 
-        table.subs-table tbody td:nth-child(1) {
+        table.data-table.subs-table tbody td:nth-child(1) {
           grid-area: period;
-          align-self: start;
-          padding-top: 2px;
+          align-self: stretch;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0 7px 0 0;
+          border-right: 1px solid var(--border-subtle) !important;
         }
 
         table.subs-table tbody td:nth-child(1) .period-badge {
-          width: 42px;
-          min-height: 36px;
+          width: 38px;
+          min-height: 30px;
           justify-content: center;
-          font-size: 14px;
+          gap: 4px;
+          font-size: 13.5px;
         }
 
-        table.subs-table tbody td:nth-child(2) {
+        table.data-table.subs-table tbody td:nth-child(2) {
           grid-area: cls;
-          align-self: start;
+          align-self: center;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto auto;
+          align-items: baseline;
+          column-gap: 6px;
+          row-gap: 1px;
+        }
+
+        table.data-table.subs-table tbody td:nth-child(2).is-note-editing {
+          grid-column: 1 / -1;
+          grid-row: 1;
+          z-index: 6;
+          width: 100%;
+        }
+
+        table.data-table.subs-table tbody td:nth-child(2).is-note-editing > :not(.class-note-wrap) {
+          visibility: hidden;
         }
 
         table.subs-table tbody td:nth-child(2) .class-primary {
-          font-size: 15px;
-          line-height: 1.25;
+          grid-column: 1 / 3;
+          font-size: 14.5px;
+          line-height: 1.2;
         }
 
-        table.subs-table tbody td:nth-child(2) .class-room,
-        table.subs-table tbody td:nth-child(2) .class-subject,
+        table.subs-table tbody td:nth-child(2) .class-room {
+          grid-column: 1 / 3;
+          font-size: 11.5px;
+          line-height: 1.2;
+          margin-top: 1px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        table.data-table.subs-table tbody td:nth-child(2):not(:has(.class-subject)) .class-room {
+          grid-column: 1;
+        }
+
+        table.subs-table tbody td:nth-child(2) .class-subject {
+          grid-column: 1;
+          font-size: 11.5px;
+          line-height: 1.2;
+          margin-top: 1px;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
         table.subs-table tbody td:nth-child(2) .class-absent {
-          font-size: 12.5px;
-          line-height: 1.35;
+          grid-column: 2;
+          justify-self: end;
+          text-align: right;
+          display: inline-flex;
+          align-items: baseline;
+          justify-content: flex-end;
+          gap: 3px;
+          font-size: 11.5px;
+          line-height: 1.2;
+          margin-top: 1px;
+          max-width: 100%;
+          min-width: 0;
+          overflow: hidden;
+          white-space: nowrap;
+        }
+
+        table.subs-table tbody td:nth-child(2) .class-absent-label {
+          display: inline;
+          font-size: 11px;
+          flex-shrink: 0;
+        }
+
+        table.subs-table tbody td:nth-child(2) .class-absent-name {
+          display: inline;
+          font-size: 11.5px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         table.subs-table tbody td:nth-child(2) .class-note-wrap {
-          margin-top: 6px;
+          grid-column: 3;
+          grid-row: 1 / span 2;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          justify-self: end;
+          align-self: center;
+          margin: 0 0 0 4px;
+        }
+
+        table.data-table.subs-table tbody td:nth-child(2):has(.class-room):has(.class-subject) .class-note-wrap {
+          grid-row: 1 / span 3;
         }
 
         table.subs-table tbody td:nth-child(2) .class-note-btn {
-          min-height: 32px;
-          padding: 4px 10px;
-          font-size: 12px;
+          display: none !important;
         }
 
-        table.subs-table tbody td:nth-child(6) {
+        table.subs-table tbody td:nth-child(2) .class-note-wrap.is-note-editing,
+        table.subs-table tbody td:nth-child(2) .class-note-wrap:focus-within {
+          grid-column: 1 / -1;
+          grid-row: 1 / span 4;
+          z-index: 6;
+          width: 100%;
+          justify-self: stretch;
+          margin-left: 0;
+        }
+
+        table.data-table.subs-table tbody td:nth-child(6) {
           grid-area: note;
-          width: auto;
-          align-self: start;
-          text-align: right;
+          width: 100%;
+          padding-top: 8px;
+          border-top: 1px solid var(--border-subtle) !important;
+          text-align: left;
         }
 
         table.subs-table tbody td:nth-child(6) .note-trigger {
-          min-height: 36px;
-          padding: 0 10px;
-          font-size: 12px;
-          max-width: 108px;
+          display: none !important;
+        }
+
+        table.subs-table tbody td:nth-child(6) .mobile-note-box {
+          width: 100%;
         }
 
         /* Substitute Slot Sections (Direct Π, Transfer Π, Custom Π) */
-        table.subs-table tbody td:nth-child(3),
-        table.subs-table tbody td:nth-child(4),
-        table.subs-table tbody td:nth-child(5) {
+        table.data-table.subs-table tbody td:nth-child(3),
+        table.data-table.subs-table tbody td:nth-child(4),
+        table.data-table.subs-table tbody td:nth-child(5) {
           padding-top: 8px;
           border-top: 1px solid var(--border-subtle) !important;
-          display: flex;
-          flex-direction: column;
-          gap: 5px;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+          gap: 5px 8px;
         }
 
         table.subs-table tbody td:nth-child(3) {
@@ -4998,6 +5231,7 @@
         table.subs-table tbody td:nth-child(3)::before,
         table.subs-table tbody td:nth-child(4)::before,
         table.subs-table tbody td:nth-child(5)::before {
+          grid-column: 1 / -1;
           font-size: 11px;
           font-weight: 700;
           letter-spacing: 0.02em;
@@ -5019,24 +5253,172 @@
         }
 
         table.subs-table .custom-dd-trigger {
+          grid-column: 1;
+          grid-row: 2;
           width: 100%;
-          min-height: 44px;
-          height: 44px;
-          padding: 0 12px;
-          font-size: 14px;
+          min-width: 0;
+          min-height: 38px;
+          height: 38px;
+          padding: 0 10px;
+          font-size: 13.5px;
           border-radius: 10px;
         }
 
         table.subs-table .sub-note-wrap {
+          grid-column: 2;
+          grid-row: 2;
           display: flex;
           justify-content: flex-end;
+          align-items: center;
+          justify-self: end;
           margin-top: 0;
         }
 
+        table.subs-table .sub-note-wrap.is-note-editing,
+        table.subs-table .sub-note-wrap:focus-within {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          z-index: 6;
+          width: 100%;
+          justify-self: stretch;
+        }
+
         table.subs-table .sub-note-btn {
-          min-height: 32px;
-          padding: 4px 10px;
-          font-size: 12px;
+          display: none !important;
+        }
+
+        /* Inline native text inputs + Καθαρισμός / OK action bar on mobile portrait */
+        .mobile-note-actions {
+          display: none;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 8px;
+          width: 100%;
+        }
+
+        .mobile-note-actions .btn {
+          min-height: 36px;
+          height: 36px;
+          padding: 0 14px;
+          font-size: 13px;
+          font-weight: 600;
+          border-radius: 8px;
+        }
+
+        table.subs-table .mobile-note-box {
+          display: flex;
+          flex-direction: column;
+          width: 104px;
+          min-width: 0;
+        }
+
+        table.subs-table .mobile-note-box.is-editing {
+          width: 100%;
+          padding: 8px;
+          gap: 8px;
+          border-radius: 12px;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-strong);
+          box-shadow: 0 10px 26px rgba(2, 6, 23, 0.35);
+        }
+
+        html[data-theme-mode="light"] table.subs-table .mobile-note-box.is-editing {
+          box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+        }
+
+        table.subs-table .mobile-note-box.is-editing .mobile-note-actions {
+          display: flex;
+        }
+
+        table.subs-table .mobile-note-input {
+          display: block;
+          width: 100%;
+          min-height: 36px;
+          height: 36px;
+          padding: 0 8px;
+          border-radius: 999px;
+          border: 1px dashed var(--border-strong);
+          background: rgba(255, 255, 255, 0.05);
+          color: var(--text-primary);
+          font-family: inherit;
+          font-size: 16px;
+          font-weight: 500;
+          text-align: center;
+          box-sizing: border-box;
+          transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        table.subs-table .sub-note-wrap .mobile-note-input {
+          height: 38px;
+          min-height: 38px;
+        }
+
+        table.subs-table .mobile-note-input::placeholder {
+          font-size: 11.5px;
+          color: var(--text-muted);
+        }
+
+        table.subs-table .mobile-note-input.has-note {
+          border-style: solid;
+          border-radius: 8px;
+          border-color: var(--border-strong);
+          background: var(--bg-surface-2);
+          color: var(--text-primary);
+          font-weight: 600;
+          text-align: left;
+          font-size: 13px;
+        }
+
+        table.subs-table .mobile-note-input.is-class-note.has-note {
+          border-color: rgba(59, 130, 246, 0.72);
+          background: rgba(59, 130, 246, 0.16);
+          color: #93c5fd;
+        }
+
+        table.subs-table .mobile-note-input.is-row-note.has-note {
+          border-color: rgba(250, 204, 21, 0.72);
+          background: rgba(250, 204, 21, 0.16);
+          color: #fef08a;
+        }
+
+        html[data-theme-mode="light"] table.subs-table .mobile-note-input {
+          background: rgba(15, 23, 42, 0.03);
+        }
+
+        html[data-theme-mode="light"] table.subs-table .mobile-note-input.is-class-note.has-note {
+          border-color: rgba(29, 78, 216, 0.55);
+          background: rgba(59, 130, 246, 0.12);
+          color: #1d4ed8;
+        }
+
+        html[data-theme-mode="light"] table.subs-table .mobile-note-input.is-row-note.has-note {
+          border-color: rgba(202, 138, 4, 0.65);
+          background: rgba(250, 204, 21, 0.22);
+          color: #854d0e;
+        }
+
+        table.subs-table .mobile-note-box.is-editing .mobile-note-input,
+        table.subs-table .mobile-note-input:focus {
+          width: 100%;
+          max-width: none;
+          height: 40px;
+          min-height: 40px;
+          padding: 0 12px;
+          border-style: solid;
+          border-radius: 10px;
+          border-color: var(--accent);
+          background: var(--bg-input);
+          color: var(--text-primary);
+          font-size: 16px;
+          font-weight: 500;
+          text-align: left;
+          outline: none;
+          box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        table.subs-table .sub-hint.warn {
+          grid-column: 1 / -1;
+          grid-row: 3;
         }
 
         /* Word / PDF Preview Tab Layout on Mobile Portrait */
@@ -5278,7 +5660,7 @@
           position: fixed !important;
           left: 12px !important;
           right: 12px !important;
-          top: 10dvh !important;
+          top: 12px !important;
           bottom: auto !important;
           width: auto !important;
           max-width: none !important;
@@ -5748,7 +6130,7 @@
                     </div>
                   </div>
 
-                  <div class="field absent-note-field">
+                  <div class="field absent-note-field" id="absent-note-field">
                     <label class="field-label" for="input-absent-note">Σημείωση απόντα</label>
                     <input
                       type="text"
@@ -5757,6 +6139,22 @@
                       placeholder="π.χ. Άδεια, εκδρομή…"
                       aria-label="Σημείωση απόντα"
                     />
+                    <div class="mobile-note-actions" aria-label="Ενέργειες σημείωσης απόντα">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-ghost mobile-note-clear-btn"
+                        id="btn-absent-note-clear"
+                      >
+                        Καθαρισμός
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary mobile-note-ok-btn"
+                        id="btn-absent-note-ok"
+                      >
+                        OK
+                      </button>
+                    </div>
                   </div>
 
                   <button type="button" class="btn btn-primary" id="btn-add-absent">
@@ -7797,6 +8195,50 @@
           subjects
         );
 
+        // Determine each teacher's school scope ('gymnasio' | 'lykeio' | 'both') and exact taught classes/subgroups
+        const teacherSchoolFlags = {};
+        const teacherTaughtClasses = {};
+        for (const t of teachersList) {
+          teacherSchoolFlags[t.id] = { gym: false, lyk: false };
+          teacherTaughtClasses[t.id] = new Set();
+        }
+        for (const lesson of Object.values(lessons)) {
+          if (lesson.subjectid === parousiaSubjectId || !lesson.classids.length) continue;
+          let hasGym = false;
+          let hasLyk = false;
+          const lessonClassShorts = [];
+          for (const cid of lesson.classids) {
+            const cShort = String(classes[cid]?.short || '').trim();
+            if (cShort) lessonClassShorts.push(cShort);
+            if (/^[αβγ]/.test(cShort)) hasGym = true;
+            if (/^[ΑΒΓ]/.test(cShort)) hasLyk = true;
+          }
+          const lessonSubGroups = [
+            ...new Set(
+              lesson.groupids
+                .map((gid) => groups[gid])
+                .filter((g) => g && !g.entireclass && g.name)
+                .map((g) => g.name)
+            ),
+          ];
+          const taughtKey = getRowTaughtClassKey(lessonClassShorts, lessonSubGroups);
+          if (!hasGym && !hasLyk && !taughtKey) continue;
+          for (const tid of lesson.teacherids) {
+            const flags = teacherSchoolFlags[tid];
+            if (!flags) continue;
+            if (hasGym) flags.gym = true;
+            if (hasLyk) flags.lyk = true;
+            if (taughtKey) teacherTaughtClasses[tid].add(taughtKey);
+          }
+        }
+        const teacherSchoolScope = {};
+        for (const t of teachersList) {
+          const f = teacherSchoolFlags[t.id];
+          if (f.gym && !f.lyk) teacherSchoolScope[t.id] = 'gymnasio';
+          else if (f.lyk && !f.gym) teacherSchoolScope[t.id] = 'lykeio';
+          else teacherSchoolScope[t.id] = 'both';
+        }
+
         return {
           sourceName,
           periods,
@@ -7809,6 +8251,8 @@
           dailyScheduleByTeacherDay,
           lessonsByTeacherDayPeriod,
           ekthesiRoomsByGradeTeacher,
+          teacherSchoolScope,
+          teacherTaughtClasses,
         };
       }
 
@@ -10599,7 +11043,8 @@
 
       function isMobilePortraitView() {
         return Boolean(
-          window.matchMedia && window.matchMedia('(max-width: 680px) and (orientation: portrait)').matches
+          window.matchMedia &&
+            window.matchMedia('(max-width: 600px), (max-width: 680px) and (orientation: portrait)').matches
         );
       }
 
@@ -10756,7 +11201,11 @@
         if (ta) {
           ta.value = currentText;
           autoGrow();
-          ta.focus();
+          try {
+            ta.focus({ preventScroll: true });
+          } catch (_) {
+            ta.focus();
+          }
           ta.setSelectionRange(ta.value.length, ta.value.length);
 
           ta.addEventListener('input', (e) => {
@@ -10898,7 +11347,11 @@
         if (ta) {
           ta.value = currentNote;
           autoGrow();
-          ta.focus();
+          try {
+            ta.focus({ preventScroll: true });
+          } catch (_) {
+            ta.focus();
+          }
           ta.setSelectionRange(ta.value.length, ta.value.length);
 
           ta.addEventListener('input', (e) => {
@@ -11417,6 +11870,126 @@
 
         const tbody = table.querySelector('tbody');
 
+        const createMobileInlineNoteInput = (row, field, desktopBtn, ariaLabel, options = {}) => {
+          const variant = options.variant || 'sub';
+          const placeholder = options.placeholder || '+ Σημείωση';
+
+          const box = document.createElement('div');
+          box.className = 'mobile-note-box';
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          const variantClass =
+            variant === 'row' ? ' is-row-note' : variant === 'class' ? ' is-class-note' : '';
+          inp.className = `mobile-note-input${variantClass}`;
+          inp.placeholder = placeholder;
+          inp.setAttribute('aria-label', ariaLabel);
+          const initialVal = String(row[field] || '');
+          inp.value = initialVal;
+          inp.classList.toggle('has-note', Boolean(initialVal.trim()));
+
+          const actions = document.createElement('div');
+          actions.className = 'mobile-note-actions';
+
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'btn btn-sm btn-ghost mobile-note-clear-btn';
+          clearBtn.textContent = 'Καθαρισμός';
+
+          const okBtn = document.createElement('button');
+          okBtn.type = 'button';
+          okBtn.className = 'btn btn-sm btn-primary mobile-note-ok-btn';
+          okBtn.textContent = 'OK';
+
+          actions.append(clearBtn, okBtn);
+          box.append(inp, actions);
+
+          const syncVal = (val) => {
+            row[field] = val;
+            inp.classList.toggle('has-note', Boolean(val.trim()));
+            if (desktopBtn) {
+              if (variant === 'row') syncNoteTriggerButton(desktopBtn, val);
+              else if (variant === 'class') syncClassNoteUI(desktopBtn, val);
+              else syncSubNoteUI(desktopBtn, val);
+            }
+            setRowAssignmentSilent(row.rowKey, { [field]: val });
+          };
+
+          let blurTimer = null;
+          const setEditing = (editing) => {
+            box.classList.toggle('is-editing', editing);
+            if (box.parentElement) {
+              box.parentElement.classList.toggle('is-note-editing', editing);
+            }
+            if (variant === 'class') {
+              const td = box.closest('td');
+              if (td) td.classList.toggle('is-note-editing', editing);
+            }
+          };
+
+          box.addEventListener('click', (e) => e.stopPropagation());
+
+          inp.addEventListener('focus', () => {
+            if (blurTimer) {
+              clearTimeout(blurTimer);
+              blurTimer = null;
+            }
+            setEditing(true);
+          });
+
+          inp.addEventListener('blur', () => {
+            if (blurTimer) clearTimeout(blurTimer);
+            blurTimer = setTimeout(() => {
+              blurTimer = null;
+              if (document.activeElement !== inp) {
+                setEditing(false);
+              }
+            }, 140);
+          });
+
+          inp.addEventListener('input', (e) => {
+            syncVal(e.target.value);
+          });
+
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (blurTimer) {
+                clearTimeout(blurTimer);
+                blurTimer = null;
+              }
+              setEditing(false);
+              inp.blur();
+            }
+          });
+
+          clearBtn.addEventListener('mousedown', (e) => e.preventDefault());
+          clearBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (blurTimer) {
+              clearTimeout(blurTimer);
+              blurTimer = null;
+            }
+            inp.value = '';
+            syncVal('');
+            setEditing(true);
+            inp.focus();
+          });
+
+          okBtn.addEventListener('mousedown', (e) => e.preventDefault());
+          okBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (blurTimer) {
+              clearTimeout(blurTimer);
+              blurTimer = null;
+            }
+            setEditing(false);
+            inp.blur();
+          });
+
+          return box;
+        };
+
         for (const row of rows) {
           const tr = document.createElement('tr');
           const pInfo = PERIOD_COLORS[row.period] || { swatch: '#94A3B8', label: `${row.period}η` };
@@ -11463,6 +12036,15 @@
             openNotePopover(row, classNoteBtn, 'classNote');
           });
           classNoteWrap.appendChild(classNoteBtn);
+          classNoteWrap.appendChild(
+            createMobileInlineNoteInput(
+              row,
+              'classNote',
+              classNoteBtn,
+              `Σημείωση τμήματος για ${row.classLabel}`,
+              { variant: 'class', placeholder: '+ Σημείωση' }
+            )
+          );
 
           const showSubjLine =
             row.subjectName &&
@@ -11560,6 +12142,9 @@
             openNotePopover(row, subNoteBtn, 'subNote');
           });
           subNoteWrap.appendChild(subNoteBtn);
+          subNoteWrap.appendChild(
+            createMobileInlineNoteInput(row, 'subNote', subNoteBtn, `Σημείωση αναπληρωτή για ${row.classLabel}`)
+          );
           tdSub.appendChild(subNoteWrap);
 
           // 4. «Με μεταφορά Π» floating popover dropdown + discreet right-aligned note button
@@ -11631,6 +12216,14 @@
             openNotePopover(row, transferNoteBtn, 'transferNote');
           });
           transferNoteWrap.appendChild(transferNoteBtn);
+          transferNoteWrap.appendChild(
+            createMobileInlineNoteInput(
+              row,
+              'transferNote',
+              transferNoteBtn,
+              `Σημείωση μεταφοράς Π για ${row.classLabel}`
+            )
+          );
           tdTransfer.appendChild(transferNoteWrap);
 
           // 5. «Custom Π» — only teachers with a genuine free gap («κενό») at row.period + discreet right-aligned note button
@@ -11692,9 +12285,17 @@
             openNotePopover(row, customNoteBtn, 'customNote');
           });
           customNoteWrap.appendChild(customNoteBtn);
+          customNoteWrap.appendChild(
+            createMobileInlineNoteInput(
+              row,
+              'customNote',
+              customNoteBtn,
+              `Σημείωση Custom Π για ${row.classLabel}`
+            )
+          );
           tdCustom.appendChild(customNoteWrap);
 
-          // 6. Compact note trigger cell (opens downward-expanding editor with OK button)
+          // 6. Compact note trigger cell (desktop popover + direct inline input on mobile portrait)
           const tdNote = document.createElement('td');
           tdNote.className = 'note-cell';
           const noteBtn = document.createElement('button');
@@ -11706,6 +12307,15 @@
             openNotePopover(row, noteBtn);
           });
           tdNote.appendChild(noteBtn);
+          tdNote.appendChild(
+            createMobileInlineNoteInput(
+              row,
+              'note',
+              noteBtn,
+              `Γενική σημείωση ώρας/τμήματος για ${row.classLabel}`,
+              { variant: 'row', placeholder: '+ Γενική σημείωση ώρας/τμήματος' }
+            )
+          );
 
           tr.append(tdPeriod, tdClass, tdSub, tdTransfer, tdCustom, tdNote);
           tbody.appendChild(tr);
@@ -11909,7 +12519,10 @@
           );
         }
 
-        if (noteInput) noteInput.value = '';
+        if (noteInput) {
+          noteInput.value = '';
+          noteInput.classList.remove('has-note');
+        }
         sel.value = '';
         // Reset custom picker back to all day for quick next addition
         ui.addMode = 'all';
@@ -11999,8 +12612,238 @@
         if (modal) modal.classList.add('hidden');
       }
 
+      // Returns a canonical key for a specific single class (e.g. 'CLS:β2', 'CLS:Β2') or single orientation subgroup
+      // (e.g. 'SUB:ΛΒ-01'), or '' for whole-grade multi-class splits (English, 2nd lang, Clubs, etc.).
+      function getRowTaughtClassKey(classShorts, subGroupNames) {
+        const subs = Array.isArray(subGroupNames) ? subGroupNames.filter(Boolean) : [];
+        if (subs.length === 1) {
+          const normSub = String(subs[0])
+            .trim()
+            .replace(/[–—]/g, '-')
+            .replace(/\s+/g, '')
+            .toUpperCase();
+          if (normSub) return `SUB:${normSub}`;
+        }
+        const shorts = Array.isArray(classShorts) ? classShorts.filter(Boolean) : [];
+        if (shorts.length === 1) {
+          const c = String(shorts[0]).trim();
+          if (c) return `CLS:${c}`;
+        }
+        return '';
+      }
+
+      // Determines whether a substitution row belongs to Gymnasio (lowercase α/β/γ), Lykeio (uppercase Α/Β/Γ), or mixed
+      function getRowSchoolLevel(row) {
+        if (!row) return 'mixed';
+        const shorts = Array.isArray(row.classShorts) ? row.classShorts : [];
+        let hasGym = false;
+        let hasLyk = false;
+        for (const c of shorts) {
+          const s = String(c || '').trim();
+          if (/^[αβγ]/.test(s)) hasGym = true;
+          else if (/^[ΑΒΓ]/.test(s)) hasLyk = true;
+        }
+        if (!hasGym && !hasLyk && row.classLabel) {
+          const lbl = String(row.classLabel).trim();
+          if (/^[αβγ]/.test(lbl)) hasGym = true;
+          else if (/^[ΑΒΓ]/.test(lbl)) hasLyk = true;
+        }
+        if (hasGym && !hasLyk) return 'gymnasio';
+        if (hasLyk && !hasGym) return 'lykeio';
+        return 'mixed';
+      }
+
+      // Exact integer Kuhn-Munkres (Hungarian) algorithm for maximum-weight bipartite matching on an n x n matrix.
+      function solveMaxWeightMatching(weights) {
+        const n = weights.length;
+        if (n === 0) return [];
+        const u = new Array(n + 1).fill(0);
+        const v = new Array(n + 1).fill(0);
+        const p = new Array(n + 1).fill(0);
+        const way = new Array(n + 1).fill(0);
+
+        for (let i = 1; i <= n; i++) {
+          p[0] = i;
+          let j0 = 0;
+          const minv = new Array(n + 1).fill(Infinity);
+          const used = new Array(n + 1).fill(false);
+          do {
+            used[j0] = true;
+            const i0 = p[j0];
+            let delta = Infinity;
+            let j1 = 0;
+            for (let j = 1; j <= n; j++) {
+              if (!used[j]) {
+                const cur = -weights[i0 - 1][j - 1] - u[i0] - v[j];
+                if (cur < minv[j]) {
+                  minv[j] = cur;
+                  way[j] = j0;
+                }
+                if (minv[j] < delta) {
+                  delta = minv[j];
+                  j1 = j;
+                }
+              }
+            }
+            for (let j = 0; j <= n; j++) {
+              if (used[j]) {
+                u[p[j]] += delta;
+                v[j] -= delta;
+              } else {
+                minv[j] -= delta;
+              }
+            }
+            j0 = j1;
+          } while (p[j0] !== 0);
+          do {
+            const j1 = way[j0];
+            p[j0] = p[j1];
+            j0 = j1;
+          } while (j0 !== 0);
+        }
+
+        const rowToCol = new Array(n).fill(-1);
+        for (let j = 1; j <= n; j++) {
+          if (p[j] > 0) rowToCol[p[j] - 1] = j - 1;
+        }
+        return rowToCol;
+      }
+
+      // Pairs the ALREADY-CHOSEN strictly fair candidates to the rows of the same period:
+      //   Priority 1: Teacher already teaches that exact class/subgroup during the week (+100,000,000)
+      //   Priority 2: Gymnasio-only teacher -> Gymnasio class, Lykeio-only teacher -> Lykeio class (+1,000,000 / -1,000,000)
+      //   Priority 3: Minimal churn on rebalance (+1,000)
+      // Never alters WHICH candidates are selected — fairness order is 100% invariant.
+      function matchCandidatesToPeriodRows(periodRows, selectedCandidates, preferKeepCurrent = false) {
+        const result = new Map();
+        const m = periodRows.length;
+        const k = Math.min(m, selectedCandidates.length);
+        if (m === 0 || k === 0) return result;
+
+        const cands = selectedCandidates.slice(0, k);
+        const scopeMap = timetable?.teacherSchoolScope || {};
+        const taughtMap = timetable?.teacherTaughtClasses || {};
+        const weights = Array.from({ length: m }, (_, rIdx) => {
+          const row = periodRows[rIdx];
+          const rowSchool = getRowSchoolLevel(row);
+          const rowClassKey = getRowTaughtClassKey(row.classShorts, row.subGroupNames);
+          const wRow = new Array(m).fill(0);
+          for (let cIdx = 0; cIdx < m; cIdx++) {
+            if (cIdx < k) {
+              const cand = cands[cIdx];
+              const ownClassBonus =
+                rowClassKey && taughtMap[cand.id]?.has(rowClassKey) ? 100000000 : 0;
+              const tScope = scopeMap[cand.id] || 'both';
+              let schoolBonus = 0;
+              if (rowSchool === 'gymnasio') {
+                if (tScope === 'gymnasio') schoolBonus = 1000000;
+                else if (tScope === 'lykeio') schoolBonus = -1000000;
+              } else if (rowSchool === 'lykeio') {
+                if (tScope === 'lykeio') schoolBonus = 1000000;
+                else if (tScope === 'gymnasio') schoolBonus = -1000000;
+              }
+              const keepBonus = preferKeepCurrent && row.substituteId === cand.id ? 1000 : 0;
+              wRow[cIdx] = 10000000000 + ownClassBonus + schoolBonus + keepBonus;
+            } else {
+              // Dummy column for leftover uncovered row (when k < m): prefer leaving later rows unassigned
+              wRow[cIdx] = rIdx;
+            }
+          }
+          return wRow;
+        });
+
+        const rowToCol = solveMaxWeightMatching(weights);
+        for (let rIdx = 0; rIdx < m; rIdx++) {
+          const colIdx = rowToCol[rIdx];
+          if (colIdx >= 0 && colIdx < k) {
+            result.set(periodRows[rIdx].rowKey, cands[colIdx]);
+          }
+        }
+        return result;
+      }
+
+      // Fairly rebalances the remaining assigned direct-Π substitutes of `period` (excluding `excludeRowKey`)
+      // with Gymnasio/Lykeio alignment & minimal churn so manual edits always yield a strictly fair final assignment table.
+      function rebalanceDirectParousiaForPeriod(draft, period, excludeRowKey) {
+        const changes = [];
+        if (!Number.isInteger(period)) return changes;
+
+        const allRows = computeSubstitutionRows(draft.currentDay);
+        const peerRows = allRows.filter(
+          (r) =>
+            r.rowKey !== excludeRowKey &&
+            r.period === period &&
+            r.substituteId &&
+            !isEndokladikaSub(r.substituteId) &&
+            r.substituteSource === 'parousia'
+        );
+        if (!peerRows.length) return changes;
+
+        // Compute exact baseline fairness stats with only peerRows cleared (preserving all other periods & locked rows)
+        const baseDraft = structuredClone(draft);
+        for (const pr of peerRows) {
+          if (baseDraft.currentDay.assignments[pr.rowKey]) {
+            baseDraft.currentDay.assignments[pr.rowKey] = {
+              ...baseDraft.currentDay.assignments[pr.rowKey],
+              substituteId: '',
+              substituteSource: '',
+              transferFromPeriod: null,
+            };
+          }
+        }
+        const baseRows = computeSubstitutionRows(baseDraft.currentDay);
+        const baseStats = computeCoverageStats(baseDraft, {
+          includeCurrentDay: true,
+          excludeCurrentDayHistorical: true,
+        });
+        const probeRow = baseRows.find((r) => r.rowKey === peerRows[0].rowKey);
+        if (!probeRow) return changes;
+
+        // Pool is sorted strictly fairly: 1) fewest annual -> 2) month -> 3) week -> 4) alphabetical
+        const pool = getEligibleSubstitutes(probeRow, baseRows, baseDraft, baseStats);
+        if (!pool.length) return changes;
+
+        const topK = pool.slice(0, peerRows.length);
+        const matched = matchCandidatesToPeriodRows(peerRows, topK, true);
+
+        for (const pr of peerRows) {
+          const nextCand = matched.get(pr.rowKey);
+          if (!nextCand || nextCand.id === pr.substituteId) continue;
+          const prevRowEntry = draft.currentDay.assignments[pr.rowKey] || {
+            substituteId: '',
+            substituteSource: '',
+            transferFromPeriod: null,
+            note: '',
+            classNote: '',
+            subNote: '',
+            transferNote: '',
+            customNote: '',
+          };
+          const oldShort = timetable?.teachersMap[pr.substituteId]?.short || pr.substituteId;
+          draft.currentDay.assignments[pr.rowKey] = {
+            ...prevRowEntry,
+            substituteId: nextCand.id,
+            substituteSource: 'parousia',
+            transferFromPeriod: null,
+            subNote: '',
+            transferNote: '',
+            customNote: '',
+          };
+          changes.push({
+            period,
+            classLabel: pr.classLabel,
+            oldShort,
+            newShort: nextCand.short,
+          });
+        }
+
+        return changes;
+      }
+
       function setRowAssignment(rowKey, patch) {
         ui.confirmClearDay = false;
+        const allChanges = [];
+
         store.setState((draft) => {
           const prev = draft.currentDay.assignments[rowKey] || {
             substituteId: '',
@@ -12012,9 +12855,16 @@
             transferNote: '',
             customNote: '',
           };
+          const prevSubId = prev.substituteId || '';
+          const prevSource = prev.substituteSource || '';
+          const prevTransferFromPeriod = Number.isInteger(prev.transferFromPeriod)
+            ? prev.transferFromPeriod
+            : null;
+
           const subChanged =
             ('substituteId' in patch && patch.substituteId !== prev.substituteId) ||
-            ('substituteSource' in patch && patch.substituteSource !== prev.substituteSource);
+            ('substituteSource' in patch && patch.substituteSource !== prev.substituteSource) ||
+            ('transferFromPeriod' in patch && patch.transferFromPeriod !== prev.transferFromPeriod);
           const nextEntry = { ...prev, ...patch };
           if (subChanged) {
             if (!('subNote' in patch)) nextEntry.subNote = '';
@@ -12026,141 +12876,71 @@
           } else {
             draft.currentDay.assignments[rowKey] = nextEntry;
           }
+
+          if (!subChanged) return draft;
+
+          const nextSubId = nextEntry.substituteId || '';
+          const nextSource = nextEntry.substituteSource || '';
+          const allRows = computeSubstitutionRows(draft.currentDay);
+          const targetRow = allRows.find((r) => r.rowKey === rowKey);
+          const dayIndex = getWeekdayInfo(draft.currentDay.date).dayIndex;
+
+          const affectedPeriods = new Set();
+          const prevWasRealDirect =
+            Boolean(prevSubId) && !isEndokladikaSub(prevSubId) && prevSource === 'parousia';
+          if (targetRow && prevWasRealDirect) {
+            affectedPeriods.add(targetRow.period);
+          }
+          if (prevSource === 'transfer' && prevTransferFromPeriod != null) {
+            affectedPeriods.add(prevTransferFromPeriod);
+          }
+          if (dayIndex >= 0 && timetable?.parousiaByTeacherDay) {
+            if (prevSubId && !isEndokladikaSub(prevSubId) && prevSource === 'custom') {
+              for (const p of timetable.parousiaByTeacherDay[prevSubId]?.[dayIndex] || []) {
+                affectedPeriods.add(p);
+              }
+            }
+            if (nextSubId && !isEndokladikaSub(nextSubId) && nextSource === 'custom') {
+              for (const p of timetable.parousiaByTeacherDay[nextSubId]?.[dayIndex] || []) {
+                affectedPeriods.add(p);
+              }
+            }
+          }
+
+          const sortedPeriods = [...affectedPeriods].sort((a, b) => a - b);
+          for (const p of sortedPeriods) {
+            const periodChanges = rebalanceDirectParousiaForPeriod(draft, p, rowKey);
+            allChanges.push(...periodChanges);
+          }
+
           return draft;
         });
+
+        if (allChanges.length > 0) {
+          const byPeriod = new Map();
+          for (const c of allChanges) {
+            if (!byPeriod.has(c.period)) byPeriod.set(c.period, []);
+            byPeriod.get(c.period).push(`${c.classLabel} → ${c.newShort}`);
+          }
+          if (byPeriod.size === 1) {
+            const [[p, items]] = [...byPeriod.entries()];
+            showToast(`Δίκαιη ενημέρωση ${p}ης ώρας: ${items.join(', ')}.`, 'info');
+          } else {
+            const parts = [...byPeriod.entries()].map(
+              ([p, items]) => `${p}η ώρα (${items.join(', ')})`
+            );
+            showToast(`Δίκαιη ενημέρωση: ${parts.join(' · ')}.`, 'info');
+          }
+        }
       }
 
-      // Assigns «Αναπλήρωση ενδοκλαδικά» to targetRowKey and, if a real substitute was freed up,
-      // fairly rebalances the remaining direct-Π substitutes of the SAME period with minimal churn.
+      // Assigns «Αναπλήρωση ενδοκλαδικά» to targetRowKey and fairly rebalances affected direct-Π peers.
       function assignEndokladikaAndRebalancePeriod(targetRowKey) {
-        ui.confirmClearDay = false;
-        const changes = [];
-        let rebalancedPeriod = null;
-
-        store.setState((draft) => {
-          const prevTarget = draft.currentDay.assignments[targetRowKey] || {
-            substituteId: '',
-            substituteSource: '',
-            transferFromPeriod: null,
-            note: '',
-            classNote: '',
-            subNote: '',
-            transferNote: '',
-            customNote: '',
-          };
-          const prevSubId = prevTarget.substituteId || '';
-          const subChanged =
-            prevSubId !== ENDOKLADIKA_SUB_ID || prevTarget.substituteSource !== 'parousia';
-          const nextTarget = {
-            ...prevTarget,
-            substituteId: ENDOKLADIKA_SUB_ID,
-            substituteSource: 'parousia',
-            transferFromPeriod: null,
-          };
-          if (subChanged) {
-            nextTarget.subNote = '';
-            nextTarget.transferNote = '';
-            nextTarget.customNote = '';
-          }
-          draft.currentDay.assignments[targetRowKey] = nextTarget;
-
-          // Only rebalance peer direct-Π substitutes of the same period when a real teacher was replaced
-          if (!prevSubId || isEndokladikaSub(prevSubId)) return draft;
-
-          const allRows = computeSubstitutionRows(draft.currentDay);
-          const targetRow = allRows.find((r) => r.rowKey === targetRowKey);
-          if (!targetRow) return draft;
-          rebalancedPeriod = targetRow.period;
-
-          const peerRows = allRows.filter(
-            (r) =>
-              r.rowKey !== targetRowKey &&
-              r.period === targetRow.period &&
-              r.substituteId &&
-              !isEndokladikaSub(r.substituteId) &&
-              r.substituteSource === 'parousia'
-          );
-          if (!peerRows.length) return draft;
-
-          // Compute exact baseline fairness stats with only peerRows cleared (preserving all other periods & locked rows)
-          const baseDraft = structuredClone(draft);
-          for (const pr of peerRows) {
-            if (baseDraft.currentDay.assignments[pr.rowKey]) {
-              baseDraft.currentDay.assignments[pr.rowKey] = {
-                ...baseDraft.currentDay.assignments[pr.rowKey],
-                substituteId: '',
-                substituteSource: '',
-                transferFromPeriod: null,
-              };
-            }
-          }
-          const baseRows = computeSubstitutionRows(baseDraft.currentDay);
-          const baseStats = computeCoverageStats(baseDraft, {
-            includeCurrentDay: true,
-            excludeCurrentDayHistorical: true,
-          });
-          const probeRow = baseRows.find((r) => r.rowKey === peerRows[0].rowKey);
-          if (!probeRow) return draft;
-
-          // Pool is sorted strictly fairly: 1) fewest annual -> 2) month -> 3) week -> 4) alphabetical
-          const pool = getEligibleSubstitutes(probeRow, baseRows, baseDraft, baseStats);
-          if (!pool.length) return draft;
-
-          const topK = pool.slice(0, peerRows.length);
-          const topKSet = new Set(topK.map((c) => c.id));
-
-          // Minimal churn: keep peer rows whose teacher is already in the fairest top-K set
-          const keptTeacherIds = new Set();
-          const rowsToReplace = [];
-          for (const pr of peerRows) {
-            if (topKSet.has(pr.substituteId) && !keptTeacherIds.has(pr.substituteId)) {
-              keptTeacherIds.add(pr.substituteId);
-            } else {
-              rowsToReplace.push(pr);
-            }
-          }
-
-          const replacementTeachers = topK.filter((c) => !keptTeacherIds.has(c.id));
-          for (let i = 0; i < rowsToReplace.length && i < replacementTeachers.length; i++) {
-            const pr = rowsToReplace[i];
-            const nextCand = replacementTeachers[i];
-            const prevRowEntry = draft.currentDay.assignments[pr.rowKey] || {
-              substituteId: '',
-              substituteSource: '',
-              transferFromPeriod: null,
-              note: '',
-              classNote: '',
-              subNote: '',
-              transferNote: '',
-              customNote: '',
-            };
-            const oldShort = timetable?.teachersMap[pr.substituteId]?.short || pr.substituteId;
-            draft.currentDay.assignments[pr.rowKey] = {
-              ...prevRowEntry,
-              substituteId: nextCand.id,
-              substituteSource: 'parousia',
-              transferFromPeriod: null,
-              subNote: '',
-              transferNote: '',
-              customNote: '',
-            };
-            changes.push({
-              classLabel: pr.classLabel,
-              oldShort,
-              newShort: nextCand.short,
-            });
-          }
-
-          return draft;
+        setRowAssignment(targetRowKey, {
+          substituteId: ENDOKLADIKA_SUB_ID,
+          substituteSource: 'parousia',
+          transferFromPeriod: null,
         });
-
-        if (changes.length > 0 && rebalancedPeriod != null) {
-          const summary = changes.map((c) => `${c.classLabel} → ${c.newShort}`).join(', ');
-          showToast(
-            `Δίκαιη ενημέρωση ${rebalancedPeriod}ης ώρας: ${summary}.`,
-            'info'
-          );
-        }
       }
 
       // Keeps typing in note inputs responsive without losing focus by skipping table DOM rebuild
@@ -12220,57 +13000,58 @@
             excludeCurrentDayHistorical: true,
           });
 
-          for (const row of rows) {
-            if (row.substituteId) continue;
-            const candidates = getEligibleSubstitutes(row, rows, draft, liveStats);
-            if (candidates.length > 0) {
-              // Fair criteria: 1) fewest annual -> 2) fewest current month -> 3) fewest current week -> 4) alphabetical
-              candidates.sort((a, b) => {
-                if (a.count !== b.count) return a.count - b.count;
-                if (a.monthCount !== b.monthCount) return a.monthCount - b.monthCount;
-                if (a.weekCount !== b.weekCount) return a.weekCount - b.weekCount;
-                return a.name.localeCompare(b.name, 'el');
-              });
-              const chosen = candidates[0];
-              const prev = draft.currentDay.assignments[row.rowKey] || {
-                substituteId: '',
-                substituteSource: '',
-                transferFromPeriod: null,
-                note: '',
-                classNote: '',
-                subNote: '',
-                transferNote: '',
-                customNote: '',
-              };
-              draft.currentDay.assignments[row.rowKey] = {
-                ...prev,
-                substituteId: chosen.id,
-                substituteSource: 'parousia',
-                transferFromPeriod: null,
-              };
-              row.substituteId = chosen.id;
-              row.substituteSource = 'parousia';
-              row.transferFromPeriod = null;
-              assignedCount += 1;
+          for (const period of ALL_PERIODS) {
+            const emptyRows = rows.filter((r) => r.period === period && !r.substituteId);
+            if (!emptyRows.length) continue;
 
-              // If transitioning from 0 live subs to >=1 on a historical archive date, recompute once so archive overlap rule matches exactly
-              if (!hadLiveSubs) {
-                hadLiveSubs = true;
-                liveStats = computeCoverageStats(draft, { includeCurrentDay: true });
-              } else {
-                liveStats.todayCounts[chosen.id] = (liveStats.todayCounts[chosen.id] || 0) + 1;
-                if (hasOwn(liveStats.byTeacher, chosen.id)) {
-                  const rec = liveStats.byTeacher[chosen.id];
-                  rec.todayCount += 1;
-                  rec.appYear += 1;
-                  rec.appMonth += 1;
-                  rec.yearTotal += 1;
-                  rec.monthTotal += 1;
-                  rec.weekTotal += 1;
+            // Fair criteria: 1) fewest annual -> 2) fewest current month -> 3) fewest current week -> 4) alphabetical
+            const candidates = getEligibleSubstitutes(emptyRows[0], rows, draft, liveStats);
+            const topK = candidates.slice(0, emptyRows.length);
+            const matched = matchCandidatesToPeriodRows(emptyRows, topK, false);
+
+            for (const row of emptyRows) {
+              const chosen = matched.get(row.rowKey);
+              if (chosen) {
+                const prev = draft.currentDay.assignments[row.rowKey] || {
+                  substituteId: '',
+                  substituteSource: '',
+                  transferFromPeriod: null,
+                  note: '',
+                  classNote: '',
+                  subNote: '',
+                  transferNote: '',
+                  customNote: '',
+                };
+                draft.currentDay.assignments[row.rowKey] = {
+                  ...prev,
+                  substituteId: chosen.id,
+                  substituteSource: 'parousia',
+                  transferFromPeriod: null,
+                };
+                row.substituteId = chosen.id;
+                row.substituteSource = 'parousia';
+                row.transferFromPeriod = null;
+                assignedCount += 1;
+
+                // If transitioning from 0 live subs to >=1 on a historical archive date, recompute once so archive overlap rule matches exactly
+                if (!hadLiveSubs) {
+                  hadLiveSubs = true;
+                  liveStats = computeCoverageStats(draft, { includeCurrentDay: true });
+                } else {
+                  liveStats.todayCounts[chosen.id] = (liveStats.todayCounts[chosen.id] || 0) + 1;
+                  if (hasOwn(liveStats.byTeacher, chosen.id)) {
+                    const rec = liveStats.byTeacher[chosen.id];
+                    rec.todayCount += 1;
+                    rec.appYear += 1;
+                    rec.appMonth += 1;
+                    rec.yearTotal += 1;
+                    rec.monthTotal += 1;
+                    rec.weekTotal += 1;
+                  }
                 }
+              } else {
+                remainingUncovered += 1;
               }
-            } else {
-              remainingUncovered += 1;
             }
           }
           return draft;
@@ -13690,12 +14471,79 @@
         document.getElementById('confirm-clear-absents-modal').addEventListener('click', (e) => {
           if (e.target.id === 'confirm-clear-absents-modal') closeClearAllAbsentsModal();
         });
-        document.getElementById('input-absent-note').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            addAbsentTeacher();
+        const absentNoteInput = document.getElementById('input-absent-note');
+        const absentNoteField = document.getElementById('absent-note-field');
+        const btnAbsentNoteClear = document.getElementById('btn-absent-note-clear');
+        const btnAbsentNoteOk = document.getElementById('btn-absent-note-ok');
+        if (absentNoteInput) {
+          let absentNoteBlurTimer = null;
+          const setAbsentNoteEditing = (editing) => {
+            if (absentNoteField) absentNoteField.classList.toggle('is-note-editing', editing);
+          };
+          const syncAbsentNoteHasClass = () => {
+            absentNoteInput.classList.toggle('has-note', Boolean(absentNoteInput.value.trim()));
+          };
+          syncAbsentNoteHasClass();
+
+          absentNoteInput.addEventListener('focus', () => {
+            if (absentNoteBlurTimer) {
+              clearTimeout(absentNoteBlurTimer);
+              absentNoteBlurTimer = null;
+            }
+            setAbsentNoteEditing(true);
+          });
+          absentNoteInput.addEventListener('blur', () => {
+            if (absentNoteBlurTimer) clearTimeout(absentNoteBlurTimer);
+            absentNoteBlurTimer = setTimeout(() => {
+              absentNoteBlurTimer = null;
+              if (document.activeElement !== absentNoteInput) {
+                setAbsentNoteEditing(false);
+              }
+            }, 140);
+          });
+          absentNoteInput.addEventListener('input', syncAbsentNoteHasClass);
+          absentNoteInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (isMobilePortraitView()) {
+                if (absentNoteBlurTimer) {
+                  clearTimeout(absentNoteBlurTimer);
+                  absentNoteBlurTimer = null;
+                }
+                setAbsentNoteEditing(false);
+                absentNoteInput.blur();
+              } else {
+                addAbsentTeacher();
+              }
+            }
+          });
+          if (btnAbsentNoteClear) {
+            btnAbsentNoteClear.addEventListener('mousedown', (e) => e.preventDefault());
+            btnAbsentNoteClear.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (absentNoteBlurTimer) {
+                clearTimeout(absentNoteBlurTimer);
+                absentNoteBlurTimer = null;
+              }
+              absentNoteInput.value = '';
+              syncAbsentNoteHasClass();
+              setAbsentNoteEditing(true);
+              absentNoteInput.focus();
+            });
           }
-        });
+          if (btnAbsentNoteOk) {
+            btnAbsentNoteOk.addEventListener('mousedown', (e) => e.preventDefault());
+            btnAbsentNoteOk.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (absentNoteBlurTimer) {
+                clearTimeout(absentNoteBlurTimer);
+                absentNoteBlurTimer = null;
+              }
+              setAbsentNoteEditing(false);
+              absentNoteInput.blur();
+            });
+          }
+        }
 
         // Table toolbar actions
         document.getElementById('btn-auto-assign').addEventListener('click', autoAssignSubstitutes);
@@ -13771,8 +14619,9 @@
         window.addEventListener('resize', () => {
           const widthChanged = window.innerWidth !== lastResizeWidth;
           lastResizeWidth = window.innerWidth;
-          // Ignore height-only resize on mobile portrait (on-screen keyboard opening)
-          if (widthChanged || !isMobilePortraitView()) {
+          // Ignore height-only resize on mobile screens (on-screen keyboard shrinks height and can flip orientation)
+          const isMobileScreen = window.innerWidth <= 680;
+          if (widthChanged || !isMobileScreen) {
             if (ui.customPopover) closeCustomSubPopover();
             if (ui.notePopover) closeNotePopover();
           }
@@ -13782,7 +14631,7 @@
         window.addEventListener(
           'scroll',
           (e) => {
-            if (isMobilePortraitView()) return;
+            if (window.innerWidth <= 680 || isMobilePortraitView()) return;
             if (ui.customPopover) {
               const pop = document.getElementById('custom-sub-popover');
               if (!pop || !pop.contains(e.target)) closeCustomSubPopover();
