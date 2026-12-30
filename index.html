@@ -8799,7 +8799,7 @@
           if (isTeacherAbsentAtPeriod(absences, tid, row.period)) continue;
           if (timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(row.period)) continue;
           if (busyInPeriod.has(tid)) continue;
-          if (usedParousia.get(tid)?.has(row.period)) continue;
+          if (usedParousia.get(tid)?.size > 0) continue;
 
           const t = timetable.teachersMap[tid];
           if (!t) continue;
@@ -8829,7 +8829,7 @@
       // Column: «Με μεταφορά Π»
       // Eligibility rules:
       // 1) Has a completely free gap («κενό») at row.period (zero scheduled cards of any kind)
-      // 2) Has an available Π anywhere on the SAME day (at another period, unused and not absent at that Π period)
+      // 2) Has an available Π anywhere on the SAME day (max 1 Π per teacher per day)
       function getTransferParousiaCandidates(row, allRows, state, coverageStats) {
         if (!timetable) return [];
         const dayIndex = getWeekdayInfo(state.currentDay.date).dayIndex;
@@ -8844,6 +8844,7 @@
           if (tid === row.absentTeacherId) continue;
           if (isTeacherAbsentAtPeriod(absences, tid, row.period)) continue;
           if (busyInPeriod.has(tid)) continue;
+          if (usedParousia.get(tid)?.size > 0) continue;
 
           // Must have Π on this same day at another period
           const dayParousia = timetable.parousiaByTeacherDay[tid]?.[dayIndex] || [];
@@ -8853,13 +8854,12 @@
           const occupiedSet = timetable.occupiedByTeacherDay[tid]?.[dayIndex];
           if (occupiedSet && occupiedSet.has(row.period)) continue;
 
-          // Keep Π periods on this day that are different from row.period, not absent, no regular lesson conflict, and not already used
+          // Keep Π periods on this day that are different from row.period, not absent, and no regular lesson conflict
           const availableP = dayParousia.filter(
             (pOther) =>
               pOther !== row.period &&
               !isTeacherAbsentAtPeriod(absences, tid, pOther) &&
-              !timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(pOther) &&
-              !usedParousia.get(tid)?.has(pOther)
+              !timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(pOther)
           );
           if (!availableP.length) continue;
 
@@ -12503,16 +12503,45 @@
       /* ======================================================================
          8. ACTIONS & MUTATIONS
       ====================================================================== */
+      function getRowKeyPeriod(key) {
+        const m = /^d\d+_p(\d+)_/.exec(String(key || ''));
+        return m ? Number(m[1]) : null;
+      }
+
+      function doesRowKeyBelongToTeacher(key, teacherId) {
+        if (!key || !teacherId) return false;
+        const m = /^d\d+_p\d+_(.+)$/.exec(String(key));
+        return Boolean(m && m[1].startsWith(`${teacherId}_`));
+      }
+
+      function collectAffectedPeriodsForAssignment(affectedSet, key, entry, dayIndex) {
+        if (!entry || !entry.substituteId || isEndokladikaSub(entry.substituteId)) return;
+        const subId = entry.substituteId;
+        const rowPeriod = getRowKeyPeriod(key);
+        if (rowPeriod !== null && entry.substituteSource === 'parousia') {
+          affectedSet.add(rowPeriod);
+        }
+        if (entry.substituteSource === 'transfer' && Number.isInteger(entry.transferFromPeriod)) {
+          affectedSet.add(entry.transferFromPeriod);
+        }
+        if (dayIndex >= 0 && timetable?.parousiaByTeacherDay) {
+          for (const p of timetable.parousiaByTeacherDay[subId]?.[dayIndex] || []) {
+            affectedSet.add(p);
+          }
+        }
+      }
+
       // Clears any substitute assignment where absentTid is now absent at the covered period
       // or at the source Π period of a transfer, preventing an absent teacher from staying assigned.
       function pruneConflictingSubAssignmentsForTeacher(draft, absentTid) {
         let clearedCount = 0;
+        const affectedPeriods = new Set();
         const absences = draft.currentDay.absences || [];
+        const dayIndex = getWeekdayInfo(draft.currentDay.date).dayIndex;
         const nextAssignments = {};
         for (const [key, val] of Object.entries(draft.currentDay.assignments || {})) {
           if (val && val.substituteId === absentTid) {
-            const m = /^d\d+_p(\d+)_/.exec(key);
-            const rowPeriod = m ? Number(m[1]) : null;
+            const rowPeriod = getRowKeyPeriod(key);
             const absentAtRow =
               rowPeriod !== null && isTeacherAbsentAtPeriod(absences, absentTid, rowPeriod);
             const absentAtTransferSrc =
@@ -12521,6 +12550,7 @@
               isTeacherAbsentAtPeriod(absences, absentTid, val.transferFromPeriod);
             if (absentAtRow || absentAtTransferSrc) {
               clearedCount += 1;
+              collectAffectedPeriodsForAssignment(affectedPeriods, key, val, dayIndex);
               const cleaned = {
                 ...val,
                 substituteId: '',
@@ -12539,7 +12569,7 @@
           nextAssignments[key] = val;
         }
         draft.currentDay.assignments = nextAssignments;
-        return clearedCount;
+        return { clearedCount, affectedPeriods };
       }
 
       function addAbsentTeacher() {
@@ -12572,7 +12602,11 @@
             periods,
             note,
           });
-          clearedConflicts = pruneConflictingSubAssignmentsForTeacher(draft, teacherId);
+          const pruneRes = pruneConflictingSubAssignmentsForTeacher(draft, teacherId);
+          clearedConflicts = pruneRes.clearedCount;
+          if (pruneRes.affectedPeriods.size > 0) {
+            rebalanceAffectedDirectPeriods(draft, pruneRes.affectedPeriods, null);
+          }
           return draft;
         });
 
@@ -12598,17 +12632,37 @@
       }
 
       function removeAbsentTeacher(teacherId) {
+        closeCustomSubPopover();
+        closeNotePopover();
         ui.confirmClearDay = false;
         store.setState((draft) => {
+          const dayIndex = getWeekdayInfo(draft.currentDay.date).dayIndex;
           draft.currentDay.absences = draft.currentDay.absences.filter((a) => a.teacherId !== teacherId);
+          const validRowKeys =
+            dayIndex >= 0
+              ? new Set(computeSubstitutionRows(draft.currentDay).map((r) => r.rowKey))
+              : null;
+          const affectedPeriods = new Set();
+          if (dayIndex >= 0 && timetable?.parousiaByTeacherDay) {
+            for (const p of timetable.parousiaByTeacherDay[teacherId]?.[dayIndex] || []) {
+              affectedPeriods.add(p);
+            }
+          }
           const nextAssignments = {};
           for (const [key, val] of Object.entries(draft.currentDay.assignments || {})) {
-            const m = /^d\d+_p\d+_([^_]+)_/.exec(key);
-            if (!m || m[1] !== teacherId) {
+            const belongsToRemoved = validRowKeys
+              ? !validRowKeys.has(key)
+              : doesRowKeyBelongToTeacher(key, teacherId);
+            if (belongsToRemoved) {
+              collectAffectedPeriodsForAssignment(affectedPeriods, key, val, dayIndex);
+            } else {
               nextAssignments[key] = val;
             }
           }
           draft.currentDay.assignments = nextAssignments;
+          if (affectedPeriods.size > 0) {
+            rebalanceAffectedDirectPeriods(draft, affectedPeriods, null);
+          }
           return draft;
         });
       }
@@ -12876,14 +12930,11 @@
 
         // Pool is sorted strictly fairly: 1) fewest annual -> 2) month -> 3) week -> 4) alphabetical
         const pool = getEligibleSubstitutes(probeRow, baseRows, baseDraft, baseStats);
-        if (!pool.length) return changes;
-
         const topK = pool.slice(0, peerRows.length);
-        const matched = matchCandidatesToPeriodRows(peerRows, topK, true);
+        const matched = topK.length ? matchCandidatesToPeriodRows(peerRows, topK, true) : new Map();
 
         for (const pr of peerRows) {
           const nextCand = matched.get(pr.rowKey);
-          if (!nextCand || nextCand.id === pr.substituteId) continue;
           const prevRowEntry = draft.currentDay.assignments[pr.rowKey] || {
             substituteId: '',
             substituteSource: '',
@@ -12895,6 +12946,32 @@
             customNote: '',
           };
           const oldShort = timetable?.teachersMap[pr.substituteId]?.short || pr.substituteId;
+          if (!nextCand) {
+            const clearedEntry = {
+              ...prevRowEntry,
+              substituteId: '',
+              substituteSource: '',
+              transferFromPeriod: null,
+              subNote: '',
+              transferNote: '',
+              customNote: '',
+            };
+            if (isAssignmentEntryEmpty(clearedEntry)) {
+              delete draft.currentDay.assignments[pr.rowKey];
+            } else {
+              draft.currentDay.assignments[pr.rowKey] = clearedEntry;
+            }
+            changes.push({
+              period,
+              classLabel: pr.classLabel,
+              oldId: pr.substituteId,
+              newId: '',
+              oldShort,
+              newShort: '—',
+            });
+            continue;
+          }
+          if (nextCand.id === pr.substituteId) continue;
           draft.currentDay.assignments[pr.rowKey] = {
             ...prevRowEntry,
             substituteId: nextCand.id,
@@ -12907,12 +12984,47 @@
           changes.push({
             period,
             classLabel: pr.classLabel,
+            oldId: pr.substituteId,
+            newId: nextCand.id,
             oldShort,
             newShort: nextCand.short,
           });
         }
 
         return changes;
+      }
+
+      // Iteratively rebalances affected direct-Π periods until multi-period fairness converges.
+      function rebalanceAffectedDirectPeriods(draft, initialPeriods, excludeRowKey) {
+        const allChanges = [];
+        const dayIndex = getWeekdayInfo(draft.currentDay.date).dayIndex;
+        const queue = [...initialPeriods].filter((p) => Number.isInteger(p)).sort((a, b) => a - b);
+        const queued = new Set(queue);
+        let guard = 0;
+        const maxPasses = Math.max(8, ALL_PERIODS.length * 3);
+
+        while (queue.length > 0 && guard < maxPasses) {
+          guard += 1;
+          const p = queue.shift();
+          queued.delete(p);
+          const periodChanges = rebalanceDirectParousiaForPeriod(draft, p, excludeRowKey);
+          if (!periodChanges.length) continue;
+          allChanges.push(...periodChanges);
+          if (dayIndex >= 0 && timetable?.parousiaByTeacherDay) {
+            for (const ch of periodChanges) {
+              for (const tid of [ch.oldId, ch.newId]) {
+                if (!tid || isEndokladikaSub(tid)) continue;
+                for (const otherP of timetable.parousiaByTeacherDay[tid]?.[dayIndex] || []) {
+                  if (otherP !== p && !queued.has(otherP)) {
+                    queue.push(otherP);
+                    queued.add(otherP);
+                  }
+                }
+              }
+            }
+          }
+        }
+        return allChanges;
       }
 
       function setRowAssignment(rowKey, patch) {
@@ -12956,6 +13068,9 @@
 
           const nextSubId = nextEntry.substituteId || '';
           const nextSource = nextEntry.substituteSource || '';
+          const nextTransferFromPeriod = Number.isInteger(nextEntry.transferFromPeriod)
+            ? nextEntry.transferFromPeriod
+            : null;
           const allRows = computeSubstitutionRows(draft.currentDay);
           const targetRow = allRows.find((r) => r.rowKey === rowKey);
           const dayIndex = getWeekdayInfo(draft.currentDay.date).dayIndex;
@@ -12963,30 +13078,32 @@
           const affectedPeriods = new Set();
           const prevWasRealDirect =
             Boolean(prevSubId) && !isEndokladikaSub(prevSubId) && prevSource === 'parousia';
-          if (targetRow && prevWasRealDirect) {
+          const nextWasRealDirect =
+            Boolean(nextSubId) && !isEndokladikaSub(nextSubId) && nextSource === 'parousia';
+          if (targetRow && (prevWasRealDirect || nextWasRealDirect)) {
             affectedPeriods.add(targetRow.period);
           }
           if (prevSource === 'transfer' && prevTransferFromPeriod != null) {
             affectedPeriods.add(prevTransferFromPeriod);
           }
+          if (nextSource === 'transfer' && nextTransferFromPeriod != null) {
+            affectedPeriods.add(nextTransferFromPeriod);
+          }
           if (dayIndex >= 0 && timetable?.parousiaByTeacherDay) {
-            if (prevSubId && !isEndokladikaSub(prevSubId) && prevSource === 'custom') {
+            if (prevSubId && !isEndokladikaSub(prevSubId)) {
               for (const p of timetable.parousiaByTeacherDay[prevSubId]?.[dayIndex] || []) {
                 affectedPeriods.add(p);
               }
             }
-            if (nextSubId && !isEndokladikaSub(nextSubId) && nextSource === 'custom') {
+            if (nextSubId && !isEndokladikaSub(nextSubId)) {
               for (const p of timetable.parousiaByTeacherDay[nextSubId]?.[dayIndex] || []) {
                 affectedPeriods.add(p);
               }
             }
           }
 
-          const sortedPeriods = [...affectedPeriods].sort((a, b) => a - b);
-          for (const p of sortedPeriods) {
-            const periodChanges = rebalanceDirectParousiaForPeriod(draft, p, rowKey);
-            allChanges.push(...periodChanges);
-          }
+          const periodChanges = rebalanceAffectedDirectPeriods(draft, affectedPeriods, rowKey);
+          allChanges.push(...periodChanges);
 
           return draft;
         });
@@ -13208,7 +13325,7 @@
             if (isTeacherAbsentAtPeriod(absences, tid, period)) continue;
             if (timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(period)) continue;
             if (lockedBusy && lockedBusy.has(tid)) continue;
-            if (lockedUsedP.get(tid)?.has(period)) continue;
+            if (lockedUsedP.get(tid)?.size > 0) continue;
             // Even if tid is absent for one specific row's teacherId, isTeacherAbsentAtPeriod already filtered them out
             if (absentSetInPeriod.has(tid)) continue;
             validDirectCount += 1;
@@ -13357,41 +13474,42 @@
           return y * W_YEAR + y * y * W_YEAR_SQ + m * W_MONTH + w * W_WEEK + alpha;
         };
 
-        // Build flow network:
-        // Source(0) -> TeacherSlot nodes -> FlexRow nodes -> Sink
-        // Because every teacher with transfer eligibility has cap 1 from Source, they can take at most 1 sub/day
-        // (either 1 direct Π or 1 transfer Π — never both and never 2 transfers).
-        const candidateSlots = [];
+        // Build flow network enforcing strictly max 1 Π (direct OR transfer) per teacher per day:
+        // Source(0) -> TeacherNode (cap=1, cost=fairness)
+        //   -> PeriodSlotNode(tid, p) (cap=1)
+        //     -> FlexRow(r) at period p (direct Π, cost=0)
+        //     -> TransferIn(tid) -> TransferOut(tid) (cap=1, cost=TRANSFER_PENALTY)
+        //       -> FlexRow(r) with strict internal gap (transfer Π, cost=0)
+        const candidateTeachers = [];
         for (const t of sortedTeachers) {
           const tid = t.id;
           const dayParousia = timetable.parousiaByTeacherDay[tid]?.[dayIndex] || [];
           if (!dayParousia.length) continue;
+          if (lockedUsedP.get(tid)?.size > 0) continue;
 
           const availP = dayParousia.filter(
             (p) =>
               !isTeacherAbsentAtPeriod(absences, tid, p) &&
-              !timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(p) &&
-              !lockedUsedP.get(tid)?.has(p)
+              !timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(p)
           );
           if (!availP.length) continue;
 
           const hasLockedToday = (lockedTodayCount.get(tid) || 0) > 0;
           const canTransferToday = allowTransfers && !hasLockedToday;
-
-          if (availP.length === 1 || canTransferToday) {
-            // Single teacher capacity node (cap = 1) ensures max 1 sub/day whenever transfer is possible
-            candidateSlots.push({ tid, availP, canTransfer: canTransferToday });
-          } else {
-            // Direct-only teacher with multiple Π on the same day (future-proofing)
-            for (const p of availP) {
-              candidateSlots.push({ tid, availP: [p], canTransfer: false });
-            }
-          }
+          candidateTeachers.push({ tid, availP, canTransfer: canTransferToday });
         }
 
         const source = 0;
-        const slotStart = 1;
-        const rowStart = slotStart + candidateSlots.length;
+        let nextNodeId = 1;
+        const teacherGraphMeta = [];
+        for (const ct of candidateTeachers) {
+          const tNode = nextNodeId++;
+          const pNodes = ct.availP.map((p) => ({ p, node: nextNodeId++ }));
+          const transferIn = ct.canTransfer ? nextNodeId++ : -1;
+          const transferOut = ct.canTransfer ? nextNodeId++ : -1;
+          teacherGraphMeta.push({ ...ct, tNode, pNodes, transferIn, transferOut });
+        }
+        const rowStart = nextNodeId;
         const sink = rowStart + flexRows.length;
         const nodeCount = sink + 1;
         const adj = Array.from({ length: nodeCount }, () => []);
@@ -13403,13 +13521,22 @@
           adj[v].push(bwd);
         };
 
-        for (let sIdx = 0; sIdx < candidateSlots.length; sIdx++) {
-          const slot = candidateSlots[sIdx];
-          const u = slotStart + sIdx;
-          addEdge(source, u, 1, 0n);
+        for (const tm of teacherGraphMeta) {
+          const { tid, pNodes, canTransfer, tNode, transferIn, transferOut } = tm;
 
-          const tid = slot.tid;
-          const fCost = getFairnessCost(tid);
+          // Strict cap=1 per teacher per day (max 1 Π per day, direct or transfer)
+          addEdge(source, tNode, 1, getFairnessCost(tid));
+
+          if (canTransfer) {
+            addEdge(transferIn, transferOut, 1, TRANSFER_PENALTY);
+          }
+
+          for (const pn of pNodes) {
+            addEdge(tNode, pn.node, 1, 0n);
+            if (canTransfer) {
+              addEdge(pn.node, transferIn, 1, 0n, { kind: 'transfer_src', tid, fromP: pn.p });
+            }
+          }
 
           for (let rIdx = 0; rIdx < flexRows.length; rIdx++) {
             const row = flexRows[rIdx];
@@ -13420,11 +13547,13 @@
             const v = rowStart + rIdx;
 
             // 1. Direct Π edge (if teacher has an available Π at row.period)
+            const matchingPNode = pNodes.find((pn) => pn.p === row.period);
             if (
-              slot.availP.includes(row.period) &&
+              matchingPNode &&
               !timetable.nonParousiaLessonByTeacherDay[tid]?.[dayIndex]?.has(row.period)
             ) {
-              addEdge(u, v, 1, fCost, {
+              addEdge(matchingPNode.node, v, 1, 0n, {
+                kind: 'direct',
                 rowKey: row.rowKey,
                 tid,
                 source: 'parousia',
@@ -13434,24 +13563,14 @@
             }
 
             // 2. Transfer Π edge (strict internal gap excluding absent periods + available Π at another period)
-            if (slot.canTransfer && isStrictInternalGap(tid, dayIndex, row.period, absences)) {
-              // Pick the closest available Π period (if more than one existed)
-              let bestFromP = null;
-              let bestDist = 99;
-              for (const pOther of slot.availP) {
-                if (pOther === row.period) continue;
-                const d = Math.abs(pOther - row.period);
-                if (d < bestDist) {
-                  bestDist = d;
-                  bestFromP = pOther;
-                }
-              }
-              if (bestFromP !== null) {
-                addEdge(u, v, 1, TRANSFER_PENALTY + fCost, {
+            if (canTransfer && isStrictInternalGap(tid, dayIndex, row.period, absences)) {
+              const hasOtherP = pNodes.some((pn) => pn.p !== row.period);
+              if (hasOtherP) {
+                addEdge(transferOut, v, 1, 0n, {
+                  kind: 'transfer_row',
                   rowKey: row.rowKey,
                   tid,
                   source: 'transfer',
-                  transferFromPeriod: bestFromP,
                 });
               }
             }
@@ -13467,16 +13586,69 @@
         // Extract matched assignments
         const plan = new Map(); // rowKey -> { substituteId, substituteSource, transferFromPeriod }
         let transfers = 0;
-        for (let sIdx = 0; sIdx < candidateSlots.length; sIdx++) {
-          const u = slotStart + sIdx;
-          for (const e of adj[u]) {
-            if (e.meta && e.cap === 0) {
-              plan.set(e.meta.rowKey, {
-                substituteId: e.meta.tid,
-                substituteSource: e.meta.source,
-                transferFromPeriod: e.meta.transferFromPeriod,
+        for (const tm of teacherGraphMeta) {
+          let usedTransferFromP = null;
+          for (const pn of tm.pNodes) {
+            for (const e of adj[pn.node]) {
+              if (!e.meta || e.cap !== 0) continue;
+              if (e.meta.kind === 'direct') {
+                plan.set(e.meta.rowKey, {
+                  substituteId: e.meta.tid,
+                  substituteSource: 'parousia',
+                  transferFromPeriod: null,
+                });
+              } else if (e.meta.kind === 'transfer_src') {
+                usedTransferFromP = e.meta.fromP;
+              }
+            }
+          }
+          if (tm.transferOut >= 0) {
+            for (const e of adj[tm.transferOut]) {
+              if (e.meta && e.meta.kind === 'transfer_row' && e.cap === 0) {
+                const chosenFromP =
+                  usedTransferFromP !== null
+                    ? usedTransferFromP
+                    : tm.availP[0];
+                plan.set(e.meta.rowKey, {
+                  substituteId: e.meta.tid,
+                  substituteSource: 'transfer',
+                  transferFromPeriod: chosenFromP,
+                });
+                transfers += 1;
+              }
+            }
+          }
+        }
+
+        // Refine direct-Π teacher-to-row pairing within each period via matchCandidatesToPeriodRows
+        // (100% preserves exact coverage, transfer count, and fairness set while optimizing own-class & Gymnasio/Lykeio match!)
+        const directRowsByPeriod = new Map();
+        for (const row of flexRows) {
+          const entry = plan.get(row.rowKey);
+          if (entry && entry.substituteSource === 'parousia') {
+            if (!directRowsByPeriod.has(row.period)) directRowsByPeriod.set(row.period, []);
+            directRowsByPeriod.get(row.period).push(row);
+          }
+        }
+        for (const [, pRows] of directRowsByPeriod.entries()) {
+          if (pRows.length < 2) continue;
+          const chosenCands = pRows
+            .map((r) => {
+              const tid = plan.get(r.rowKey)?.substituteId;
+              const t = tid ? timetable.teachersMap[tid] : null;
+              return t ? { id: tid, name: t.name, short: t.short } : null;
+            })
+            .filter(Boolean);
+          if (chosenCands.length !== pRows.length) continue;
+          const matched = matchCandidatesToPeriodRows(pRows, chosenCands, false);
+          for (const r of pRows) {
+            const nextCand = matched.get(r.rowKey);
+            if (nextCand) {
+              plan.set(r.rowKey, {
+                substituteId: nextCand.id,
+                substituteSource: 'parousia',
+                transferFromPeriod: null,
               });
-              if (e.meta.source === 'transfer') transfers += 1;
             }
           }
         }
@@ -13607,6 +13779,8 @@
 
       function clearCurrentDay() {
         closeClearTableModal();
+        closeCustomSubPopover();
+        closeNotePopover();
         ui.confirmClearDay = false;
         store.setState((draft) => {
           draft.currentDay.assignments = {};
@@ -13693,29 +13867,59 @@
           showToast('Επιλέξτε τουλάχιστον μία ώρα απουσίας.', 'error');
           return;
         }
+        closeCustomSubPopover();
+        closeNotePopover();
         const tid = ui.editingAbsenceTeacherId;
         const noteEl = document.getElementById('modal-absent-note');
         const note = noteEl ? noteEl.value.trim() : '';
         const allowedPeriods = new Set(periods);
         let clearedConflicts = 0;
         store.setState((draft) => {
+          const dayIndex = getWeekdayInfo(draft.currentDay.date).dayIndex;
           const target = draft.currentDay.absences.find((a) => a.teacherId === tid);
+          const oldPeriods = target
+            ? new Set(target.mode === 'all' ? ALL_PERIODS : target.periods || [])
+            : new Set();
           if (target) {
             target.mode = ui.modalMode === 'custom' && periods.length < 8 ? 'custom' : 'all';
             target.periods = periods;
             target.note = note;
           }
+          const validRowKeys =
+            dayIndex >= 0
+              ? new Set(computeSubstitutionRows(draft.currentDay).map((r) => r.rowKey))
+              : null;
+          const affectedPeriods = new Set();
+          // If tid is no longer absent on some Π periods, tid becomes available again in those periods
+          if (dayIndex >= 0 && timetable?.parousiaByTeacherDay) {
+            for (const p of timetable.parousiaByTeacherDay[tid]?.[dayIndex] || []) {
+              if (oldPeriods.has(p) && !allowedPeriods.has(p)) {
+                affectedPeriods.add(p);
+              }
+            }
+          }
           // Prune orphaned assignments for periods that are no longer part of this teacher's absence
           const nextAssignments = {};
           for (const [key, val] of Object.entries(draft.currentDay.assignments || {})) {
-            const m = /^d\d+_p(\d+)_([^_]+)_/.exec(key);
-            if (m && m[2] === tid && !allowedPeriods.has(Number(m[1]))) {
+            const rowPeriod = getRowKeyPeriod(key);
+            const isStale = validRowKeys
+              ? !validRowKeys.has(key)
+              : doesRowKeyBelongToTeacher(key, tid) &&
+                rowPeriod !== null &&
+                !allowedPeriods.has(rowPeriod);
+            if (isStale) {
+              collectAffectedPeriodsForAssignment(affectedPeriods, key, val, dayIndex);
               continue;
             }
             nextAssignments[key] = val;
           }
           draft.currentDay.assignments = nextAssignments;
-          clearedConflicts = pruneConflictingSubAssignmentsForTeacher(draft, tid);
+          const pruneRes = pruneConflictingSubAssignmentsForTeacher(draft, tid);
+          clearedConflicts = pruneRes.clearedCount;
+          for (const p of pruneRes.affectedPeriods) affectedPeriods.add(p);
+          if (affectedPeriods.size > 0) {
+            rebalanceAffectedDirectPeriods(draft, affectedPeriods, null);
+          }
           return draft;
         });
         closeEditHoursModal();
@@ -13881,34 +14085,61 @@
       function pruneStaleDayStateForNewTimetable(tt) {
         if (!tt || !tt.teachersMap) return;
         const validMap = tt.teachersMap;
-        const current = store.getState();
-        const hasInvalidAbsence = current.currentDay.absences.some((a) => !validMap[a.teacherId]);
-        const hasInvalidAssignment = Object.entries(current.currentDay.assignments || {}).some(
-          ([key, a]) => {
-            const m = /^d\d+_p\d+_([^_]+)_/.exec(key);
-            if (m && !validMap[m[1]]) return true;
-            if (a && a.substituteId && !validMap[a.substituteId]) return true;
-            return false;
-          }
-        );
-        if (!hasInvalidAbsence && !hasInvalidAssignment) return;
         store.setState((draft) => {
+          const dayIndex = getWeekdayInfo(draft.currentDay.date).dayIndex;
           draft.currentDay.absences = draft.currentDay.absences.filter((a) =>
             Boolean(validMap[a.teacherId])
           );
+          const validRowKeys =
+            dayIndex >= 0
+              ? new Set(computeSubstitutionRows(draft.currentDay).map((r) => r.rowKey))
+              : null;
+          const absences = draft.currentDay.absences;
           const nextAssignments = {};
           for (const [key, a] of Object.entries(draft.currentDay.assignments || {})) {
-            const m = /^d\d+_p\d+_([^_]+)_/.exec(key);
-            if (m && !validMap[m[1]]) continue;
-            if (a && a.substituteId && !validMap[a.substituteId]) {
-              nextAssignments[key] = {
-                ...a,
-                substituteId: '',
-                substituteSource: '',
-                transferFromPeriod: null,
-              };
-            } else {
-              nextAssignments[key] = a;
+            if (validRowKeys && !validRowKeys.has(key)) continue;
+            if (!a) continue;
+            const subId = a.substituteId || '';
+            let keepSub = true;
+            if (subId && !isEndokladikaSub(subId)) {
+              const rowPeriod = getRowKeyPeriod(key);
+              if (!hasOwn(validMap, subId)) {
+                keepSub = false;
+              } else if (dayIndex >= 0 && rowPeriod !== null) {
+                if (isTeacherAbsentAtPeriod(absences, subId, rowPeriod)) {
+                  keepSub = false;
+                } else if (a.substituteSource === 'parousia') {
+                  const hasP = (tt.parousiaByTeacherDay?.[subId]?.[dayIndex] || []).includes(rowPeriod);
+                  const hasLesson = tt.nonParousiaLessonByTeacherDay?.[subId]?.[dayIndex]?.has(rowPeriod);
+                  if (!hasP || hasLesson) keepSub = false;
+                } else if (a.substituteSource === 'transfer') {
+                  const fp = Number(a.transferFromPeriod);
+                  const hasP =
+                    Number.isInteger(fp) &&
+                    (tt.parousiaByTeacherDay?.[subId]?.[dayIndex] || []).includes(fp) &&
+                    !tt.nonParousiaLessonByTeacherDay?.[subId]?.[dayIndex]?.has(fp) &&
+                    !isTeacherAbsentAtPeriod(absences, subId, fp);
+                  const busyAtTarget = tt.occupiedByTeacherDay?.[subId]?.[dayIndex]?.has(rowPeriod);
+                  if (!hasP || busyAtTarget) keepSub = false;
+                } else if (a.substituteSource === 'custom') {
+                  const busyAtTarget = tt.occupiedByTeacherDay?.[subId]?.[dayIndex]?.has(rowPeriod);
+                  if (busyAtTarget) keepSub = false;
+                }
+              }
+            }
+            const nextEntry = keepSub
+              ? a
+              : {
+                  ...a,
+                  substituteId: '',
+                  substituteSource: '',
+                  transferFromPeriod: null,
+                  subNote: '',
+                  transferNote: '',
+                  customNote: '',
+                };
+            if (!isAssignmentEntryEmpty(nextEntry)) {
+              nextAssignments[key] = nextEntry;
             }
           }
           draft.currentDay.assignments = nextAssignments;
@@ -14879,6 +15110,8 @@
 
       function switchToDate(dateStr, announce = true) {
         if (!isValidIsoDate(dateStr)) return;
+        closeCustomSubPopover();
+        closeNotePopover();
         const wd = getWeekdayInfo(dateStr);
         const savedRec = getSavedDayRecord(dateStr);
         const snap = savedRec && savedRec.payload && savedRec.payload.stateSnapshot
@@ -15339,22 +15572,28 @@
       }
 
       function getWeekDaysMeta(weekStartIso) {
+        const safeStart = isValidIsoDate(weekStartIso)
+          ? weekStartIso
+          : getSchoolWeekRange(getTodayISO()).start;
         const dayShorts = ['Δευ', 'Τρι', 'Τετ', 'Πεμ', 'Παρ'];
         return dayShorts.map((dayShort, idx) => {
-          const iso = shiftIsoDate(weekStartIso, idx);
-          const [, m, d] = iso.split('-').map(Number);
+          const iso = shiftIsoDate(safeStart, idx);
+          const parts = iso ? iso.split('-').map(Number) : [];
+          const m = parts[1];
+          const d = parts[2];
           return {
             iso,
             dayShort,
-            dateShort: `${d}/${m}`,
+            dateShort: Number.isFinite(d) && Number.isFinite(m) ? `${d}/${m}` : '—',
           };
         });
       }
 
       function formatWeekRangeLabel(weekDaysMeta) {
         if (!weekDaysMeta || weekDaysMeta.length < 5) return 'Εβδομάδα';
-        const first = weekDaysMeta[0].iso;
-        const last = weekDaysMeta[4].iso;
+        const first = weekDaysMeta[0]?.iso;
+        const last = weekDaysMeta[4]?.iso;
+        if (!isValidIsoDate(first) || !isValidIsoDate(last)) return 'Εβδομάδα';
         const [y1, m1, d1] = first.split('-').map(Number);
         const [y2, m2, d2] = last.split('-').map(Number);
         const mon1 = GREEK_MONTH_SHORT[m1 - 1] || String(m1);
@@ -15381,6 +15620,7 @@
           const dIdx = dateToIdx[dayIso];
           if (dIdx === undefined) continue;
           for (const a of list) {
+            if (isNonCountingAssignment(a)) continue;
             const tid =
               resolveTeacherIdFromName(a.teacherName, a.teacherId) ||
               (a.teacherName ? `ext:${a.teacherName}` : '');
@@ -15618,14 +15858,20 @@
         const btnWeekReset = document.getElementById('btn-archive-week-reset');
         if (btnWeekPrev) {
           btnWeekPrev.addEventListener('click', () => {
-            cloudArchive.archiveWeekStart = shiftIsoDate(weekStart, -7);
-            renderArchiveView();
+            const shifted = shiftIsoDate(weekStart, -7);
+            if (shifted) {
+              cloudArchive.archiveWeekStart = shifted;
+              renderArchiveView();
+            }
           });
         }
         if (btnWeekNext) {
           btnWeekNext.addEventListener('click', () => {
-            cloudArchive.archiveWeekStart = shiftIsoDate(weekStart, 7);
-            renderArchiveView();
+            const shifted = shiftIsoDate(weekStart, 7);
+            if (shifted) {
+              cloudArchive.archiveWeekStart = shifted;
+              renderArchiveView();
+            }
           });
         }
         if (btnWeekReset) {
@@ -15676,7 +15922,9 @@
         const tbody = table.querySelector('tbody');
 
         for (const d of list) {
-          const safeCount = Number.isFinite(Number(d.count))
+          const hasExplicitCount =
+            d.count !== null && d.count !== undefined && d.count !== '' && Number.isFinite(Number(d.count));
+          const safeCount = hasExplicitCount
             ? Number(d.count)
             : extractSavedDayAssignments(d).length;
           const tr = document.createElement('tr');
