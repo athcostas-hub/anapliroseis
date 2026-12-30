@@ -9208,7 +9208,7 @@
           <thead>
             <tr>
               <th style="width:${widths.period}; background:#16325B; color:#FFFFFF; border:none; border-bottom:1px solid #16325B; border-right:1px solid #2B4D80; padding:9px 6px; font-size:14px; font-weight:700; text-align:center; white-space:nowrap; box-sizing:border-box;">Ώρα</th>
-              <th style="width:${widths.cls}; background:#16325B; color:#FFFFFF; border:none; border-bottom:1px solid #16325B; border-left:1px solid #2B4D80; border-right:1px solid #2B4D80; padding:9px 8px; font-size:14px; font-weight:700; text-align:center; white-space:nowrap; box-sizing:border-box;">Τάξη / Τμήμα</th>
+              <th style="width:${widths.cls}; background:#16325B; color:#FFFFFF; border:none; border-bottom:1px solid #16325B; border-left:1px solid #2B4D80; border-right:1px solid #2B4D80; padding:9px 8px; font-size:14px; font-weight:700; text-align:center; white-space:nowrap; box-sizing:border-box;">Τάξη/Τμήμα/Αίθουσα</th>
               <th style="width:${widths.sub}; background:#16325B; color:#FFFFFF; border:none; border-bottom:1px solid #16325B; border-left:1px solid #2B4D80; border-right:1px solid #2B4D80; padding:9px 8px; font-size:14px; font-weight:700; text-align:center; white-space:nowrap; box-sizing:border-box;">Αναπληρωτής</th>
               <th style="width:${widths.note}; background:#16325B; color:#FFFFFF; border:none; border-bottom:1px solid #16325B; border-left:1px solid #2B4D80; padding:9px 8px; font-size:14px; font-weight:700; text-align:center; white-space:nowrap; box-sizing:border-box;">Σημείωση</th>
             </tr>
@@ -9453,7 +9453,7 @@
                     <thead>
                       <tr>
                         <th style="width:${widths.period};">Ώρα</th>
-                        <th style="width:${widths.cls};">Τάξη / Τμήμα</th>
+                        <th style="width:${widths.cls};">Τάξη/Τμήμα/Αίθουσα</th>
                         <th style="width:${widths.sub};">Αναπληρωτής</th>
                         <th style="width:${widths.note};">Σημείωση</th>
                       </tr>
@@ -9649,7 +9649,7 @@
       <thead>
         <tr style="mso-yfti-irow:0; mso-yfti-firstrow:yes;">
           <th style="width:${wCm.period}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:1pt solid #16325B; border-right:0.75pt solid #2B4D80; padding:7pt 4pt; font-size:11.5pt; font-weight:bold; text-align:center; white-space:nowrap;">Ώρα</th>
-          <th style="width:${wCm.cls}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:1pt solid #16325B; border-left:0.75pt solid #2B4D80; border-right:0.75pt solid #2B4D80; padding:7pt 6pt; font-size:11.5pt; font-weight:bold; text-align:center; white-space:nowrap;">Τάξη / Τμήμα</th>
+          <th style="width:${wCm.cls}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:1pt solid #16325B; border-left:0.75pt solid #2B4D80; border-right:0.75pt solid #2B4D80; padding:7pt 6pt; font-size:11.5pt; font-weight:bold; text-align:center; white-space:nowrap;">Τάξη/Τμήμα/Αίθουσα</th>
           <th style="width:${wCm.sub}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:1pt solid #16325B; border-left:0.75pt solid #2B4D80; border-right:0.75pt solid #2B4D80; padding:7pt 6pt; font-size:11.5pt; font-weight:bold; text-align:center; white-space:nowrap;">Αναπληρωτής</th>
           <th style="width:${wCm.note}; background-color:#16325B; mso-shading:#16325B; color:#FFFFFF; border:1pt solid #16325B; border-left:0.75pt solid #2B4D80; padding:7pt 5pt; font-size:11.5pt; font-weight:bold; text-align:center; white-space:nowrap;">Σημείωση</th>
         </tr>
@@ -10467,7 +10467,7 @@
           }
 
           // Main substitutions table inside rounded outer frame
-          const headLabels = ['Ώρα', 'Τάξη / Τμήμα', 'Αναπληρωτής', 'Σημείωση'];
+          const headLabels = ['Ώρα', 'Τάξη/Τμήμα/Αίθουσα', 'Αναπληρωτής', 'Σημείωση'];
           const headCells = headLabels
             .map((label, ci) =>
               docxCellXml(
@@ -11942,7 +11942,7 @@
         table.innerHTML = `
           <colgroup>
             <col style="width:52px;" />
-            <col style="width:170px;" />
+            <col style="width:184px;" />
             <col />
             <col />
             <col />
@@ -11951,7 +11951,7 @@
           <thead>
             <tr>
               <th style="text-align:center;">Ώρα</th>
-              <th>Τάξη / Τμήμα</th>
+              <th>Τάξη/Τμήμα/Αίθουσα</th>
               <th>Αναπληρωτής (Π)</th>
               <th>Με μεταφορά Π</th>
               <th>Custom Π</th>
