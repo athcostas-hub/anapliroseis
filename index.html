@@ -13068,6 +13068,13 @@
 
           const nextSubId = nextEntry.substituteId || '';
           const nextSource = nextEntry.substituteSource || '';
+
+          // Custom Π is a direct, standalone assignment: never rebalances other rows/columns
+          // (even if the chosen teacher already has another Π today, they simply take a 2nd substitution).
+          if (nextSource === 'custom' || (prevSource === 'custom' && !nextSubId)) {
+            return draft;
+          }
+
           const nextTransferFromPeriod = Number.isInteger(nextEntry.transferFromPeriod)
             ? nextEntry.transferFromPeriod
             : null;
@@ -13090,12 +13097,12 @@
             affectedPeriods.add(nextTransferFromPeriod);
           }
           if (dayIndex >= 0 && timetable?.parousiaByTeacherDay) {
-            if (prevSubId && !isEndokladikaSub(prevSubId)) {
+            if (prevSubId && !isEndokladikaSub(prevSubId) && prevSource !== 'custom') {
               for (const p of timetable.parousiaByTeacherDay[prevSubId]?.[dayIndex] || []) {
                 affectedPeriods.add(p);
               }
             }
-            if (nextSubId && !isEndokladikaSub(nextSubId)) {
+            if (nextSubId && !isEndokladikaSub(nextSubId) && nextSource !== 'custom') {
               for (const p of timetable.parousiaByTeacherDay[nextSubId]?.[dayIndex] || []) {
                 affectedPeriods.add(p);
               }
@@ -13620,23 +13627,33 @@
           }
         }
 
-        // Refine direct-Π teacher-to-row pairing within each period via matchCandidatesToPeriodRows
-        // (100% preserves exact coverage, transfer count, and fairness set while optimizing own-class & Gymnasio/Lykeio match!)
-        const directRowsByPeriod = new Map();
+        // Refine teacher-to-row pairing within each period across BOTH direct Π and transfer Π
+        // via matchCandidatesToPeriodRows (100% preserves exact coverage, transfer count, source periods,
+        // and fairness set while optimizing own-class & Gymnasio/Lykeio match!)
+        const coveredRowsByPeriod = new Map();
         for (const row of flexRows) {
           const entry = plan.get(row.rowKey);
-          if (entry && entry.substituteSource === 'parousia') {
-            if (!directRowsByPeriod.has(row.period)) directRowsByPeriod.set(row.period, []);
-            directRowsByPeriod.get(row.period).push(row);
+          if (entry && (entry.substituteSource === 'parousia' || entry.substituteSource === 'transfer')) {
+            if (!coveredRowsByPeriod.has(row.period)) coveredRowsByPeriod.set(row.period, []);
+            coveredRowsByPeriod.get(row.period).push(row);
           }
         }
-        for (const [, pRows] of directRowsByPeriod.entries()) {
+        for (const [, pRows] of coveredRowsByPeriod.entries()) {
           if (pRows.length < 2) continue;
           const chosenCands = pRows
             .map((r) => {
-              const tid = plan.get(r.rowKey)?.substituteId;
+              const entry = plan.get(r.rowKey);
+              const tid = entry?.substituteId;
               const t = tid ? timetable.teachersMap[tid] : null;
-              return t ? { id: tid, name: t.name, short: t.short } : null;
+              return t
+                ? {
+                    id: tid,
+                    name: t.name,
+                    short: t.short,
+                    substituteSource: entry.substituteSource,
+                    transferFromPeriod: entry.transferFromPeriod ?? null,
+                  }
+                : null;
             })
             .filter(Boolean);
           if (chosenCands.length !== pRows.length) continue;
@@ -13646,8 +13663,8 @@
             if (nextCand) {
               plan.set(r.rowKey, {
                 substituteId: nextCand.id,
-                substituteSource: 'parousia',
-                transferFromPeriod: null,
+                substituteSource: nextCand.substituteSource,
+                transferFromPeriod: nextCand.transferFromPeriod,
               });
             }
           }
