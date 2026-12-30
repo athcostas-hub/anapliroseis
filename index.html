@@ -1159,10 +1159,35 @@
         border-color: var(--border-subtle);
       }
 
+      .sub-footer-row {
+        margin-top: 3px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+      }
+
+      .sub-teaches-tag {
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.25;
+        color: #ffffff;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      html[data-theme-mode="light"] .sub-teaches-tag {
+        color: var(--text-primary);
+      }
+
       .sub-note-wrap {
         margin-top: 3px;
         display: flex;
         justify-content: flex-end;
+      }
+
+      .sub-footer-row .sub-note-wrap {
+        margin-top: 0;
       }
 
       .sub-note-btn {
@@ -5264,6 +5289,20 @@
           border-radius: 10px;
         }
 
+        table.subs-table .sub-footer-row {
+          display: contents;
+        }
+
+        table.subs-table .sub-teaches-tag {
+          grid-column: 1;
+          grid-row: 3;
+          justify-self: end;
+          text-align: right;
+          margin: -2px 2px 0 0;
+          font-size: 11px;
+          line-height: 1.2;
+        }
+
         table.subs-table .sub-note-wrap {
           grid-column: 2;
           grid-row: 2;
@@ -5418,7 +5457,7 @@
 
         table.subs-table .sub-hint.warn {
           grid-column: 1 / -1;
-          grid-row: 3;
+          grid-row: auto;
         }
 
         /* Word / PDF Preview Tab Layout on Mobile Portrait */
@@ -12128,6 +12167,19 @@
             tdSub.appendChild(warn);
           }
 
+          const buildSubFooterRow = (teachesClass, noteWrap) => {
+            const footerRow = document.createElement('div');
+            footerRow.className = 'sub-footer-row';
+            if (teachesClass) {
+              const teachesTag = document.createElement('span');
+              teachesTag.className = 'sub-teaches-tag';
+              teachesTag.textContent = '(διδάσκει στο τμήμα)';
+              footerRow.appendChild(teachesTag);
+            }
+            footerRow.appendChild(noteWrap);
+            return footerRow;
+          };
+
           const subNoteWrap = document.createElement('div');
           subNoteWrap.className = 'sub-note-wrap';
 
@@ -12145,7 +12197,12 @@
           subNoteWrap.appendChild(
             createMobileInlineNoteInput(row, 'subNote', subNoteBtn, `Σημείωση αναπληρωτή για ${row.classLabel}`)
           );
-          tdSub.appendChild(subNoteWrap);
+          tdSub.appendChild(
+            buildSubFooterRow(
+              isParousiaActive && doesTeacherTeachRowClass(row.substituteId, row),
+              subNoteWrap
+            )
+          );
 
           // 4. «Με μεταφορά Π» floating popover dropdown + discreet right-aligned note button
           const tdTransfer = document.createElement('td');
@@ -12224,7 +12281,12 @@
               `Σημείωση μεταφοράς Π για ${row.classLabel}`
             )
           );
-          tdTransfer.appendChild(transferNoteWrap);
+          tdTransfer.appendChild(
+            buildSubFooterRow(
+              isTransferActive && doesTeacherTeachRowClass(row.substituteId, row),
+              transferNoteWrap
+            )
+          );
 
           // 5. «Custom Π» — only teachers with a genuine free gap («κενό») at row.period + discreet right-aligned note button
           const tdCustom = document.createElement('td');
@@ -12293,7 +12355,12 @@
               `Σημείωση Custom Π για ${row.classLabel}`
             )
           );
-          tdCustom.appendChild(customNoteWrap);
+          tdCustom.appendChild(
+            buildSubFooterRow(
+              isCustomActive && doesTeacherTeachRowClass(row.substituteId, row),
+              customNoteWrap
+            )
+          );
 
           // 6. Compact note trigger cell (desktop popover + direct inline input on mobile portrait)
           const tdNote = document.createElement('td');
@@ -12630,6 +12697,14 @@
           if (c) return `CLS:${c}`;
         }
         return '';
+      }
+
+      function doesTeacherTeachRowClass(teacherId, row) {
+        if (!teacherId || isEndokladikaSub(teacherId) || !row) return false;
+        const taughtSet = timetable?.teacherTaughtClasses?.[teacherId];
+        if (!taughtSet || !taughtSet.size) return false;
+        const rowClassKey = getRowTaughtClassKey(row.classShorts, row.subGroupNames);
+        return Boolean(rowClassKey && taughtSet.has(rowClassKey));
       }
 
       // Determines whether a substitution row belongs to Gymnasio (lowercase α/β/γ), Lykeio (uppercase Α/Β/Γ), or mixed
