@@ -1169,35 +1169,10 @@
         border-color: var(--border-subtle);
       }
 
-      .sub-footer-row {
-        margin-top: 3px;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 2px;
-      }
-
-      .sub-teaches-tag {
-        font-size: 11px;
-        font-weight: 500;
-        line-height: 1.25;
-        color: #ffffff;
-        text-align: right;
-        white-space: nowrap;
-      }
-
-      html[data-theme-mode="light"] .sub-teaches-tag {
-        color: var(--text-primary);
-      }
-
       .sub-note-wrap {
         margin-top: 3px;
         display: flex;
         justify-content: flex-end;
-      }
-
-      .sub-footer-row .sub-note-wrap {
-        margin-top: 0;
       }
 
       .sub-note-btn {
@@ -5331,20 +5306,6 @@
           border-radius: 10px;
         }
 
-        table.subs-table .sub-footer-row {
-          display: contents;
-        }
-
-        table.subs-table .sub-teaches-tag {
-          grid-column: 1;
-          grid-row: 3;
-          justify-self: end;
-          text-align: right;
-          margin: -2px 2px 0 0;
-          font-size: 11px;
-          line-height: 1.2;
-        }
-
         table.subs-table .sub-note-wrap {
           grid-column: 2;
           grid-row: 2;
@@ -8283,50 +8244,6 @@
           subjects
         );
 
-        // Determine each teacher's school scope ('gymnasio' | 'lykeio' | 'both') and exact taught classes/subgroups
-        const teacherSchoolFlags = {};
-        const teacherTaughtClasses = {};
-        for (const t of teachersList) {
-          teacherSchoolFlags[t.id] = { gym: false, lyk: false };
-          teacherTaughtClasses[t.id] = new Set();
-        }
-        for (const lesson of Object.values(lessons)) {
-          if (lesson.subjectid === parousiaSubjectId || !lesson.classids.length) continue;
-          let hasGym = false;
-          let hasLyk = false;
-          const lessonClassShorts = [];
-          for (const cid of lesson.classids) {
-            const cShort = String(classes[cid]?.short || '').trim();
-            if (cShort) lessonClassShorts.push(cShort);
-            if (/^[αβγ]/.test(cShort)) hasGym = true;
-            if (/^[ΑΒΓ]/.test(cShort)) hasLyk = true;
-          }
-          const lessonSubGroups = [
-            ...new Set(
-              lesson.groupids
-                .map((gid) => groups[gid])
-                .filter((g) => g && !g.entireclass && g.name)
-                .map((g) => g.name)
-            ),
-          ];
-          const taughtKey = getRowTaughtClassKey(lessonClassShorts, lessonSubGroups);
-          if (!hasGym && !hasLyk && !taughtKey) continue;
-          for (const tid of lesson.teacherids) {
-            const flags = teacherSchoolFlags[tid];
-            if (!flags) continue;
-            if (hasGym) flags.gym = true;
-            if (hasLyk) flags.lyk = true;
-            if (taughtKey) teacherTaughtClasses[tid].add(taughtKey);
-          }
-        }
-        const teacherSchoolScope = {};
-        for (const t of teachersList) {
-          const f = teacherSchoolFlags[t.id];
-          if (f.gym && !f.lyk) teacherSchoolScope[t.id] = 'gymnasio';
-          else if (f.lyk && !f.gym) teacherSchoolScope[t.id] = 'lykeio';
-          else teacherSchoolScope[t.id] = 'both';
-        }
-
         return {
           sourceName,
           periods,
@@ -8339,8 +8256,6 @@
           dailyScheduleByTeacherDay,
           lessonsByTeacherDayPeriod,
           ekthesiRoomsByGradeTeacher,
-          teacherSchoolScope,
-          teacherTaughtClasses,
         };
       }
 
@@ -12224,19 +12139,6 @@
             tdSub.appendChild(warn);
           }
 
-          const buildSubFooterRow = (teachesClass, noteWrap) => {
-            const footerRow = document.createElement('div');
-            footerRow.className = 'sub-footer-row';
-            if (teachesClass) {
-              const teachesTag = document.createElement('span');
-              teachesTag.className = 'sub-teaches-tag';
-              teachesTag.textContent = '(διδάσκει στο τμήμα)';
-              footerRow.appendChild(teachesTag);
-            }
-            footerRow.appendChild(noteWrap);
-            return footerRow;
-          };
-
           const subNoteWrap = document.createElement('div');
           subNoteWrap.className = 'sub-note-wrap';
 
@@ -12254,12 +12156,7 @@
           subNoteWrap.appendChild(
             createMobileInlineNoteInput(row, 'subNote', subNoteBtn, `Σημείωση αναπληρωτή για ${row.classLabel}`)
           );
-          tdSub.appendChild(
-            buildSubFooterRow(
-              isParousiaActive && doesTeacherTeachRowClass(row.substituteId, row),
-              subNoteWrap
-            )
-          );
+          tdSub.appendChild(subNoteWrap);
 
           // 4. «Με μεταφορά Π» floating popover dropdown + discreet right-aligned note button
           const tdTransfer = document.createElement('td');
@@ -12339,12 +12236,7 @@
               `Σημείωση μεταφοράς Π για ${row.classLabel}`
             )
           );
-          tdTransfer.appendChild(
-            buildSubFooterRow(
-              isTransferActive && doesTeacherTeachRowClass(row.substituteId, row),
-              transferNoteWrap
-            )
-          );
+          tdTransfer.appendChild(transferNoteWrap);
 
           // 5. «Custom Π» — only teachers with a genuine free gap («κενό») at row.period + discreet right-aligned note button
           const tdCustom = document.createElement('td');
@@ -12413,12 +12305,7 @@
               `Σημείωση Custom Π για ${row.classLabel}`
             )
           );
-          tdCustom.appendChild(
-            buildSubFooterRow(
-              isCustomActive && doesTeacherTeachRowClass(row.substituteId, row),
-              customNoteWrap
-            )
-          );
+          tdCustom.appendChild(customNoteWrap);
 
           // 6. Compact note trigger cell (desktop popover + direct inline input on mobile portrait)
           const tdNote = document.createElement('td');
@@ -12791,166 +12678,8 @@
         if (modal) modal.classList.add('hidden');
       }
 
-      // Returns a canonical key for a specific single class (e.g. 'CLS:β2', 'CLS:Β2') or single orientation subgroup
-      // (e.g. 'SUB:ΛΒ-01'), or '' for whole-grade multi-class splits (English, 2nd lang, Clubs, etc.).
-      function getRowTaughtClassKey(classShorts, subGroupNames) {
-        const subs = Array.isArray(subGroupNames) ? subGroupNames.filter(Boolean) : [];
-        if (subs.length === 1) {
-          const normSub = String(subs[0])
-            .trim()
-            .replace(/[–—]/g, '-')
-            .replace(/\s+/g, '')
-            .toUpperCase();
-          if (normSub) return `SUB:${normSub}`;
-        }
-        const shorts = Array.isArray(classShorts) ? classShorts.filter(Boolean) : [];
-        if (shorts.length === 1) {
-          const c = String(shorts[0]).trim();
-          if (c) return `CLS:${c}`;
-        }
-        return '';
-      }
-
-      function doesTeacherTeachRowClass(teacherId, row) {
-        if (!teacherId || isEndokladikaSub(teacherId) || !row) return false;
-        const taughtSet = timetable?.teacherTaughtClasses?.[teacherId];
-        if (!taughtSet || !taughtSet.size) return false;
-        const rowClassKey = getRowTaughtClassKey(row.classShorts, row.subGroupNames);
-        return Boolean(rowClassKey && taughtSet.has(rowClassKey));
-      }
-
-      // Determines whether a substitution row belongs to Gymnasio (lowercase α/β/γ), Lykeio (uppercase Α/Β/Γ), or mixed
-      function getRowSchoolLevel(row) {
-        if (!row) return 'mixed';
-        const shorts = Array.isArray(row.classShorts) ? row.classShorts : [];
-        let hasGym = false;
-        let hasLyk = false;
-        for (const c of shorts) {
-          const s = String(c || '').trim();
-          if (/^[αβγ]/.test(s)) hasGym = true;
-          else if (/^[ΑΒΓ]/.test(s)) hasLyk = true;
-        }
-        if (!hasGym && !hasLyk && row.classLabel) {
-          const lbl = String(row.classLabel).trim();
-          if (/^[αβγ]/.test(lbl)) hasGym = true;
-          else if (/^[ΑΒΓ]/.test(lbl)) hasLyk = true;
-        }
-        if (hasGym && !hasLyk) return 'gymnasio';
-        if (hasLyk && !hasGym) return 'lykeio';
-        return 'mixed';
-      }
-
-      // Exact integer Kuhn-Munkres (Hungarian) algorithm for maximum-weight bipartite matching on an n x n matrix.
-      function solveMaxWeightMatching(weights) {
-        const n = weights.length;
-        if (n === 0) return [];
-        const u = new Array(n + 1).fill(0);
-        const v = new Array(n + 1).fill(0);
-        const p = new Array(n + 1).fill(0);
-        const way = new Array(n + 1).fill(0);
-
-        for (let i = 1; i <= n; i++) {
-          p[0] = i;
-          let j0 = 0;
-          const minv = new Array(n + 1).fill(Infinity);
-          const used = new Array(n + 1).fill(false);
-          do {
-            used[j0] = true;
-            const i0 = p[j0];
-            let delta = Infinity;
-            let j1 = 0;
-            for (let j = 1; j <= n; j++) {
-              if (!used[j]) {
-                const cur = -weights[i0 - 1][j - 1] - u[i0] - v[j];
-                if (cur < minv[j]) {
-                  minv[j] = cur;
-                  way[j] = j0;
-                }
-                if (minv[j] < delta) {
-                  delta = minv[j];
-                  j1 = j;
-                }
-              }
-            }
-            for (let j = 0; j <= n; j++) {
-              if (used[j]) {
-                u[p[j]] += delta;
-                v[j] -= delta;
-              } else {
-                minv[j] -= delta;
-              }
-            }
-            j0 = j1;
-          } while (p[j0] !== 0);
-          do {
-            const j1 = way[j0];
-            p[j0] = p[j1];
-            j0 = j1;
-          } while (j0 !== 0);
-        }
-
-        const rowToCol = new Array(n).fill(-1);
-        for (let j = 1; j <= n; j++) {
-          if (p[j] > 0) rowToCol[p[j] - 1] = j - 1;
-        }
-        return rowToCol;
-      }
-
-      // Pairs the ALREADY-CHOSEN strictly fair candidates to the rows of the same period:
-      //   Priority 1: Teacher already teaches that exact class/subgroup during the week (+100,000,000)
-      //   Priority 2: Gymnasio-only teacher -> Gymnasio class, Lykeio-only teacher -> Lykeio class (+1,000,000 / -1,000,000)
-      //   Priority 3: Minimal churn on rebalance (+1,000)
-      // Never alters WHICH candidates are selected — fairness order is 100% invariant.
-      function matchCandidatesToPeriodRows(periodRows, selectedCandidates, preferKeepCurrent = false) {
-        const result = new Map();
-        const m = periodRows.length;
-        const k = Math.min(m, selectedCandidates.length);
-        if (m === 0 || k === 0) return result;
-
-        const cands = selectedCandidates.slice(0, k);
-        const scopeMap = timetable?.teacherSchoolScope || {};
-        const taughtMap = timetable?.teacherTaughtClasses || {};
-        const weights = Array.from({ length: m }, (_, rIdx) => {
-          const row = periodRows[rIdx];
-          const rowSchool = getRowSchoolLevel(row);
-          const rowClassKey = getRowTaughtClassKey(row.classShorts, row.subGroupNames);
-          const wRow = new Array(m).fill(0);
-          for (let cIdx = 0; cIdx < m; cIdx++) {
-            if (cIdx < k) {
-              const cand = cands[cIdx];
-              const ownClassBonus =
-                rowClassKey && taughtMap[cand.id]?.has(rowClassKey) ? 100000000 : 0;
-              const tScope = scopeMap[cand.id] || 'both';
-              let schoolBonus = 0;
-              if (rowSchool === 'gymnasio') {
-                if (tScope === 'gymnasio') schoolBonus = 1000000;
-                else if (tScope === 'lykeio') schoolBonus = -1000000;
-              } else if (rowSchool === 'lykeio') {
-                if (tScope === 'lykeio') schoolBonus = 1000000;
-                else if (tScope === 'gymnasio') schoolBonus = -1000000;
-              }
-              const keepBonus = preferKeepCurrent && row.substituteId === cand.id ? 1000 : 0;
-              wRow[cIdx] = 10000000000 + ownClassBonus + schoolBonus + keepBonus;
-            } else {
-              // Dummy column for leftover uncovered row (when k < m): prefer leaving later rows unassigned
-              wRow[cIdx] = rIdx;
-            }
-          }
-          return wRow;
-        });
-
-        const rowToCol = solveMaxWeightMatching(weights);
-        for (let rIdx = 0; rIdx < m; rIdx++) {
-          const colIdx = rowToCol[rIdx];
-          if (colIdx >= 0 && colIdx < k) {
-            result.set(periodRows[rIdx].rowKey, cands[colIdx]);
-          }
-        }
-        return result;
-      }
-
       // Fairly rebalances the remaining assigned direct-Π substitutes of `period` (excluding `excludeRowKey`)
-      // with Gymnasio/Lykeio alignment & minimal churn so manual edits always yield a strictly fair final assignment table.
+      // using strictly classic fairness (year -> month -> week -> alphabetical) with minimal row churn.
       function rebalanceDirectParousiaForPeriod(draft, period, excludeRowKey) {
         const changes = [];
         if (!Number.isInteger(period)) return changes;
@@ -12989,7 +12718,25 @@
         // Pool is sorted strictly fairly: 1) fewest annual -> 2) month -> 3) week -> 4) alphabetical
         const pool = getEligibleSubstitutes(probeRow, baseRows, baseDraft, baseStats);
         const topK = pool.slice(0, peerRows.length);
-        const matched = topK.length ? matchCandidatesToPeriodRows(peerRows, topK, true) : new Map();
+        const topKById = new Map(topK.map((c) => [c.id, c]));
+
+        // Minimal-churn classic mapping: teachers still in topK stay on their current row;
+        // remaining topK fill remaining rows in exact fairness order.
+        const matched = new Map();
+        const usedIds = new Set();
+        for (const pr of peerRows) {
+          if (topKById.has(pr.substituteId) && !usedIds.has(pr.substituteId)) {
+            matched.set(pr.rowKey, topKById.get(pr.substituteId));
+            usedIds.add(pr.substituteId);
+          }
+        }
+        const remainingCands = topK.filter((c) => !usedIds.has(c.id));
+        let remIdx = 0;
+        for (const pr of peerRows) {
+          if (!matched.has(pr.rowKey) && remIdx < remainingCands.length) {
+            matched.set(pr.rowKey, remainingCands[remIdx++]);
+          }
+        }
 
         for (const pr of peerRows) {
           const nextCand = matched.get(pr.rowKey);
@@ -13287,13 +13034,12 @@
             const emptyRows = rows.filter((r) => r.period === period && !r.substituteId);
             if (!emptyRows.length) continue;
 
-            // Fair criteria: 1) fewest annual -> 2) fewest current month -> 3) fewest current week -> 4) alphabetical
+            // Pure classic fair criteria: 1) fewest annual -> 2) fewest current month -> 3) fewest current week -> 4) alphabetical
             const candidates = getEligibleSubstitutes(emptyRows[0], rows, draft, liveStats);
-            const topK = candidates.slice(0, emptyRows.length);
-            const matched = matchCandidatesToPeriodRows(emptyRows, topK, false);
 
-            for (const row of emptyRows) {
-              const chosen = matched.get(row.rowKey);
+            for (let idx = 0; idx < emptyRows.length; idx++) {
+              const row = emptyRows[idx];
+              const chosen = candidates[idx];
               if (chosen) {
                 const prev = draft.currentDay.assignments[row.rowKey] || {
                   substituteId: '',
@@ -13549,7 +13295,7 @@
         const alphaRankByTid = new Map();
         sortedTeachers.forEach((t, idx) => alphaRankByTid.set(t.id, idx));
 
-        // Strict non-overlapping BigInt lexicographic weights (overflow-free for up to 200+ rows):
+        // Pure classic strict non-overlapping BigInt lexicographic weights (overflow-free for up to 200+ rows):
         // 1) max coverage (Max-Flow) -> 2) min transfers -> 3) min sum(year) -> 4) min sum(year^2) (balanced load)
         // -> 5) min sum(month) -> 6) min sum(week) -> 7) deterministic alphabetical order
         const TRANSFER_PENALTY = 10n ** 31n;
@@ -13711,44 +13457,40 @@
           }
         }
 
-        // Refine teacher-to-row pairing within each period across ALL flexRows (covered AND uncovered)
-        // for BOTH direct Π and transfer Π via matchCandidatesToPeriodRows.
-        // 100% preserves exact coverage, transfer count, source periods, and fairness set,
-        // while placing teachers into their own classes / school level even on partially-covered hours!
+        // Order chosen substitutes within each period in strictly classic fairness order
+        // (year -> month -> week -> alphabetical), filling rows 1st, 2nd, 3rd... deterministically.
         const flexRowsByPeriod = new Map();
         for (const row of flexRows) {
           if (!flexRowsByPeriod.has(row.period)) flexRowsByPeriod.set(row.period, []);
           flexRowsByPeriod.get(row.period).push(row);
         }
+        const compareFairIds = (aId, bId) => {
+          const ya = baseStats.total(aId);
+          const yb = baseStats.total(bId);
+          if (ya !== yb) return ya - yb;
+          const ma = baseStats.monthTotal(aId);
+          const mb = baseStats.monthTotal(bId);
+          if (ma !== mb) return ma - mb;
+          const wa = baseStats.weekTotal(aId);
+          const wb = baseStats.weekTotal(bId);
+          if (wa !== wb) return wa - wb;
+          return (alphaRankByTid.get(aId) || 0) - (alphaRankByTid.get(bId) || 0);
+        };
         for (const [, pAllRows] of flexRowsByPeriod.entries()) {
           if (pAllRows.length < 2) continue;
-          const chosenCands = [];
+          const chosenEntries = [];
           for (const r of pAllRows) {
             const entry = plan.get(r.rowKey);
-            if (!entry || (entry.substituteSource !== 'parousia' && entry.substituteSource !== 'transfer')) {
-              continue;
-            }
-            const t = entry.substituteId ? timetable.teachersMap[entry.substituteId] : null;
-            if (t) {
-              chosenCands.push({
-                id: entry.substituteId,
-                name: t.name,
-                short: t.short,
-                substituteSource: entry.substituteSource,
-                transferFromPeriod: entry.transferFromPeriod ?? null,
-              });
+            if (entry && (entry.substituteSource === 'parousia' || entry.substituteSource === 'transfer')) {
+              chosenEntries.push(entry);
             }
           }
-          if (!chosenCands.length) continue;
-          const matched = matchCandidatesToPeriodRows(pAllRows, chosenCands, false);
-          for (const r of pAllRows) {
-            const nextCand = matched.get(r.rowKey);
-            if (nextCand) {
-              plan.set(r.rowKey, {
-                substituteId: nextCand.id,
-                substituteSource: nextCand.substituteSource,
-                transferFromPeriod: nextCand.transferFromPeriod,
-              });
+          if (!chosenEntries.length) continue;
+          chosenEntries.sort((a, b) => compareFairIds(a.substituteId, b.substituteId));
+          for (let i = 0; i < pAllRows.length; i++) {
+            const r = pAllRows[i];
+            if (i < chosenEntries.length) {
+              plan.set(r.rowKey, chosenEntries[i]);
             } else {
               plan.delete(r.rowKey);
             }
