@@ -12874,12 +12874,6 @@
           const nextSubId = nextEntry.substituteId || '';
           const nextSource = nextEntry.substituteSource || '';
 
-          // Custom Π is a direct, standalone assignment: never rebalances other rows/columns
-          // (even if the chosen teacher already has another Π today, they simply take a 2nd substitution).
-          if (nextSource === 'custom' || (prevSource === 'custom' && !nextSubId)) {
-            return draft;
-          }
-
           const nextTransferFromPeriod = Number.isInteger(nextEntry.transferFromPeriod)
             ? nextEntry.transferFromPeriod
             : null;
@@ -12928,12 +12922,12 @@
             affectedPeriods.add(nextTransferFromPeriod);
           }
           if (dayIndex >= 0 && timetable?.parousiaByTeacherDay) {
-            if (prevSubId && !isEndokladikaSub(prevSubId) && prevSource !== 'custom') {
+            if (prevSubId && !isEndokladikaSub(prevSubId)) {
               for (const p of timetable.parousiaByTeacherDay[prevSubId]?.[dayIndex] || []) {
                 affectedPeriods.add(p);
               }
             }
-            if (nextSubId && !isEndokladikaSub(nextSubId) && nextSource !== 'custom') {
+            if (nextSubId && !isEndokladikaSub(nextSubId)) {
               for (const p of timetable.parousiaByTeacherDay[nextSubId]?.[dayIndex] || []) {
                 affectedPeriods.add(p);
               }
