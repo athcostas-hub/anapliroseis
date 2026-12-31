@@ -3485,20 +3485,27 @@
       /* Substitutions Table Header Layout & Action Buttons */
       .table-panel > .section-header {
         display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 7px 14px 8px;
+      }
+
+      .table-header-top {
+        display: flex;
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 7px 14px;
-        flex-wrap: nowrap;
+        min-height: 22px;
       }
 
       .table-header-left {
         display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 3px;
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: flex-start;
+        gap: 6px;
         min-width: 0;
         flex: 1 1 auto;
       }
@@ -3509,45 +3516,119 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        max-width: 100%;
+      }
+
+      .table-header-dot {
+        color: var(--text-muted);
+        font-size: 12px;
+        line-height: 1;
+        flex-shrink: 0;
       }
 
       .table-header-left .section-meta {
         font-size: 12px;
         line-height: 1.2;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .table-header-toolbar {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 7px;
+        flex-wrap: wrap;
+        padding-top: 6px;
+        border-top: 1px solid rgba(148, 163, 184, 0.16);
+      }
+
+      html[data-theme-mode="light"] .table-header-toolbar {
+        border-top-color: var(--border-subtle);
+      }
+
+      .table-history-control {
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-elevated);
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .table-history-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        height: 100%;
+        padding: 0 8px;
+        border: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+      }
+
+      .table-history-btn + .table-history-btn {
+        border-left: 1px solid var(--border-subtle);
+      }
+
+      .table-history-btn svg {
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+      }
+
+      .table-history-btn:hover:not(:disabled) {
+        background: var(--bg-hover);
+        color: #ffffff;
+      }
+
+      .table-history-btn:disabled {
+        opacity: 0.34;
+        cursor: not-allowed;
+      }
+
+      html[data-theme-mode="light"] .table-history-control {
+        background: var(--bg-surface);
+        border-color: var(--border-strong);
+      }
+
+      html[data-theme-mode="light"] .table-history-btn:hover:not(:disabled) {
+        background: var(--bg-hover);
+        color: var(--text-primary);
       }
 
       .table-header-divider {
         width: 1px;
-        align-self: stretch;
+        height: 20px;
         background: var(--border-subtle);
         opacity: 0.9;
-        margin: 2px 0;
         flex-shrink: 0;
       }
 
-      .table-header-right {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: stretch;
-        justify-content: center;
-        gap: 4px;
-        flex-shrink: 0;
-      }
-
-      .table-header-right .section-actions {
+      .table-header-toolbar .section-actions {
         display: inline-flex;
         align-items: center;
-        justify-content: flex-end;
-        gap: 4px;
-        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 5px;
+        flex-wrap: wrap;
+        flex: 1 1 auto;
       }
 
-      .table-header-right .section-actions .btn-sm {
-        font-size: 11px;
-        padding: 4px 7px;
+      .table-header-toolbar .section-actions .btn-sm {
+        height: 28px;
+        font-size: 12px;
+        padding: 0 9px;
         border-radius: 6px;
-        line-height: 1.25;
+        line-height: 1.2;
         white-space: nowrap;
       }
 
@@ -3622,15 +3703,16 @@
       }
 
       .day-sync-badge {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 5px;
-        width: 100%;
+        width: auto;
+        flex-shrink: 0;
         text-align: center;
         font-size: 11px;
         font-weight: 600;
-        line-height: 1.25;
+        line-height: 1.2;
         padding: 2px 8px;
         border-radius: 5px;
         white-space: nowrap;
@@ -4958,12 +5040,19 @@
           display: flex;
           flex-direction: column;
           align-items: stretch;
-          gap: 10px;
+          gap: 8px;
           padding: 12px;
           margin-bottom: 10px;
           border-radius: 14px;
           border: 1px solid var(--border-subtle);
           background: var(--bg-surface);
+        }
+
+        .table-header-top {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 6px;
         }
 
         .table-header-left {
@@ -4975,6 +5064,10 @@
           flex-wrap: wrap;
         }
 
+        .table-header-dot {
+          display: none;
+        }
+
         .table-header-left .section-title {
           font-size: 15px;
           line-height: 1.25;
@@ -4982,18 +5075,6 @@
 
         .table-header-left .section-meta {
           font-size: 12.5px;
-        }
-
-        .table-header-divider {
-          display: none;
-        }
-
-        .table-header-right {
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-          align-items: stretch;
         }
 
         #day-sync-badge {
@@ -5004,14 +5085,38 @@
           padding: 5px 10px;
         }
 
-        .table-header-right .section-actions {
+        .table-header-toolbar {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
+          padding-top: 8px;
+        }
+
+        .table-history-control {
+          width: 100%;
+          height: 36px;
+          border-radius: 10px;
+        }
+
+        .table-history-btn {
+          flex: 1 1 50%;
+          font-size: 12.5px;
+          gap: 6px;
+        }
+
+        .table-header-divider {
+          display: none;
+        }
+
+        .table-header-toolbar .section-actions {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 8px;
           width: 100%;
         }
 
-        .table-header-right .section-actions .btn {
+        .table-header-toolbar .section-actions .btn {
           width: 100%;
           min-height: 44px;
           height: auto;
@@ -6223,13 +6328,46 @@
 
             <div class="panel table-panel">
               <div class="section-header">
-                <div class="table-header-left">
-                  <h2 class="section-title">Πίνακας Αναπληρώσεων (1η–8η ώρα)</h2>
-                  <span class="section-meta" id="table-summary-meta">0 μαθήματα</span>
-                </div>
-                <span class="table-header-divider" aria-hidden="true"></span>
-                <div class="table-header-right">
+                <div class="table-header-top">
+                  <div class="table-header-left">
+                    <h2 class="section-title">Πίνακας Αναπληρώσεων (1η–8η ώρα)</h2>
+                    <span class="table-header-dot" aria-hidden="true">·</span>
+                    <span class="section-meta" id="table-summary-meta">0 μαθήματα</span>
+                  </div>
                   <span class="day-sync-badge hidden" id="day-sync-badge"></span>
+                </div>
+                <div class="table-header-toolbar">
+                  <div class="table-history-control" role="group" aria-label="Αναίρεση και Επανάληψη">
+                    <button
+                      type="button"
+                      class="table-history-btn"
+                      id="btn-undo-day"
+                      disabled
+                      title="Αναίρεση (Ctrl+Z)"
+                      aria-label="Αναίρεση"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 14 4 9l5-5"></path>
+                        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+                      </svg>
+                      <span>Αναίρεση</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="table-history-btn"
+                      id="btn-redo-day"
+                      disabled
+                      title="Επανάληψη (Ctrl+Y)"
+                      aria-label="Επανάληψη"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 14 5-5-5-5"></path>
+                        <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path>
+                      </svg>
+                      <span>Επανάληψη</span>
+                    </button>
+                  </div>
+                  <span class="table-header-divider" aria-hidden="true"></span>
                   <div class="section-actions">
                     <button type="button" class="btn btn-sm btn-auto-assign" id="btn-auto-assign" disabled title="Δίκαιη αυτόματη ανάθεση βάσει έτους, μήνα & εβδομάδας">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -7844,6 +7982,81 @@
         },
       };
 
+      const MAX_DAY_HISTORY = 40;
+      const dayHistory = {
+        past: [],
+        future: [],
+        silentGroupKey: '',
+        silentGroupTimer: null,
+      };
+
+      function snapshotCurrentDay(day) {
+        const src = day || emptyDayState();
+        return {
+          date: src.date || getTodayIso(),
+          dayIndex: typeof src.dayIndex === 'number' ? src.dayIndex : getWeekdayInfo(src.date).dayIndex,
+          absences: structuredClone(Array.isArray(src.absences) ? src.absences : []),
+          assignments: structuredClone(
+            src.assignments && typeof src.assignments === 'object' ? src.assignments : {}
+          ),
+          footerNote: typeof src.footerNote === 'string' ? src.footerNote : '',
+          footerNoteScope: src.footerNoteScope === 'all' ? 'all' : 'first',
+        };
+      }
+
+      function areDaySnapshotsEqual(a, b) {
+        return JSON.stringify(a) === JSON.stringify(b);
+      }
+
+      function clearSilentDayHistoryGroup() {
+        dayHistory.silentGroupKey = '';
+        if (dayHistory.silentGroupTimer) {
+          clearTimeout(dayHistory.silentGroupTimer);
+          dayHistory.silentGroupTimer = null;
+        }
+      }
+
+      function pushDayHistorySnapshot(prevSnap) {
+        dayHistory.past.push(prevSnap);
+        if (dayHistory.past.length > MAX_DAY_HISTORY) {
+          dayHistory.past.shift();
+        }
+        dayHistory.future = [];
+      }
+
+      function recordSilentDayHistory(groupKey, prevDaySnap) {
+        if (dayHistory.silentGroupKey !== groupKey) {
+          pushDayHistorySnapshot(prevDaySnap);
+          dayHistory.silentGroupKey = groupKey;
+        }
+        if (dayHistory.silentGroupTimer) clearTimeout(dayHistory.silentGroupTimer);
+        dayHistory.silentGroupTimer = setTimeout(() => {
+          dayHistory.silentGroupKey = '';
+          dayHistory.silentGroupTimer = null;
+        }, 1200);
+      }
+
+      function syncUndoRedoUI() {
+        const btnUndo = document.getElementById('btn-undo-day');
+        const btnRedo = document.getElementById('btn-redo-day');
+        const undoCount = dayHistory.past.length;
+        const redoCount = dayHistory.future.length;
+        if (btnUndo) {
+          btnUndo.disabled = undoCount === 0;
+          btnUndo.title =
+            undoCount > 0
+              ? `Αναίρεση (Ctrl+Z) · ${undoCount === 1 ? '1 βήμα' : `${undoCount} βήματα`}`
+              : 'Αναίρεση (Ctrl+Z)';
+        }
+        if (btnRedo) {
+          btnRedo.disabled = redoCount === 0;
+          btnRedo.title =
+            redoCount > 0
+              ? `Επανάληψη (Ctrl+Y) · ${redoCount === 1 ? '1 βήμα' : `${redoCount} βήματα`}`
+              : 'Επανάληψη (Ctrl+Y)';
+        }
+      }
+
       class SyncStore {
         constructor(adapter) {
           this.adapter = adapter;
@@ -7859,9 +8072,19 @@
           return this.state;
         }
 
-        setState(updater) {
+        setState(updater, options = {}) {
+          const prevDaySnap = snapshotCurrentDay(this.state?.currentDay);
           const next = typeof updater === 'function' ? updater(structuredClone(this.state)) : updater;
           const normalized = normalizeState(next);
+          const nextDaySnap = snapshotCurrentDay(normalized.currentDay);
+          if (options.resetHistory || prevDaySnap.date !== nextDaySnap.date) {
+            dayHistory.past = [];
+            dayHistory.future = [];
+            clearSilentDayHistoryGroup();
+          } else if (options.recordHistory !== false && !areDaySnapshotsEqual(prevDaySnap, nextDaySnap)) {
+            clearSilentDayHistoryGroup();
+            pushDayHistorySnapshot(prevDaySnap);
+          }
           normalized.updatedAt = new Date().toISOString();
           this.state = normalized;
           this.adapter.write(this.state);
@@ -7880,6 +8103,46 @@
 
       const store = new SyncStore(memoryAdapter);
       window.AnapliroseisStore = store;
+
+      function undoDayAction() {
+        if (!dayHistory.past.length) return;
+        closeCustomSubPopover();
+        closeNotePopover();
+        clearSilentDayHistoryGroup();
+        const currentSnap = snapshotCurrentDay(store.getState().currentDay);
+        const prevSnap = dayHistory.past.pop();
+        dayHistory.future.push(currentSnap);
+        if (dayHistory.future.length > MAX_DAY_HISTORY) {
+          dayHistory.future.shift();
+        }
+        store.setState(
+          (draft) => {
+            draft.currentDay = structuredClone(prevSnap);
+            return draft;
+          },
+          { recordHistory: false }
+        );
+      }
+
+      function redoDayAction() {
+        if (!dayHistory.future.length) return;
+        closeCustomSubPopover();
+        closeNotePopover();
+        clearSilentDayHistoryGroup();
+        const currentSnap = snapshotCurrentDay(store.getState().currentDay);
+        const nextSnap = dayHistory.future.pop();
+        dayHistory.past.push(currentSnap);
+        if (dayHistory.past.length > MAX_DAY_HISTORY) {
+          dayHistory.past.shift();
+        }
+        store.setState(
+          (draft) => {
+            draft.currentDay = structuredClone(nextSnap);
+            return draft;
+          },
+          { recordHistory: false }
+        );
+      }
 
       /* ======================================================================
          3. ASC TIMETABLES XML PARSER (STRICTLY FROM ATTACHED/UPLOADED XML)
@@ -12439,6 +12702,7 @@
         renderSubstitutionsTable(rows, state, coverageStats);
         renderA4Preview(rows, state.currentDay);
         syncDaySaveUI(state, rows);
+        syncUndoRedoUI();
         if (showArchive) {
           renderArchiveView();
         }
@@ -12969,6 +13233,7 @@
 
       // Keeps typing in note inputs responsive without losing focus by skipping table DOM rebuild
       function setRowAssignmentSilent(rowKey, patch) {
+        const prevDaySnap = snapshotCurrentDay(store.getState().currentDay);
         const next = structuredClone(store.getState());
         const prev = next.currentDay.assignments[rowKey] || {
           substituteId: '',
@@ -12986,6 +13251,11 @@
         } else {
           next.currentDay.assignments[rowKey] = nextEntry;
         }
+        const nextDaySnap = snapshotCurrentDay(next.currentDay);
+        if (!areDaySnapshotsEqual(prevDaySnap, nextDaySnap)) {
+          const patchKey = Object.keys(patch || {}).sort().join(',');
+          recordSilentDayHistory(`row:${rowKey}:${patchKey}`, prevDaySnap);
+        }
         next.updatedAt = new Date().toISOString();
         store.state = next;
         store.adapter.write(store.state);
@@ -12993,9 +13263,11 @@
         renderA4Preview(rows, store.state.currentDay);
         syncClearTableButton(store.state);
         syncDaySaveUI(store.state, rows);
+        syncUndoRedoUI();
       }
 
       function setDayFooterNoteSilent(patch) {
+        const prevDaySnap = snapshotCurrentDay(store.getState().currentDay);
         const next = structuredClone(store.getState());
         if (typeof patch.footerNote === 'string') {
           next.currentDay.footerNote = patch.footerNote;
@@ -13003,6 +13275,11 @@
         if (patch.footerNoteScope === 'first' || patch.footerNoteScope === 'all') {
           next.currentDay.footerNoteScope = patch.footerNoteScope;
         }
+        const nextDaySnap = snapshotCurrentDay(next.currentDay);
+        if (!areDaySnapshotsEqual(prevDaySnap, nextDaySnap)) {
+          const patchKey = Object.keys(patch || {}).sort().join(',');
+          recordSilentDayHistory(`footer:${patchKey}`, prevDaySnap);
+        }
         next.updatedAt = new Date().toISOString();
         store.state = next;
         store.adapter.write(store.state);
@@ -13010,6 +13287,7 @@
         renderA4Preview(rows, store.state.currentDay);
         syncClearTableButton(store.state);
         syncDaySaveUI(store.state, rows);
+        syncUndoRedoUI();
       }
 
       function autoAssignSubstitutes() {
@@ -13982,7 +14260,7 @@
           }
           draft.currentDay.assignments = nextAssignments;
           return draft;
-        });
+        }, { resetHistory: true });
       }
 
       async function applyXmlText(xmlText, sourceName, persist = false) {
@@ -14690,6 +14968,8 @@
         }
 
         // Table toolbar actions
+        document.getElementById('btn-undo-day')?.addEventListener('click', undoDayAction);
+        document.getElementById('btn-redo-day')?.addEventListener('click', redoDayAction);
         document.getElementById('btn-auto-assign').addEventListener('click', autoAssignSubstitutes);
         const btnSuperAuto = document.getElementById('btn-super-auto-assign');
         if (btnSuperAuto) {
@@ -14727,6 +15007,38 @@
           if (e.target.id === 'edit-hours-modal') closeEditHoursModal();
         });
         document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+            const keyLower = (e.key || '').toLowerCase();
+            const isUndoKey = e.code === 'KeyZ' || keyLower === 'z' || keyLower === 'ζ';
+            const isRedoKey = e.code === 'KeyY' || keyLower === 'y' || keyLower === 'υ';
+            if (isUndoKey || isRedoKey) {
+              const active = document.activeElement;
+              const tag = active && active.tagName ? active.tagName.toUpperCase() : '';
+              const isEditable =
+                tag === 'INPUT' ||
+                tag === 'TEXTAREA' ||
+                tag === 'SELECT' ||
+                Boolean(active && active.isContentEditable);
+              const hasOpenModal = Boolean(document.querySelector('.modal-backdrop:not(.hidden)'));
+              const authGate = document.getElementById('auth-gate');
+              const isAuthLocked = Boolean(authGate && !authGate.classList.contains('hidden'));
+              if (
+                !isEditable &&
+                !hasOpenModal &&
+                !isAuthLocked &&
+                timetable &&
+                cloudArchive.activeView === 'substitutions'
+              ) {
+                e.preventDefault();
+                if (isRedoKey || e.shiftKey) {
+                  redoDayAction();
+                } else {
+                  undoDayAction();
+                }
+                return;
+              }
+            }
+          }
           if (e.key === 'Escape') {
             if (ui.customPopover) closeCustomSubPopover();
             if (ui.notePopover) closeNotePopover();
@@ -14985,7 +15297,7 @@
             draft.currentDay.assignments = nextAssignments;
           }
           return draft;
-        });
+        }, { resetHistory: true });
 
         if (announce) {
           if (snap) {
@@ -16348,6 +16660,7 @@
         document.fonts.ready.then(() => fitBrandTitleWidth());
       }
       syncAddHoursUI();
+      syncUndoRedoUI();
       syncMobilePortraitNavUI();
       initStickyObserver();
       bindEvents();
