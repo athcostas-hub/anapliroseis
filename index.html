@@ -9315,12 +9315,7 @@
             doneTodayElsewhere,
           });
         }
-        candidates.sort((a, b) => {
-          if (a.count !== b.count) return a.count - b.count;
-          if (a.monthCount !== b.monthCount) return a.monthCount - b.monthCount;
-          if (a.weekCount !== b.weekCount) return a.weekCount - b.weekCount;
-          return a.name.localeCompare(b.name, 'el');
-        });
+        candidates.sort((a, b) => a.name.localeCompare(b.name, 'el'));
         return candidates;
       }
 
