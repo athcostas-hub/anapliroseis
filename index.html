@@ -4531,7 +4531,7 @@
       }
 
       /* ======================================================================
-         DEDICATED MOBILE PORTRAIT VIEW (STRICTLY <= 680px & PORTRAIT ONLY)
+         DEDICATED MOBILE & TABLET PORTRAIT VIEW (<= 600px OR <= 1024px PORTRAIT)
          Zero rules affect desktop or landscape viewports.
       ====================================================================== */
       .mobile-bottom-nav,
@@ -4543,7 +4543,7 @@
         display: none;
       }
 
-      @media (max-width: 600px), (max-width: 680px) and (orientation: portrait) {
+      @media (max-width: 600px), (max-width: 1024px) and (orientation: portrait) {
         :root {
           --ui-scale: 1 !important;
         }
@@ -11313,7 +11313,7 @@
       function isMobilePortraitView() {
         return Boolean(
           window.matchMedia &&
-            window.matchMedia('(max-width: 600px), (max-width: 680px) and (orientation: portrait)').matches
+            window.matchMedia('(max-width: 600px), (max-width: 1024px) and (orientation: portrait)').matches
         );
       }
 
@@ -15075,8 +15075,11 @@
         window.addEventListener('resize', () => {
           const widthChanged = window.innerWidth !== lastResizeWidth;
           lastResizeWidth = window.innerWidth;
-          // Ignore height-only resize on mobile screens (on-screen keyboard shrinks height and can flip orientation)
-          const isMobileScreen = window.innerWidth <= 680;
+          // Ignore height-only resize on mobile/portrait-tablet screens (on-screen keyboard shrinks height and can flip orientation)
+          const isTouchCompact =
+            window.innerWidth <= 1024 &&
+            Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+          const isMobileScreen = window.innerWidth <= 680 || isMobilePortraitView() || isTouchCompact;
           if (widthChanged || !isMobileScreen) {
             if (ui.customPopover) closeCustomSubPopover();
             if (ui.notePopover) closeNotePopover();
