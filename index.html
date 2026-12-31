@@ -4539,7 +4539,8 @@
       .mobile-dd-close-btn,
       .mobile-note-box,
       .mobile-note-input,
-      .mobile-note-actions {
+      .mobile-note-actions,
+      .mobile-history-sticky-bar {
         display: none;
       }
 
@@ -4550,7 +4551,7 @@
 
         html,
         body {
-          overflow-x: hidden;
+          overflow-x: clip;
           max-width: 100vw;
         }
 
@@ -5033,6 +5034,7 @@
           background: transparent;
           border: none;
           box-shadow: none;
+          overflow: visible;
         }
 
         .table-panel > .section-header {
@@ -5042,7 +5044,7 @@
           align-items: stretch;
           gap: 8px;
           padding: 12px;
-          margin-bottom: 10px;
+          margin-bottom: 8px;
           border-radius: 14px;
           border: 1px solid var(--border-subtle);
           background: var(--bg-surface);
@@ -5093,16 +5095,8 @@
           padding-top: 8px;
         }
 
-        .table-history-control {
-          width: 100%;
-          height: 36px;
-          border-radius: 10px;
-        }
-
-        .table-history-btn {
-          flex: 1 1 50%;
-          font-size: 12.5px;
-          gap: 6px;
+        .table-header-toolbar .table-history-control {
+          display: none;
         }
 
         .table-header-divider {
@@ -5127,6 +5121,42 @@
           text-align: center;
           justify-content: center;
           border-radius: 10px;
+        }
+
+        /* Sticky Undo / Redo Bar directly below Save & Delete All on Mobile & Portrait Tablet */
+        .mobile-history-sticky-bar {
+          display: flex;
+          align-items: center;
+          position: sticky;
+          top: 56px;
+          z-index: 38;
+          width: 100%;
+          height: 40px;
+          margin-bottom: 10px;
+          border-radius: 11px;
+          border: 1px solid var(--border-strong);
+          background: var(--bg-surface);
+          box-shadow: 0 4px 14px rgba(2, 6, 23, 0.28);
+          overflow: hidden;
+        }
+
+        html[data-theme-mode="light"] .mobile-history-sticky-bar {
+          background: var(--bg-surface);
+          border-color: var(--border-strong);
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+        }
+
+        .mobile-history-sticky-bar .mobile-history-btn {
+          flex: 1 1 50%;
+          height: 100%;
+          font-size: 13px;
+          font-weight: 700;
+          gap: 6px;
+        }
+
+        .mobile-history-sticky-bar .mobile-history-btn svg {
+          width: 15px;
+          height: 15px;
         }
 
         /* Transform 6-column table into Vertical Hour Cards (zero DOM changes!) */
@@ -6412,6 +6442,37 @@
                     </button>
                   </div>
                 </div>
+              </div>
+
+              <div class="mobile-history-sticky-bar" role="group" aria-label="Αναίρεση και Επανάληψη">
+                <button
+                  type="button"
+                  class="table-history-btn mobile-history-btn"
+                  id="btn-undo-day-mobile"
+                  disabled
+                  title="Αναίρεση (Ctrl+Z)"
+                  aria-label="Αναίρεση"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 14 4 9l5-5"></path>
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+                  </svg>
+                  <span>Αναίρεση</span>
+                </button>
+                <button
+                  type="button"
+                  class="table-history-btn mobile-history-btn"
+                  id="btn-redo-day-mobile"
+                  disabled
+                  title="Επανάληψη (Ctrl+Y)"
+                  aria-label="Επανάληψη"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 14 5-5-5-5"></path>
+                    <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path>
+                  </svg>
+                  <span>Επανάληψη</span>
+                </button>
               </div>
 
               <div class="table-wrap" id="substitutions-table-container"></div>
@@ -8051,23 +8112,31 @@
       }
 
       function syncUndoRedoUI() {
-        const btnUndo = document.getElementById('btn-undo-day');
-        const btnRedo = document.getElementById('btn-redo-day');
+        const undoBtns = [
+          document.getElementById('btn-undo-day'),
+          document.getElementById('btn-undo-day-mobile'),
+        ].filter(Boolean);
+        const redoBtns = [
+          document.getElementById('btn-redo-day'),
+          document.getElementById('btn-redo-day-mobile'),
+        ].filter(Boolean);
         const undoCount = dayHistory.past.length;
         const redoCount = dayHistory.future.length;
-        if (btnUndo) {
-          btnUndo.disabled = undoCount === 0;
-          btnUndo.title =
-            undoCount > 0
-              ? `Αναίρεση (Ctrl+Z) · ${undoCount === 1 ? '1 βήμα' : `${undoCount} βήματα`}`
-              : 'Αναίρεση (Ctrl+Z)';
+        const undoTitle =
+          undoCount > 0
+            ? `Αναίρεση (Ctrl+Z) · ${undoCount === 1 ? '1 βήμα' : `${undoCount} βήματα`}`
+            : 'Αναίρεση (Ctrl+Z)';
+        const redoTitle =
+          redoCount > 0
+            ? `Επανάληψη (Ctrl+Y) · ${redoCount === 1 ? '1 βήμα' : `${redoCount} βήματα`}`
+            : 'Επανάληψη (Ctrl+Y)';
+        for (const btn of undoBtns) {
+          btn.disabled = undoCount === 0;
+          btn.title = undoTitle;
         }
-        if (btnRedo) {
-          btnRedo.disabled = redoCount === 0;
-          btnRedo.title =
-            redoCount > 0
-              ? `Επανάληψη (Ctrl+Y) · ${redoCount === 1 ? '1 βήμα' : `${redoCount} βήματα`}`
-              : 'Επανάληψη (Ctrl+Y)';
+        for (const btn of redoBtns) {
+          btn.disabled = redoCount === 0;
+          btn.title = redoTitle;
         }
       }
 
@@ -14984,6 +15053,8 @@
         // Table toolbar actions
         document.getElementById('btn-undo-day')?.addEventListener('click', undoDayAction);
         document.getElementById('btn-redo-day')?.addEventListener('click', redoDayAction);
+        document.getElementById('btn-undo-day-mobile')?.addEventListener('click', undoDayAction);
+        document.getElementById('btn-redo-day-mobile')?.addEventListener('click', redoDayAction);
         document.getElementById('btn-auto-assign').addEventListener('click', autoAssignSubstitutes);
         const btnSuperAuto = document.getElementById('btn-super-auto-assign');
         if (btnSuperAuto) {
