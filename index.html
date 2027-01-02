@@ -8338,6 +8338,15 @@
 
         const uniqueShorts = [...new Set(classShorts)];
 
+        // Φυσική Αγωγή στη Β΄ Γυμνασίου (π.χ. β1/β2 ή β3/β4/β5/β6) -> «Β Γυμνασίου» όπως και στις υπόλοιπες τάξεις
+        if (
+          normSubj.includes('ΦΥΣΙΚΗ ΑΓΩΓΗ') &&
+          uniqueShorts.length > 0 &&
+          uniqueShorts.every((cls) => /^β\d+$/.test(cls))
+        ) {
+          return GRADE_PREFIX_LABELS.β;
+        }
+
         // Match whole-grade sets exactly as shown in the teacher schedule PDF (e.g. Α1..Α5 -> Α Λυκείου, α1..α5 -> Α Γυμνασίου)
         if (gradeClassSets && uniqueShorts.length >= 2) {
           const matchedGrades = [];
